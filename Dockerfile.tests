@@ -8,7 +8,7 @@ FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f42
 # -----------------------------
 ENV PNPM_HOME=/root/.local/share/pnpm
 ENV PATH=$PATH:$PNPM_HOME
-RUN npm i -g pnpm@12.28.0
+RUN npm i -g pnpm@12.29.0
 
 # -----------------------------
 # Working directory
