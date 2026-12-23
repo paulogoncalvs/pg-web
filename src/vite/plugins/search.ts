@@ -12,6 +12,12 @@ const SEARCH_INDEX_FILENAME = "blog-search.json";
 const POSTS_DIR = path.resolve("src/pages/Blog/posts");
 const BODY_MAX_CHARS = 12_000;
 
+const htmlEntities: Record<string, string> = {
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+};
+
 const mdxToSearchText = (source: string): string =>
   source
     .replace(/^---[\s\S]*?---/, "")
@@ -22,9 +28,7 @@ const mdxToSearchText = (source: string): string =>
     .replace(/\{[^}]*\}/g, " ")
     .replace(/!\[[^\]]*]\([^)]*\)/g, " ")
     .replace(/\[([^\]]+)]\([^)]*\)/g, "$1")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
+    .replace(/&(?:amp|lt|gt);/g, (entity) => htmlEntities[entity] ?? entity)
     .replace(/[#>*_`~|]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
