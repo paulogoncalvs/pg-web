@@ -1,8 +1,6 @@
 import { TechLogos } from "./TechLogos";
 import { TLDR } from "@/components/TLDR";
 
-# A deliberately simple web stack
-
 <TLDR>
   This site uses Preact + Vite + TypeScript + Tailwind CSS. No heavy frameworks, no unnecessary
   complexity. Every tool earns its place by reducing friction, not adding it.
@@ -45,7 +43,8 @@ Vite is one of the few tools that actually improved the frontend development loo
 
 No bundling delays. No waiting on feedback. Just instant iteration.
 
-If a tool slows down feedback, it doesn't belong in the core stack.
+If a tool slows down feedback, it doesn't belong in the core stack. The move away from Webpack,
+Jest, ESLint, and Prettier is its own post: [Migrating from Webpack to Vite](../migration-vite/).
 
 ### TypeScript
 
@@ -55,13 +54,13 @@ Not because I like types, but because I don't like runtime ambiguity.
 
 It removes entire classes of errors before they exist and makes refactoring safe instead of risky.
 
-### Node.js + Express (API layer)
+### Node.js + Express (contact API)
 
-I deliberately avoid full backend frameworks.
+The site itself is static: no server, no database, no ORM. The [contact form](../../contact/) is the
+one place that needs a backend, and it posts to a small Node.js + Express endpoint configured
+through `VITE_API_URL`.
 
-Node.js + Express is enough for what I need: small, explicit endpoints like the contact form.
-
-No ORM layer. No service architecture. No unnecessary abstraction between request and response.
+No service architecture. No unnecessary abstraction between the form and the handler.
 
 Simple code is easier to trust.
 
@@ -121,7 +120,8 @@ No runtime rendering means:
 - fewer runtime failure points
 - simpler deployment model
 
-This is not optional - it's a core constraint.
+This is not optional - it's a core constraint. The code-splitting pass that keeps the initial bundle
+small is in [Static-First Code Splitting](../code-splitting-journey/).
 
 ---
 
@@ -138,12 +138,12 @@ Offline caching and installability are useful. Everything else is optional.
 I track real-world performance because synthetic benchmarks are irrelevant.
 
 - LCP: what users actually see
-- FID: how fast it responds
+- INP: how quickly the page responds to input
 - CLS: whether layout is stable
 
 ### Google Analytics 4
 
-I use GA4 minimally.
+I use GA4 minimally, and only after consent.
 
 Not to track individuals, but to understand:
 
@@ -151,7 +151,8 @@ Not to track individuals, but to understand:
 - where users drop off
 - what paths matter
 
-No behavioral profiling. Just feedback loops.
+No advertising profiles, no cross-site tracking. Just feedback loops. The
+[privacy page](../../privacy/) explains exactly what is collected.
 
 ---
 

@@ -12,12 +12,21 @@
   }
 }
 
+@keyframes image-in {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* =========================
    BASE ANIMATION UTILITY
 ========================= */
 @utility animate-base {
   animation-duration: var(--duration, 0.4s);
-  animation-timing-function: var(--ease, ease-in-out);
+  animation-timing-function: var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
   animation-fill-mode: forwards;
   animation-delay: var(--delay, 0s);
 
@@ -37,6 +46,145 @@
 @utility animate-fade-in-down {
   animation-name: fade-y;
   --tw-translate-y: -10px;
+}
+
+@utility animate-image-in {
+  animation: image-in 0.5s ease-out forwards;
+
+  @variant motion-reduce {
+    animation: none;
+  }
+}
+
+/* =========================
+   PROSE BLOCK REVEAL
+========================= */
+@keyframes prose-block-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.prose-reveal > * {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.prose-reveal > .is-revealed {
+  animation: prose-block-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--prose-delay, 0ms);
+}
+
+/* =========================
+   HOME PORTRAIT
+========================= */
+@keyframes portrait-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes portrait-orbit {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@utility animate-portrait-in {
+  animation: portrait-in var(--portrait-duration, 0.9s) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--portrait-delay, 0s);
+  transform-origin: center;
+
+  @variant motion-reduce {
+    animation: none;
+  }
+}
+
+@utility animate-portrait-orbit {
+  animation: portrait-orbit var(--portrait-duration, 18s) linear infinite;
+  animation-delay: var(--portrait-delay, 0s);
+  transform-origin: center;
+
+  @variant motion-reduce {
+    animation: none;
+  }
+}
+
+@keyframes portrait-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes portrait-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@utility animate-portrait-breathe {
+  animation: portrait-breathe var(--portrait-duration, 14s) ease-in-out infinite;
+  animation-delay: var(--portrait-delay, 0s);
+  transform-origin: center;
+
+  @variant motion-reduce {
+    animation: none;
+  }
+}
+
+@utility animate-portrait-glow {
+  animation: portrait-glow-pulse var(--portrait-duration, 10s) ease-in-out infinite;
+  animation-delay: var(--portrait-delay, 0s);
+  transform-origin: center;
+
+  @variant motion-reduce {
+    animation: none;
+  }
+}
+
+/* =========================
+   PAGE ILLUSTRATIONS
+========================= */
+@keyframes illustration-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(3px, -7px, 0) rotate(1.5deg);
+  }
+}
+
+@utility animate-illustration-float {
+  animation: illustration-float 8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+
+  @variant motion-reduce {
+    animation: none;
+  }
 }
 
 /* =========================

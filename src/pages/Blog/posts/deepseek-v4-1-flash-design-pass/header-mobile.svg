@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="860" viewBox="0 0 600 860">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.15" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.03" />
+        </linearGradient>
+        <linearGradient id="line" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#5eead4" stop-opacity="0.1" />
+            <stop offset="50%" stop-color="#5eead4" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.5" />
+        </linearGradient>
+        <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#a78bfa" />
+        </linearGradient>
+        <style>
+            @keyframes travel {
+                0% {
+                    transform: translateY(0);
+                    opacity: 0;
+                }
+                15%,
+                85% {
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(360px);
+                    opacity: 0;
+                }
+            }
+            .travel {
+                animation: travel 4.5s ease-in-out infinite;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .travel {
+                    animation: none;
+                }
+            }
+        </style>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.16" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#5f6a8f" stop-opacity="0.14" />
+            <stop offset="55%" stop-color="#5f6a8f" stop-opacity="0.105" />
+            <stop offset="100%" stop-color="#5f6a8f" stop-opacity="0" />
+        </radialGradient>
+    </defs>
+
+    <rect width="600" height="860" fill="url(#bg)" />
+    <circle cx="80" cy="80" r="188" fill="url(#glow1)" />
+    <circle cx="540" cy="780" r="225" fill="url(#glow2)" />
+
+    <g opacity="0.06">
+        <path d="M0 110H600 M0 220H600 M0 330H600 M0 440H600 M0 550H600 M0 660H600 M0 770H600" stroke="white" />
+        <path d="M75 0V860 M150 0V860 M225 0V860 M300 0V860 M375 0V860 M450 0V860 M525 0V860" stroke="white" />
+    </g>
+
+    <text x="40" y="58" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="20" letter-spacing="2">
+        DEEPSEEK V4.1 FLASH / DESIGN PASS
+    </text>
+
+    <text x="40" y="142" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="46" font-weight="700" letter-spacing="-1">
+        Faster iteration,
+    </text>
+    <text x="40" y="198" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="46" font-weight="700" letter-spacing="-1">
+        same engineering bar.
+    </text>
+
+    <text x="40" y="250" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="21">
+        A free coding model, real constraints,
+    </text>
+    <text x="40" y="278" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="21">
+        and a human reviewing every diff.
+    </text>
+
+    <g transform="translate(40 308)">
+        <rect width="160" height="44" rx="22" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+        <text x="80" y="28" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+            Static-first
+        </text>
+    </g>
+    <g transform="translate(220 308)">
+        <rect width="150" height="44" rx="22" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+        <text x="75" y="28" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+            Accessible
+        </text>
+    </g>
+    <g transform="translate(390 308)">
+        <rect width="170" height="44" rx="22" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+        <text x="85" y="28" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+            Theme-aware
+        </text>
+    </g>
+
+    <g transform="translate(40 382)">
+        <rect width="520" height="410" rx="28" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.18" />
+
+        <text x="28" y="40" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="18" letter-spacing="2">
+            REVIEW CHECKLIST
+        </text>
+
+        <g transform="translate(28 60)">
+            <rect width="464" height="88" rx="18" fill="#080a0c" fill-opacity="0.38" stroke="#ffffff" stroke-opacity="0.08" />
+            <rect x="18" y="18" width="48" height="48" rx="14" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.35" />
+            <text x="42" y="50" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="18" font-weight="700">
+                01
+            </text>
+            <text x="84" y="38" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="600">
+                Background geometry
+            </text>
+            <text x="84" y="66" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="19">
+                Fixed ellipses, no bottom cut
+            </text>
+        </g>
+
+        <g transform="translate(28 158)">
+            <rect width="464" height="88" rx="18" fill="#080a0c" fill-opacity="0.38" stroke="#ffffff" stroke-opacity="0.08" />
+            <rect x="18" y="18" width="48" height="48" rx="14" fill="#a78bfa" fill-opacity="0.14" stroke="#a78bfa" stroke-opacity="0.35" />
+            <text x="42" y="50" text-anchor="middle" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="18" font-weight="700">
+                02
+            </text>
+            <text x="84" y="38" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="600">
+                Glass timeline
+            </text>
+            <text x="84" y="66" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="19">
+                Gradients before backdrop blur
+            </text>
+        </g>
+
+        <g transform="translate(28 256)">
+            <rect width="464" height="88" rx="18" fill="#080a0c" fill-opacity="0.38" stroke="#ffffff" stroke-opacity="0.08" />
+            <rect x="18" y="18" width="48" height="48" rx="14" fill="#34d399" fill-opacity="0.14" stroke="#34d399" stroke-opacity="0.35" />
+            <text x="42" y="50" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="18" font-weight="700">
+                03
+            </text>
+            <text x="84" y="38" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="600">
+                Blog navigation
+            </text>
+            <text x="84" y="66" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="19">
+                URL state, pills, no JS required
+            </text>
+        </g>
+
+        <g transform="translate(28 370)">
+            <rect width="464" height="30" rx="15" fill="#f8fafc" />
+            <text x="232" y="20" text-anchor="middle" fill="#080a0c" font-family="ui-monospace, monospace" font-size="16" font-weight="700">
+                HUMAN REVIEW / REQUIRED
+            </text>
+        </g>
+    </g>
+
+    <rect x="20" y="410" width="6" height="340" rx="3" fill="url(#line)" />
+    <circle cx="23" cy="430" r="4" fill="#5eead4" class="travel" />
+
+    <text x="40" y="830" fill="#64748b" font-family="ui-monospace, monospace" font-size="17">
+        paulogoncalves.dev
+    </text>
+
+    <rect x="40" y="846" width="520" height="1" fill="url(#accent)" opacity="0.35" />
+</svg>

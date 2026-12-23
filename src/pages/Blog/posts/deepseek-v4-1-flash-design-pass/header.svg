@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.03" />
+        </linearGradient>
+        <linearGradient id="line" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#5eead4" stop-opacity="0.1" />
+            <stop offset="50%" stop-color="#5eead4" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.5" />
+        </linearGradient>
+        <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#a78bfa" />
+        </linearGradient>
+        <style>
+            @keyframes travel {
+                0% {
+                    transform: translateY(0);
+                    opacity: 0;
+                }
+                15%,
+                85% {
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(360px);
+                    opacity: 0;
+                }
+            }
+            .travel {
+                animation: travel 4.5s ease-in-out infinite;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .travel {
+                    animation: none;
+                }
+            }
+        </style>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.18" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.135" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#5f6a8f" stop-opacity="0.16" />
+            <stop offset="55%" stop-color="#5f6a8f" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#5f6a8f" stop-opacity="0" />
+        </radialGradient>
+    </defs>
+
+    <rect width="1200" height="630" fill="url(#bg)" />
+
+    <circle cx="170" cy="130" r="275" fill="url(#glow1)" />
+    <circle cx="1040" cy="520" r="325" fill="url(#glow2)" />
+
+    <g opacity="0.06">
+        <path d="M0 105H1200 M0 210H1200 M0 315H1200 M0 420H1200 M0 525H1200" stroke="white" />
+        <path
+            d="M100 0V630 M200 0V630 M300 0V630 M400 0V630 M500 0V630 M600 0V630
+               M700 0V630 M800 0V630 M900 0V630 M1000 0V630 M1100 0V630"
+            stroke="white"
+        />
+    </g>
+
+    <g transform="translate(72 74)">
+        <text
+            x="0"
+            y="0"
+            fill="#7dd3fc"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="17"
+            letter-spacing="4"
+        >
+            DEEPSEEK V4.1 FLASH / DESIGN PASS
+        </text>
+
+        <text
+            x="0"
+            y="92"
+            fill="#f8fafc"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="72"
+            font-weight="700"
+            letter-spacing="-3"
+        >
+            Faster iteration,
+        </text>
+        <text
+            x="0"
+            y="171"
+            fill="#94a3b8"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="68"
+            font-weight="700"
+            letter-spacing="-3"
+        >
+            same engineering bar.
+        </text>
+
+        <text
+            x="0"
+            y="225"
+            fill="#cbd5e1"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="22"
+        >
+            A free coding model, real constraints, and a human reviewing.
+        </text>
+
+        <g transform="translate(0 282)">
+            <rect width="148" height="42" rx="21" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+            <text x="74" y="27" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="14">
+                Static-first
+            </text>
+        </g>
+        <g transform="translate(164 282)">
+            <rect width="148" height="42" rx="21" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+            <text x="74" y="27" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="14">
+                Accessible
+            </text>
+        </g>
+        <g transform="translate(328 282)">
+            <rect width="156" height="42" rx="21" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+            <text x="78" y="27" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="14">
+                Theme-aware
+            </text>
+        </g>
+
+        <text
+            x="0"
+            y="408"
+            fill="#64748b"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="15"
+        >
+            human brief - model suggestions - browser screenshots - tests
+        </text>
+    </g>
+
+    <g transform="translate(748 108)">
+        <rect width="380" height="414" rx="28" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.18" />
+        <rect width="380" height="414" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.06" transform="translate(1 1)" />
+
+        <text
+            x="30"
+            y="48"
+            fill="#94a3b8"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="13"
+            letter-spacing="2"
+        >
+            REVIEW CHECKLIST
+        </text>
+
+        <g transform="translate(30 76)">
+            <rect width="320" height="76" rx="18" fill="#080a0c" fill-opacity="0.38" stroke="#ffffff" stroke-opacity="0.08" />
+            <rect x="18" y="18" width="40" height="40" rx="12" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.35" />
+            <text x="38" y="44" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="16" font-weight="700">
+                01
+            </text>
+            <text x="76" y="34" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="17" font-weight="600">
+                Background geometry
+            </text>
+            <text x="76" y="56" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="14">
+                Fixed ellipses, no bottom cut
+            </text>
+        </g>
+
+        <g transform="translate(30 166)">
+            <rect width="320" height="76" rx="18" fill="#080a0c" fill-opacity="0.38" stroke="#ffffff" stroke-opacity="0.08" />
+            <rect x="18" y="18" width="40" height="40" rx="12" fill="#a78bfa" fill-opacity="0.14" stroke="#a78bfa" stroke-opacity="0.35" />
+            <text x="38" y="44" text-anchor="middle" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="16" font-weight="700">
+                02
+            </text>
+            <text x="76" y="34" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="17" font-weight="600">
+                Glass timeline
+            </text>
+            <text x="76" y="56" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="14">
+                Gradients before backdrop blur
+            </text>
+        </g>
+
+        <g transform="translate(30 256)">
+            <rect width="320" height="76" rx="18" fill="#080a0c" fill-opacity="0.38" stroke="#ffffff" stroke-opacity="0.08" />
+            <rect x="18" y="18" width="40" height="40" rx="12" fill="#34d399" fill-opacity="0.14" stroke="#34d399" stroke-opacity="0.35" />
+            <text x="38" y="44" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="16" font-weight="700">
+                03
+            </text>
+            <text x="76" y="34" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="17" font-weight="600">
+                Blog navigation
+            </text>
+            <text x="76" y="56" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="14">
+                URL state, pills, no JS required
+            </text>
+        </g>
+
+        <g transform="translate(30 346)">
+            <rect width="320" height="40" rx="20" fill="#f8fafc" />
+            <text x="160" y="26" text-anchor="middle" fill="#080a0c" font-family="ui-monospace, monospace" font-size="13" font-weight="700">
+                HUMAN REVIEW / REQUIRED
+            </text>
+        </g>
+
+    </g>
+
+    <g transform="translate(748 108)">
+        <rect x="-22" y="26" width="23" height="360" rx="11.5" fill="url(#line)" opacity="0.2" />
+        <rect x="-14" y="26" width="7" height="360" rx="3.5" fill="url(#line)" />
+    </g>
+
+    <circle cx="737.5" cy="134" r="4" fill="#5eead4" class="travel" />
+
+    <text
+        x="72"
+        y="566"
+        fill="#64748b"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="15"
+    >
+        paulogoncalves.dev
+    </text>
+
+    <rect x="72" y="588" width="1056" height="1" fill="url(#accent)" opacity="0.35" />
+</svg>

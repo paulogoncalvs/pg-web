@@ -1,0 +1,2 @@
+export const interactiveActive =
+  "!border-zinc-900 !bg-zinc-900 !text-white hover:!border-zinc-900 hover:!bg-zinc-900 hover:!text-white focus:!border-zinc-900 focus:!bg-zinc-900 focus:!text-white active:!border-zinc-900 active:!bg-zinc-900 active:!text-white dark:!border-white dark:!bg-white dark:!text-zinc-900 dark:hover:!border-white dark:hover:!bg-white dark:hover:!text-zinc-900 dark:focus:!border-white dark:focus:!bg-white dark:focus:!text-zinc-900 dark:active:!border-white dark:active:!bg-white dark:active:!text-zinc-900";

@@ -21,7 +21,7 @@
    Components
 ========================= */
 @import "./components/button.css";
-@import "./components/form.css";
+@import "./components/form.css" layer(components);
 @import "./components/card.css";
 @import "./components/switch.css";
 

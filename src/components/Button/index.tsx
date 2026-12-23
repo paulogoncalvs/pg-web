@@ -1,7 +1,5 @@
 import type { ComponentChildren, FunctionalComponent, MouseEventHandler } from "preact";
 
-import { classNames } from "@/utils/classNames";
-
 interface ButtonComponentProps {
   class?: string;
   disabled?: boolean;
@@ -23,13 +21,7 @@ export const Button: FunctionalComponent<ButtonComponentProps> = ({
   ariaLabel,
   ...otherProps
 }) => (
-  <button
-    type={type}
-    disabled={disabled}
-    class={classNames(classes)}
-    aria-label={ariaLabel}
-    {...otherProps}
-  >
+  <button type={type} disabled={disabled} class={classes} aria-label={ariaLabel} {...otherProps}>
     {children}
   </button>
 );

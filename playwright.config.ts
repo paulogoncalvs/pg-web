@@ -8,6 +8,9 @@ const baseUse = {
   actionTimeout: 0,
   trace: "on-first-retry" as const,
   reducedMotion: "reduce" as const,
+  /* Playwright's reduced-motion emulation does not reach SVG documents loaded
+     through <img>, so their prefers-reduced-motion CSS needs the browser flag. */
+  launchOptions: { args: ["--force-prefers-reduced-motion"] },
 };
 
 export default defineConfig({
@@ -48,6 +51,28 @@ export default defineConfig({
         ...baseUse,
         ...{
           viewport: devices["Desktop Chrome"].viewport,
+          userAgent: devices["Desktop Chrome"].userAgent,
+        },
+        colorScheme: "light",
+      },
+    },
+    {
+      name: "desktop-wide-dark",
+      use: {
+        ...baseUse,
+        ...{
+          viewport: { width: 1920, height: 1080 },
+          userAgent: devices["Desktop Chrome"].userAgent,
+        },
+        colorScheme: "dark",
+      },
+    },
+    {
+      name: "desktop-wide-light",
+      use: {
+        ...baseUse,
+        ...{
+          viewport: { width: 1920, height: 1080 },
           userAgent: devices["Desktop Chrome"].userAgent,
         },
         colorScheme: "light",

@@ -7,6 +7,8 @@ import { createServer } from "vite";
 
 import type { RouteConfig } from "@/config/routes";
 
+import { getRouteStructuredData } from "@/config/global/schema";
+
 import { HtmlTemplate } from "./templates/html/index.tsx";
 import { renderLinks, renderMetas } from "./utils/meta";
 import { resolveDistDir } from "./utils/shared";
@@ -68,29 +70,29 @@ const globalConfig = (
 const vite = await createServer({
   root: rootDir,
   base: "/",
-  server: { middlewareMode: true },
+  // SSG loads modules through SSR only: skip the dev client optimizer/HMR
+  // pipeline, which is slow and can contend with a running dev server.
+  server: { middlewareMode: true, hmr: false },
+  optimizeDeps: { noDiscovery: true, include: [] },
   appType: "custom",
 });
 
-const [{ App }, { RouterPage: SSR_RouterPage }, { setTranslations }] = await Promise.all([
-  vite.ssrLoadModule("/src/App.tsx"),
-  vite.ssrLoadModule("/src/modules/router/pages.ssr.tsx"),
-  vite.ssrLoadModule("/src/modules/i18n/index.ts"),
-]);
+// Load sequentially: concurrent fetchModule calls can race in Vite's SSR runner.
+const { App } = await vite.ssrLoadModule("/src/App.tsx");
+const { RouterPage: SSR_RouterPage } = await vite.ssrLoadModule(
+  "/src/modules/router/pages.ssr.tsx",
+);
+const { setTranslations } = await vite.ssrLoadModule("/src/modules/i18n/index.ts");
 
 const i18nModule = (await vite.ssrLoadModule("/src/config/i18n/index.ts")) as {
   languageLoaders: Record<string, () => Promise<{ default: Record<string, string> }>>;
 };
 
 const entries: Record<string, Record<string, string>> = {};
-const loaded = await Promise.all(
-  Object.entries(i18nModule.languageLoaders).map(async ([code, loader]) => {
-    const mod = await loader();
-    return [code, mod.default] as const;
-  }),
-);
-for (const [code, tr] of loaded) {
-  entries[code] = tr;
+for (const [code, loader] of Object.entries(i18nModule.languageLoaders)) {
+  // oxlint-disable-next-line no-await-in-loop
+  const mod = await loader();
+  entries[code] = mod.default;
 }
 setTranslations(entries);
 
@@ -130,6 +132,11 @@ const resolvePath = (p?: string): string | undefined => {
     return p;
   }
 
+  const exact = srcEntries.find(([key]) => key === normalized);
+  if (exact) {
+    return exact[1];
+  }
+
   const basename = normalized.split("/").pop()?.split(".")[0];
 
   return srcEntries.find(([key]) => key.includes(basename ?? ""))?.[1] ?? p;
@@ -141,15 +148,25 @@ const resolveItem = (item: {
   attributes?: Record<string, string>;
 }) => {
   const attrs: Record<string, string> = {};
+  const metaKey = item.attributes?.property ?? item.attributes?.name;
+  const isImageMeta = metaKey === "og:image" || metaKey === "twitter:image";
+
   for (const [k, v] of Object.entries(item.attributes ?? {})) {
     if (v !== null) {
-      attrs[k] = k === "href" || k === "src" || k === "content" ? (resolvePath(v) ?? v) : v;
+      // Social images are emitted at stable paths, so they must not be matched
+      // against the manifest by basename (that picked up unrelated post assets).
+      const shouldResolve = k === "href" || k === "src" || (k === "content" && !isImageMeta);
+      attrs[k] = shouldResolve ? (resolvePath(v) ?? v) : v;
     }
   }
 
-  const resolvedPath = item.path && resolvePath(item.path);
-  if (resolvedPath && (item.property || attrs.property)) {
+  const resolvedPath = item.path && (isImageMeta ? item.path : resolvePath(item.path));
+  if (resolvedPath && (item.property || attrs.property || attrs.name)) {
     attrs.content = resolvedPath;
+  }
+
+  if (attrs.content?.startsWith("/") && isImageMeta) {
+    attrs.content = `${globalConfig.baseUrl.replace(/\/+$/, "")}${attrs.content}`;
   }
 
   return { ...item, attributes: Object.keys(attrs).length ? attrs : undefined };
@@ -165,6 +182,7 @@ function renderPage(
   title: string,
   pageMetas?: Array<{ attributes?: Record<string, string> }>,
   pageLinks?: Array<{ attributes?: Record<string, string> }>,
+  routeStructuredData?: ReturnType<typeof getRouteStructuredData>,
 ) {
   const canonicalUrl = `${globalConfig.baseUrl}${route === "/" ? "" : route}`;
 
@@ -183,7 +201,6 @@ function renderPage(
   const cssLink = css ? `<link rel="stylesheet" href="${css}">` : "";
   const cssPreloadLink = css ? `<link rel="preload" href="${css}" as="style">` : "";
   const jsPreloadLink = entry ? `<link rel="modulepreload" href="${entry}">` : "";
-  const preconnectLink = `<link rel="preconnect" href="${globalConfig.baseUrl}">`;
   const manifestLink = `<link rel="manifest" href="/manifest.webmanifest">`;
 
   let html = HtmlTemplate({
@@ -194,17 +211,10 @@ function renderPage(
     canonicalUrl,
     store: { url: route, lang, filenames: { sprite } },
     metas,
-    links: [
-      preconnectLink,
-      cssPreloadLink,
-      jsPreloadLink,
-      chunkPreloadLinks,
-      cssLink,
-      links,
-      manifestLink,
-    ]
+    links: [cssPreloadLink, jsPreloadLink, chunkPreloadLinks, cssLink, links, manifestLink]
       .filter(Boolean)
       .join(""),
+    structuredData: routeStructuredData,
     appHtml,
   });
 
@@ -224,6 +234,7 @@ function renderPage(
 /* ---------------------------------- */
 async function build() {
   console.info("[SSG] Starting pre-rendering...");
+  let hasErrors = false;
 
   for (const [route, config] of Object.entries(routesConfig)) {
     console.info(`[SSG] Rendering ${route}...`);
@@ -241,6 +252,7 @@ async function build() {
         config.templateParameters.head.title,
         config.templateParameters.head.metas,
         config.templateParameters.head.links,
+        getRouteStructuredData(config),
       );
 
       const filePath = getOutputPath(route);
@@ -249,11 +261,17 @@ async function build() {
 
       console.info(`[SSG] Generated: ${filePath}`);
     } catch (error) {
+      hasErrors = true;
       console.error(`[SSG] Failed to render ${route}:`, error);
     }
   }
 
   await vite.close();
+
+  if (hasErrors) {
+    throw new Error("[SSG] One or more routes failed to render");
+  }
+
   console.info("[SSG] Pre-rendering complete!");
 }
 

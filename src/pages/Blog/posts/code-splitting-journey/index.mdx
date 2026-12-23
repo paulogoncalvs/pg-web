@@ -1,15 +1,26 @@
 import { TLDR } from "@/components/TLDR";
 import headerImage from "./header.svg";
-
-# Static-First Code Splitting
+import headerImageMobile from "./header-mobile.svg";
 
 <TLDR>
-  This site now lazy-loads pages, MDX blog posts, and translation files independently, reducing the
-  initial JavaScript bundle from 109 kB to 19 kB while preserving full static pre-rendering,
-  seamless hydration, and zero layout shift.
+  This site lazy-loads pages, MDX blog posts, and translation files independently. At the time, that
+  reduced the initial JavaScript bundle from 109 kB to 19 kB while preserving full static
+  pre-rendering, seamless hydration, and zero layout shift.
 </TLDR>
 
-<img src={headerImage} class="w-full h-auto" alt="" />
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={headerImageMobile} />
+  <img
+    src={headerImage}
+    width={1200}
+    height={630}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    class="h-auto w-full aspect-[600/860] sm:aspect-[1200/630]"
+    alt=""
+  />
+</picture>
 
 I have a simple rule:
 
@@ -21,8 +32,8 @@ the user may never execute.
 The challenge is that code splitting often introduces its own costs: loading states, hydration edge
 cases, layout shifts, and coordination complexity between build-time rendering and the client.
 
-This post covers how I split this site into independently loaded chunks without giving up the
-static-first experience.
+This followed the [migration from Webpack to Vite](../migration-vite/). The post covers how I split
+this site into independently loaded chunks without giving up the static-first experience.
 
 ---
 
@@ -204,7 +215,7 @@ Dynamic imports do not.
 The solution was maintaining two implementations of the same registry:
 
 - `pages.tsx` — lazy client loaders
-- `pages.ssg.tsx` — eager build-time loaders
+- `pages.ssr.tsx` — eager build-time loaders
 
 `App.tsx` receives the appropriate implementation via props.
 
@@ -266,6 +277,8 @@ No CLS regressions.
 ---
 
 ## Results
+
+At the time, the numbers looked like this:
 
 | Metric          | Before                  | After                  |
 | --------------- | ----------------------- | ---------------------- |

@@ -77,7 +77,14 @@
     "better-tailwindcss/no-unknown-classes": [
       "error",
       {
-        "ignore": ["^form-error-message$", "^prose$"],
+        "ignore": [
+          "^cookie-consent-bar$",
+          "^form-error-message$",
+          "^prose$",
+          "^prose-reveal$",
+          "^drawer-nojs-control$",
+          "^drawer-js-control$"
+        ],
         "detectComponentClasses": true
       }
     ],
@@ -90,6 +97,11 @@
     "jsx-a11y/label-has-associated-control": "warn",
     "jsx-a11y/iframe-has-title": "warn",
     "jsx-a11y/no-static-element-interactions": "warn",
+    // Scrollable regions and code blocks need tabindex for keyboard access.
+    "jsx-a11y/no-noninteractive-tabindex": [
+      "error",
+      { "roles": ["tabpanel", "region"], "tags": ["pre"] }
+    ],
     "jsx-a11y/role-supports-aria-props": "warn",
     "jsx-a11y/aria-props": "warn",
     "jsx-a11y/aria-unsupported-elements": "warn",

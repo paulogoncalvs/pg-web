@@ -1,6 +1,6 @@
 import type { RefObject } from "preact";
 
-import { useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useState } from "preact/hooks";
 
 interface Args extends IntersectionObserverInit {
   freezeOnceVisible?: boolean;
@@ -15,9 +15,12 @@ export const useIntersectionObserver = (
 
   const frozen = entry?.isIntersecting && freezeOnceVisible;
 
-  const updateEntry = ([intersectionObserverEntry]: IntersectionObserverEntry[]): void => {
-    setEntry(intersectionObserverEntry);
-  };
+  const updateEntry = useCallback(
+    ([intersectionObserverEntry]: IntersectionObserverEntry[]): void => {
+      setEntry(intersectionObserverEntry);
+    },
+    [],
+  );
 
   useEffect(() => {
     const node = elementRef?.current;

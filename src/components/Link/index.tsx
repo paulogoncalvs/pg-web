@@ -3,7 +3,7 @@ import type { ComponentChildren, FunctionalComponent } from "preact";
 import { Link as WLink } from "wouter-preact";
 
 import { useTranslate } from "@/modules/i18n";
-import { LANGUAGE_DEFAULT, useLanguage } from "@/modules/language";
+import { localizePath, useLanguage } from "@/modules/language";
 
 interface LinkComponentProps {
   href?: string;
@@ -29,7 +29,7 @@ export const Link: FunctionalComponent<LinkComponentProps> = ({
 
   return (
     <Comp
-      href={useRouter ? (LANGUAGE_DEFAULT === lang ? href : `/${lang}${href}`) : href}
+      href={useRouter ? localizePath(href, lang) : href}
       aria-label={
         ariaLabel
           ? newWindow

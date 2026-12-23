@@ -3,8 +3,7 @@ import type { FunctionalComponent, JSX } from "preact";
 
 import { useContext, useEffect } from "preact/hooks";
 
-import { Spinner } from "@/components/Spinner";
-import { useTranslate } from "@/modules/i18n";
+import { LoadingContent } from "@/components/LoadingContent";
 import { StoreContext } from "@/modules/store";
 import { classNames } from "@/utils/classNames";
 
@@ -12,14 +11,14 @@ interface OverlayProps {
   isOpen: boolean;
   onClose?: () => void;
   children?: JSX.Element;
-  className?: string;
+  class?: string;
 }
 
 export const Overlay: FunctionalComponent<OverlayProps> = ({
   isOpen,
   onClose,
   children,
-  className = "",
+  class: classes = "",
 }) => {
   useEffect(() => {
     document.body.classList.toggle("show-overlay", isOpen);
@@ -31,11 +30,10 @@ export const Overlay: FunctionalComponent<OverlayProps> = ({
       tabIndex={-1}
       class={classNames(
         "fixed inset-0 z-30 flex items-center justify-center",
-        "bg-white/60 dark:bg-zinc-900/70",
-        "transition-opacity duration-300 will-change-[opacity] motion-reduce:transition-none",
-        "backdrop-blur-sm",
+        "overlay-surface",
+        "transition-opacity duration-300 motion-reduce:transition-none",
         isOpen ? "opacity-100" : "pointer-events-none opacity-0",
-        className,
+        classes,
       )}
       onClick={onClose}
     >
@@ -46,7 +44,6 @@ export const Overlay: FunctionalComponent<OverlayProps> = ({
 
 export const OverlayWithStore: FunctionalComponent = () => {
   const { isSideDrawerOpen, isNavigating, dispatch } = useContext(StoreContext);
-  const { t } = useTranslate();
 
   const closeDrawer = () => {
     if (isNavigating) {
@@ -57,14 +54,7 @@ export const OverlayWithStore: FunctionalComponent = () => {
 
   return (
     <Overlay isOpen={Boolean(isSideDrawerOpen || isNavigating)} onClose={closeDrawer}>
-      {isNavigating ? (
-        <div class="flex flex-col items-center gap-3">
-          <Spinner class="size-8" />
-          <p role="status" class="text-sm text-zinc-700 dark:text-zinc-200">
-            {t("loading_content")}
-          </p>
-        </div>
-      ) : undefined}
+      {isNavigating ? <LoadingContent spinnerClass="size-8" /> : undefined}
     </Overlay>
   );
 };

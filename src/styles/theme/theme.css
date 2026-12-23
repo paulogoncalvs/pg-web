@@ -9,57 +9,57 @@
 @theme {
   --font-sans: "Poppins", "Roboto", sans-serif;
 
+  /* Text: darkest muted tone that still reads as secondary and passes AA on the base surface */
+  --color-ink-muted: #6b6660;
+
+  /* Background surfaces */
+  --surface-bg-light: #f5f5f4;
+  --surface-bg-dark: #0d1013;
+
   /* Background gradients */
   --gradient-bg-light:
-    radial-gradient(
-      circle at 20% 25%,
-      rgba(210, 188, 198, 0.35) 0%,
-      rgba(230, 231, 234, 0.9) 50%,
-      transparent 100%
-    ),
-    radial-gradient(
-      circle at 80% 30%,
-      rgba(195, 205, 224, 0.3) 0%,
-      rgba(230, 231, 234, 0.85) 50%,
-      transparent 100%
-    ),
-    radial-gradient(
-      circle at 50% 75%,
-      rgba(207, 207, 219, 0.25) 0%,
-      rgba(230, 231, 234, 0.8) 60%,
-      transparent 100%
-    ),
-    rgba(230, 231, 234, 1); /* fallback solid color */
+    radial-gradient(ellipse, rgba(255, 255, 255, 0.72) 0%, transparent 68%),
+    radial-gradient(ellipse, rgba(231, 229, 228, 0.55) 0%, transparent 65%),
+    radial-gradient(ellipse, rgba(214, 211, 209, 0.3) 0%, transparent 70%);
 
   --gradient-bg-dark:
-    radial-gradient(
-      circle at 20% 25%,
-      rgba(138, 74, 104, 0.22) 0%,
-      rgba(31, 31, 36, 0.9) 50%,
-      transparent 100%
-    ),
-    radial-gradient(
-      circle at 80% 30%,
-      rgba(90, 79, 138, 0.2) 0%,
-      rgba(31, 31, 36, 0.85) 50%,
-      transparent 100%
-    ),
-    radial-gradient(
-      circle at 50% 75%,
-      rgba(58, 74, 106, 0.2) 0%,
-      rgba(31, 31, 36, 0.8) 60%,
-      transparent 100%
-    ),
-    rgba(31, 31, 36, 1); /* fallback solid color */
+    radial-gradient(ellipse, rgba(255, 255, 255, 0.06) 0%, transparent 68%),
+    radial-gradient(ellipse, rgba(168, 162, 158, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse, rgba(120, 113, 108, 0.08) 0%, transparent 70%);
 }
 
 /* =========================
    Gradient Utility
 ========================= */
 @utility bg-gradient {
-  background: var(--gradient-bg-light);
+  background-color: var(--surface-bg-light);
+  isolation: isolate;
 
   @variant dark {
-    background: var(--gradient-bg-dark);
+    background-color: var(--surface-bg-dark);
+  }
+
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--gradient-bg-light);
+    background-position:
+      left -14rem top -18rem,
+      right -16rem top -12rem,
+      center bottom -6rem;
+    background-repeat: no-repeat;
+    background-size:
+      64rem 64rem,
+      60rem 60rem,
+      80rem 56rem;
+  }
+
+  @variant dark {
+    &::before {
+      background-image: var(--gradient-bg-dark);
+    }
   }
 }

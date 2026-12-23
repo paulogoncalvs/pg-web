@@ -69,8 +69,9 @@ pnpm dev
 
 | Command            | Description                                                                      |
 | ------------------ | -------------------------------------------------------------------------------- |
-| `pnpm build`       | Subset fonts + build production site + SSG (copies .env.test → .env.production)  |
+| `pnpm build`       | Subset fonts, build, run SSG, patch the service worker, and validate `dist/`     |
 | `pnpm ssg`         | Generate static site from dist using SSG                                         |
+| `pnpm check:dist`  | Validate routes, headings, metadata, images, assets, sitemap, feed, JSON-LD, and size budgets |
 | `pnpm preview`     | Preview production build locally                                                 |
 | `pnpm prod`        | Run typecheck, lint, format, build, and preview                                  |
 | `pnpm dev`         | Start Vite dev server on port 4005                                               |
@@ -97,7 +98,15 @@ actually used in `src/`. To swap font files, replace the ones in `original/` and
 | `pnpm test:e2e:install`      | Build Docker image with Playwright browsers         |
 | `pnpm test:e2e`              | Run E2E tests in Docker (uses CI-built dist)        |
 | `pnpm test:e2e:update`       | Update Playwright snapshots in Docker               |
-| `pnpm test:e2e:update:local` | Build locally and update snapshots (for committing) |
+
+To update snapshots against a host build, mount `dist/` into the runner:
+
+```bash
+docker compose run --rm --remove-orphans -v "$PWD/dist:/app/dist" pg-tests-runner \
+  pnpm exec playwright test --update-snapshots
+```
+
+Snapshots must be generated in the Linux Docker image; host-generated screenshots are not portable.
 
 ### All Tests
 
@@ -132,7 +141,8 @@ cp .env.example .env.development
 cp .env.example .env.production
 ```
 
-The build process automatically copies `.env.test` to `.env.production` to ensure consistent asset hashes between local and CI builds.
+The build does not create `.env.production` automatically. Create it locally when you need real GA
+or reCAPTCHA values; CI copies `.env.test` to `.env.production` before building.
 
 Key variables in `.env.example`:
 

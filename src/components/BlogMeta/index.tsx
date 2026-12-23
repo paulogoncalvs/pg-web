@@ -28,16 +28,11 @@ export const BlogMeta: FunctionalComponent<BlogMetaProps> = ({
   const s = sizeMap[size];
 
   return (
-    <div
-      class={classNames(
-        `inline-flex items-center justify-center ${s.gap} ${s.text} text-stone-500 dark:text-zinc-500`,
-        classes,
-      )}
-    >
+    <div class={classNames("inline-flex items-center", s.gap, s.text, "muted-copy", classes)}>
       {date && (
         <span class="flex items-center gap-1">
           <Icon src={calendarIcon} class={s.icon} aria-hidden="true" />
-          {date}
+          <time dateTime={date}>{date}</time>
         </span>
       )}
       {readingTime > 0 && (

@@ -1,7 +1,9 @@
 import type { ComponentType } from "preact";
 
+import type { RouteConfig } from "@/config/routes";
+
 import routesConfig from "@/config/routes";
-import { Language } from "@/modules/language";
+import { getLanguagePrefix, type Language } from "@/modules/language";
 
 export interface MDXModule {
   default: ComponentType;
@@ -27,6 +29,10 @@ for (const [path, loader] of Object.entries(blogPostModules)) {
 const mdxComponentCache = new Map<string, ComponentType>();
 
 export async function preloadBlogPost(slug: string): Promise<void> {
+  if (mdxComponentCache.has(slug)) {
+    return;
+  }
+
   const loader = blogPostLoaders[slug];
   if (!loader) {
     return;
@@ -39,62 +45,42 @@ export function getCachedBlogPostComponent(slug: string): ComponentType | undefi
   return mdxComponentCache.get(slug);
 }
 
-const getLanguagePrefix = (lang: string): string => {
-  return lang === Language.pt ? `/${Language.pt}` : "";
+const getBlogRoute = (slug: string, lang: Language): RouteConfig | undefined =>
+  routesConfig[`${getLanguagePrefix(lang)}/blog/${slug}/`];
+
+const toBlogPost = (slug: string, routeConfig: RouteConfig): BlogPost => {
+  const { date, readingTime, tags } = routeConfig.templateParameters;
+  const descriptionMeta = routeConfig.templateParameters.head.metas.find(
+    (meta) => meta.attributes?.name === "description",
+  );
+
+  return {
+    slug,
+    title: routeConfig.templateParameters.head.title,
+    description: descriptionMeta?.attributes?.content ?? "",
+    date: date ?? "",
+    readingTime: readingTime ?? 0,
+    tags: tags ?? [],
+  };
 };
 
-export const getBlogPosts = (lang: string): BlogPost[] => {
-  const prefix = getLanguagePrefix(lang);
+export const getBlogPosts = (lang: Language): BlogPost[] => {
   const posts: BlogPost[] = [];
 
-  for (const [path] of Object.entries(blogPostModules)) {
+  for (const path of Object.keys(blogPostModules)) {
     const slug = path.split("/").slice(-2, -1)[0];
-    const routePath = `${prefix}/blog/${slug}/`;
-    const routeConfig = routesConfig[routePath];
+    const routeConfig = getBlogRoute(slug, lang);
 
     if (routeConfig) {
-      const head = routeConfig.templateParameters.head;
-      const date = routeConfig.templateParameters.date;
-      const readingTime = routeConfig.templateParameters.readingTime;
-      const tags = routeConfig.templateParameters.tags;
-
-      const descriptionMeta = head.metas.find((m) => m.attributes?.name === "description");
-
-      posts.push({
-        slug,
-        title: head.title,
-        description: descriptionMeta?.attributes?.content ?? "",
-        date: date ?? "",
-        readingTime: readingTime ?? 0,
-        tags: tags ?? [],
-      });
+      posts.push(toBlogPost(slug, routeConfig));
     }
   }
 
   return posts.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
 };
 
-export const getBlogPost = (slug: string, lang: string) => {
-  const prefix = getLanguagePrefix(lang);
-  const routePath = `${prefix}/blog/${slug}/`;
-  const routeConfig = routesConfig[routePath];
+export const getBlogPost = (slug: string, lang: Language): BlogPost | undefined => {
+  const routeConfig = getBlogRoute(slug, lang);
 
-  if (!routeConfig) {
-    return undefined;
-  }
-
-  const head = routeConfig.templateParameters.head;
-  const date = routeConfig.templateParameters.date;
-  const readingTime = routeConfig.templateParameters.readingTime;
-  const tags = routeConfig.templateParameters.tags;
-  const descriptionMeta = head.metas.find((m) => m.attributes?.name === "description");
-
-  return {
-    slug,
-    title: head.title,
-    description: descriptionMeta?.attributes?.content ?? "",
-    date: date ?? "",
-    readingTime: readingTime ?? 0,
-    tags: tags ?? [],
-  };
+  return routeConfig ? toBlogPost(slug, routeConfig) : undefined;
 };

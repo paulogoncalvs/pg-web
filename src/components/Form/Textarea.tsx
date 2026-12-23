@@ -1,10 +1,8 @@
 import type { FunctionalComponent } from "preact";
 
-import { useContext } from "preact/hooks";
-
 import { classNames } from "@/utils/classNames";
 
-import { FormContext } from "./";
+import { FormField, useFormField } from "./Field";
 
 interface FormTextareaProps {
   label: string;
@@ -13,6 +11,7 @@ interface FormTextareaProps {
   id: string;
   rows?: number;
   autoComplete?: string;
+  class?: string;
 }
 
 export const FormTextarea: FunctionalComponent<FormTextareaProps> = ({
@@ -22,17 +21,17 @@ export const FormTextarea: FunctionalComponent<FormTextareaProps> = ({
   disabled,
   rows = 4,
   autoComplete,
+  class: classes = "",
 }) => {
-  const context = useContext(FormContext);
-  if (!context) {
+  const field = useFormField(name);
+  if (!field) {
     return null;
   }
 
-  const { formData, errors, errorMessages, handleFormChange, registerField } = context;
+  const { formData, errors, handleFormChange, registerField, error } = field;
 
   return (
-    <div class="mt-3">
-      <label htmlFor={id}>{label}</label>
+    <FormField label={label} id={id} error={error} class={classes}>
       <textarea
         ref={(element) => registerField(name, element)}
         class={classNames("form-input", errors[name] && "error")}
@@ -43,15 +42,9 @@ export const FormTextarea: FunctionalComponent<FormTextareaProps> = ({
         onInput={handleFormChange}
         disabled={disabled}
         autoComplete={autoComplete}
-        aria-label={label}
         aria-invalid={errors[name] ? "true" : undefined}
-        aria-describedby={errors[name] ? `${id}-error` : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
       />
-      {errors[name] && (
-        <p class="form-error-message" role="alert" id={`${id}-error`}>
-          {errorMessages[errors[name]] || errors[name]}
-        </p>
-      )}
-    </div>
+    </FormField>
   );
 };

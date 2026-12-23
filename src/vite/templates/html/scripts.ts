@@ -9,15 +9,38 @@ const iifeScript = (): void => {
     // esbuild's `__name` helper when serialized via toString().
     window.addEventListener("error", (): void => {
       root.classList.add("js-error");
+      root.classList.remove("initial-loading");
     });
     window.addEventListener("unhandledrejection", (): void => {
       root.classList.add("js-error");
+      root.classList.remove("initial-loading");
+    });
+
+    // Only show the boot loader when hydration takes long enough to notice,
+    // avoiding a spinner flash on fast loads.
+    window.setTimeout((): void => {
+      if (!root.classList.contains("app-ready") && !root.classList.contains("js-error")) {
+        root.classList.add("initial-loading");
+      }
+    }, 300);
+
+    // Fallback if the entry module fails to load: keep the prerendered page usable.
+    window.addEventListener("load", (): void => {
+      root.classList.add("app-ready");
+      root.classList.remove("initial-loading");
     });
 
     if (window.localStorage) {
+      if (window.localStorage.getItem("cookie-consent")) {
+        root.classList.add("cookie-consent-set");
+      }
+
       const ct = window.localStorage.getItem("color-theme");
       if (ct) {
         root.classList.add(ct);
+      } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        // Mirror getInitialTheme() so the first paint and boot loader match.
+        root.classList.add("dark");
       }
 
       const fs = window.localStorage.getItem("font-size");

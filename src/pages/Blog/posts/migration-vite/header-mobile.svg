@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="860" viewBox="0 0 600 860">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.15" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.03" />
+        </linearGradient>
+        <linearGradient id="line" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.1" />
+            <stop offset="50%" stop-color="#a78bfa" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.5" />
+        </linearGradient>
+        <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#a78bfa" />
+            <stop offset="100%" stop-color="#38bdf8" />
+        </linearGradient>
+        <style>
+            @keyframes drop {
+                0% {
+                    transform: translateY(0);
+                    opacity: 0;
+                }
+                20%,
+                80% {
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(28px);
+                    opacity: 0;
+                }
+            }
+            @keyframes travel {
+                0% {
+                    transform: translateY(0);
+                    opacity: 0;
+                }
+                15%,
+                85% {
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(300px);
+                    opacity: 0;
+                }
+            }
+            .drop {
+                animation: drop 2.8s ease-in-out infinite;
+            }
+            .travel {
+                animation: travel 4.5s ease-in-out infinite;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .drop,
+                .travel {
+                    animation: none;
+                }
+            }
+        </style>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#5f6a8f" stop-opacity="0.16" />
+            <stop offset="55%" stop-color="#5f6a8f" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#5f6a8f" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.14" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.105" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+    </defs>
+
+    <rect width="600" height="860" fill="url(#bg)" />
+    <circle cx="80" cy="80" r="188" fill="url(#glow1)" />
+    <circle cx="540" cy="780" r="225" fill="url(#glow2)" />
+
+    <g opacity="0.06">
+        <path d="M0 110H600 M0 220H600 M0 330H600 M0 440H600 M0 550H600 M0 660H600 M0 770H600" stroke="white" />
+        <path d="M75 0V860 M150 0V860 M225 0V860 M300 0V860 M375 0V860 M450 0V860 M525 0V860" stroke="white" />
+    </g>
+
+    <text x="40" y="58" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="20" letter-spacing="2">
+        TOOLCHAIN MIGRATION / 2026
+    </text>
+
+    <text x="40" y="142" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="46" font-weight="700" letter-spacing="-1">
+        A faster toolchain,
+    </text>
+    <text x="40" y="198" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="46" font-weight="700" letter-spacing="-1">
+        without a rewrite.
+    </text>
+
+    <text x="40" y="250" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="21">
+        Webpack, Jest, ESLint, and Prettier
+    </text>
+    <text x="40" y="278" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="21">
+        gave way to a simpler toolchain.
+    </text>
+
+    <g transform="translate(40 308)">
+        <rect width="150" height="44" rx="22" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+        <text x="75" y="28" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+            10x faster
+        </text>
+    </g>
+    <g transform="translate(206 308)">
+        <rect width="150" height="44" rx="22" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+        <text x="75" y="28" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+            Same output
+        </text>
+    </g>
+    <g transform="translate(372 308)">
+        <rect width="150" height="44" rx="22" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+        <text x="75" y="28" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+            Less config
+        </text>
+    </g>
+
+    <g transform="translate(40 382)">
+        <rect width="520" height="410" rx="28" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.18" />
+
+        <text x="28" y="40" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="18" letter-spacing="2">
+            MIGRATION MAP
+        </text>
+
+        <text x="28" y="74" fill="#fda4af" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">
+            BEFORE
+        </text>
+
+        <g transform="translate(28 86)">
+            <rect width="224" height="42" rx="12" fill="#fb7185" fill-opacity="0.06" stroke="#fb7185" stroke-opacity="0.22" />
+            <text x="18" y="27" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+                Webpack
+            </text>
+        </g>
+        <g transform="translate(268 86)">
+            <rect width="224" height="42" rx="12" fill="#fb7185" fill-opacity="0.06" stroke="#fb7185" stroke-opacity="0.22" />
+            <text x="18" y="27" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+                Jest
+            </text>
+        </g>
+        <g transform="translate(28 136)">
+            <rect width="224" height="42" rx="12" fill="#fb7185" fill-opacity="0.06" stroke="#fb7185" stroke-opacity="0.22" />
+            <text x="18" y="27" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+                ESLint
+            </text>
+        </g>
+        <g transform="translate(268 136)">
+            <rect width="224" height="42" rx="12" fill="#fb7185" fill-opacity="0.06" stroke="#fb7185" stroke-opacity="0.22" />
+            <text x="18" y="27" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+                Prettier
+            </text>
+        </g>
+
+        <path d="M260 192 V220" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" />
+        <path d="M253 214 L260 222 L267 214" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="260" cy="192" r="4" fill="#7dd3fc" class="drop" />
+
+        <text x="28" y="248" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">
+            AFTER
+        </text>
+
+        <g transform="translate(28 260)">
+            <rect width="224" height="42" rx="12" fill="#34d399" fill-opacity="0.06" stroke="#34d399" stroke-opacity="0.22" />
+            <text x="18" y="27" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+                Vite
+            </text>
+        </g>
+        <g transform="translate(268 260)">
+            <rect width="224" height="42" rx="12" fill="#34d399" fill-opacity="0.06" stroke="#34d399" stroke-opacity="0.22" />
+            <text x="18" y="27" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+                Vitest
+            </text>
+        </g>
+        <g transform="translate(28 310)">
+            <rect width="224" height="42" rx="12" fill="#34d399" fill-opacity="0.06" stroke="#34d399" stroke-opacity="0.22" />
+            <text x="18" y="27" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+                Oxlint
+            </text>
+        </g>
+        <g transform="translate(268 310)">
+            <rect width="224" height="42" rx="12" fill="#34d399" fill-opacity="0.06" stroke="#34d399" stroke-opacity="0.22" />
+            <text x="18" y="27" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="20">
+                Oxfmt
+            </text>
+        </g>
+
+        <g transform="translate(28 376)">
+            <rect width="464" height="24" rx="12" fill="#f8fafc" />
+            <text x="232" y="17" text-anchor="middle" fill="#080a0c" font-family="ui-monospace, monospace" font-size="14" font-weight="700">
+                10X FASTER FEEDBACK
+            </text>
+        </g>
+    </g>
+
+    <rect x="20" y="410" width="6" height="340" rx="3" fill="url(#line)" />
+    <circle cx="23" cy="430" r="4" fill="#5eead4" class="travel" />
+
+    <text x="40" y="830" fill="#64748b" font-family="ui-monospace, monospace" font-size="17">
+        paulogoncalves.dev
+    </text>
+
+    <rect x="40" y="846" width="520" height="1" fill="url(#accent)" opacity="0.35" />
+</svg>

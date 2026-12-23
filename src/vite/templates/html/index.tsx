@@ -1,4 +1,7 @@
-import { structuredData } from "@/config/global/schema";
+import {
+  type StructuredData,
+  structuredData as defaultStructuredData,
+} from "@/config/global/schema";
 import { Language } from "@/modules/language";
 
 import { strScript } from "./scripts";
@@ -30,6 +33,7 @@ export interface PageProps {
   };
   metas?: string;
   links?: string;
+  structuredData?: StructuredData;
   appHtml?: string;
 }
 
@@ -40,12 +44,9 @@ export const HtmlTemplate = ({
   store,
   appHtml = "",
   lang = Language.en,
+  structuredData = defaultStructuredData,
 }: Partial<PageProps>): string => {
-  const headParts: string[] = [
-    '<meta charSet="utf-8" />',
-    '<meta name="viewport" content="width=device-width, initial-scale=1" />',
-    `<title>${title}</title>`,
-  ];
+  const headParts: string[] = ['<meta charSet="utf-8" />', `<title>${title}</title>`];
 
   const scriptContent = strScript(store);
 
@@ -53,7 +54,11 @@ export const HtmlTemplate = ({
     headParts.push(`<script>${scriptContent}</script>`);
   }
 
-  headParts.push(`<script type="application/ld+json">${JSON.stringify(structuredData)}</script>`);
+  headParts.push(
+    `<script type="application/ld+json" data-route-schema="true">${JSON.stringify(
+      structuredData,
+    ).replace(/</g, "\\u003c")}</script>`,
+  );
 
   if (metas) {
     headParts.push(metas);

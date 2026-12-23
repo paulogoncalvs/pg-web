@@ -1,21 +1,121 @@
-<svg width="800" height="400" viewBox="0 0 800 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="800" height="400" rx="10" fill="#1F2937"/>
-  
-  <rect x="50" y="50" width="320" height="300" rx="8" stroke="#3B82F6" stroke-width="4"/>
-  <text x="210" y="90" text-anchor="middle" fill="#3B82F6" font-family="Arial, sans-serif" font-size="24" font-weight="bold">ENGINEERING JUDGMENT</text>
-  <text x="70" y="140" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="18">• System Architecture</text>
-  <text x="70" y="180" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="18">• Component Structure</text>
-  <text x="70" y="220" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="18">• Deployment Pipeline</text>
-  <text x="70" y="260" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="18">• Security Assessment</text>
-  <text x="70" y="300" fill="#3B82F6" font-family="Arial, sans-serif" font-size="18" font-weight="bold">(HUMAN ONLY)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
+        </linearGradient>
+        <style>
+            @keyframes pulse {
+                0%,
+                100% {
+                    stroke-opacity: 0.26;
+                }
+                50% {
+                    stroke-opacity: 0.46;
+                }
+            }
+            .pulse {
+                animation: pulse 3.8s ease-in-out infinite;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .pulse {
+                    animation: none;
+                }
+            }
+        </style>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.13" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.098" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#5f6a8f" stop-opacity="0.12" />
+            <stop offset="55%" stop-color="#5f6a8f" stop-opacity="0.09" />
+            <stop offset="100%" stop-color="#5f6a8f" stop-opacity="0" />
+        </radialGradient>
+    </defs>
 
-  <path d="M370 200 H430" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="4 4"/>
+    <rect width="800" height="400" rx="24" fill="url(#bg)" />
+    <circle cx="110" cy="60" r="188" fill="url(#glow1)" />
+    <circle cx="700" cy="350" r="213" fill="url(#glow2)" />
 
-  <rect x="430" y="50" width="320" height="300" rx="8" stroke="#10B981" stroke-width="4"/>
-  <text x="590" y="90" text-anchor="middle" fill="#10B981" font-family="Arial, sans-serif" font-size="24" font-weight="bold">IMPLEMENTATION</text>
-  <text x="450" y="140" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="18">• Boilerplate Generation</text>
-  <text x="450" y="180" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="18">• Refactoring/Renaming</text>
-  <text x="450" y="220" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="18">• Unit Test Scaffolding</text>
-  <text x="450" y="260" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="18">• Codebase Exploration</text>
-  <text x="450" y="300" fill="#10B981" font-family="Arial, sans-serif" font-size="18" font-weight="bold">(AI ASSISTED)</text>
+    <g opacity="0.05">
+        <path d="M0 80H800 M0 160H800 M0 240H800 M0 320H800" stroke="white" />
+        <path d="M80 0V400 M160 0V400 M240 0V400 M320 0V400 M400 0V400 M480 0V400 M560 0V400 M640 0V400 M720 0V400" stroke="white" />
+    </g>
+
+    <text x="40" y="38" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" letter-spacing="3">
+        DIVISION OF WORK
+    </text>
+    <text x="40" y="76" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="700">
+        Judgment stays human. Execution gets leverage.
+    </text>
+
+    <g transform="translate(40 104)">
+        <rect width="342" height="236" rx="20" fill="url(#glass)" stroke="#38bdf8" class="pulse" stroke-opacity="0.26" />
+        <text x="24" y="36" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13" letter-spacing="2">
+            ENGINEERING JUDGMENT
+        </text>
+
+        <circle cx="28" cy="66" r="4" fill="#38bdf8" />
+        <text x="44" y="71" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="15">
+            System architecture
+        </text>
+        <circle cx="28" cy="100" r="4" fill="#38bdf8" />
+        <text x="44" y="105" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="15">
+            Component structure
+        </text>
+        <circle cx="28" cy="134" r="4" fill="#38bdf8" />
+        <text x="44" y="139" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="15">
+            Deployment pipeline
+        </text>
+        <circle cx="28" cy="168" r="4" fill="#38bdf8" />
+        <text x="44" y="173" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="15">
+            Security assessment
+        </text>
+
+        <rect x="24" y="196" width="112" height="24" rx="12" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.3" />
+        <text x="80" y="212" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" font-weight="700">
+            HUMAN ONLY
+        </text>
+    </g>
+
+    <path d="M400 118 V326" stroke="#ffffff" stroke-opacity="0.14" stroke-dasharray="4 6" />
+
+    <g transform="translate(418 104)">
+        <rect width="342" height="236" rx="20" fill="url(#glass)" stroke="#a78bfa" class="pulse" stroke-opacity="0.26" />
+        <text x="24" y="36" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="13" letter-spacing="2">
+            IMPLEMENTATION
+        </text>
+
+        <circle cx="28" cy="66" r="4" fill="#a78bfa" />
+        <text x="44" y="71" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="15">
+            Boilerplate generation
+        </text>
+        <circle cx="28" cy="100" r="4" fill="#a78bfa" />
+        <text x="44" y="105" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="15">
+            Refactoring and renaming
+        </text>
+        <circle cx="28" cy="134" r="4" fill="#a78bfa" />
+        <text x="44" y="139" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="15">
+            Test scaffolding
+        </text>
+        <circle cx="28" cy="168" r="4" fill="#a78bfa" />
+        <text x="44" y="173" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="15">
+            Codebase exploration
+        </text>
+
+        <rect x="24" y="196" width="112" height="24" rx="12" fill="#a78bfa" fill-opacity="0.12" stroke="#a78bfa" stroke-opacity="0.3" />
+        <text x="80" y="212" text-anchor="middle" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="10" font-weight="700">
+            AI ASSISTED
+        </text>
+    </g>
+
+    <text x="400" y="376" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="12">
+        The model accelerates the work. The tradeoffs stay put.
+    </text>
 </svg>

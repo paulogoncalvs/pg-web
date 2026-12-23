@@ -1,20 +1,26 @@
-import type { ComponentType, FunctionalComponent } from "preact";
+import type { ComponentType, FunctionalComponent, JSX } from "preact";
 
-import { useState, useEffect } from "preact/hooks";
+import { MDXProvider } from "@mdx-js/preact";
+import { useState, useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import { useLocation } from "wouter-preact";
 
 import arrowBackIcon from "@/assets/icons/arrow_back.svg";
 import { BlogMeta } from "@/components/BlogMeta";
 import { Icon } from "@/components/Icon";
 import { Link } from "@/components/Link";
+import { LoadingContent } from "@/components/LoadingContent";
 import { PageHeading } from "@/components/PageHeading";
 import { ScrollReveal } from "@/components/ScrollReveal";
-import { Spinner } from "@/components/Spinner";
 import { Tag } from "@/components/Tag";
 import { useTranslate } from "@/modules/i18n";
-import { Language } from "@/modules/language";
+import { Language, localizePath } from "@/modules/language";
+import { getBlogPostSlug, getRelatedPosts } from "@/utils/blog";
 
-import { blogPostLoaders, getCachedBlogPostComponent, getBlogPost } from "./posts";
+import { BlogToc, type TocHeading } from "./BlogToc";
+import { blogPostLoaders, getCachedBlogPostComponent, getBlogPost, getBlogPosts } from "./posts";
+import { RelatedPosts } from "./RelatedPosts";
+import { useBlogNavigation } from "./useBlogNavigation";
+import { useProseReveal } from "./useProseReveal";
 
 function useMDXComponent(slug: string | undefined): {
   Component: ComponentType | null;
@@ -72,136 +78,181 @@ function useMDXComponent(slug: string | undefined): {
   return state;
 }
 
+const mdxComponents = {
+  pre: (props: JSX.IntrinsicElements["pre"]) => <pre tabindex={0} {...props} />,
+};
+
+const skeletonWidths = [
+  "w-full",
+  "w-5/6",
+  "w-2/3",
+  "w-4/5",
+  "w-3/4",
+  "w-full",
+  "w-11/12",
+  "w-3/4",
+  "w-full",
+  "w-5/6",
+  "w-4/5",
+  "w-full",
+  "w-2/3",
+  "w-7/8",
+  "w-full",
+  "w-5/6",
+  "w-3/4",
+  "w-11/12",
+  "w-full",
+  "w-4/5",
+  "w-full",
+  "w-11/12",
+  "w-3/4",
+  "w-full",
+  "w-5/6",
+  "w-4/5",
+  "w-full",
+  "w-2/3",
+  "w-7/8",
+  "w-full",
+  "w-5/6",
+  "w-3/4",
+  "w-11/12",
+  "w-full",
+  "w-4/5",
+] as const;
+
 interface BlogPostProps {
   MDXComponent?: ComponentType;
+  path?: string;
 }
 
 const BlogPost: FunctionalComponent<BlogPostProps> = (props) => {
-  const [location, setLocation] = useLocation();
+  const [location] = useLocation();
   const { t, l: lang } = useTranslate();
+  const { backToBlog } = useBlogNavigation();
 
-  const slug = location.split("/blog/")[1]?.replace("/", "");
+  const slug = getBlogPostSlug(props.path ?? location);
+  const blogHref = localizePath("/blog/", lang);
   const { Component: lazyComponent, loading } = useMDXComponent(slug);
   const post = slug ? getBlogPost(slug, lang) : undefined;
+  const relatedPosts = post ? getRelatedPosts(post, getBlogPosts(lang)) : [];
 
   const MDXComponent = props.MDXComponent ?? lazyComponent;
   const isLoading = loading && !props.MDXComponent;
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [headings, setHeadings] = useState<TocHeading[]>([]);
+
+  useProseReveal(contentRef, MDXComponent);
+
+  /* Computed before paint so the TOC joins the page's initial reveal batch. */
+  useLayoutEffect(() => {
+    const container = contentRef.current;
+
+    if (!container) {
+      setHeadings([]);
+      return;
+    }
+
+    const nodes = Array.from(container.querySelectorAll<HTMLHeadingElement>("h2[id], h3[id]"));
+    const next = nodes
+      .map((node) => {
+        const text = Array.from(node.childNodes)
+          .filter(
+            (child) =>
+              child.nodeType !== 1 || !(child as Element).classList.contains("heading-anchor"),
+          )
+          .map((child) => child.textContent ?? "")
+          .join("")
+          .trim();
+
+        return {
+          id: node.id,
+          level: node.tagName === "H2" ? (2 as const) : (3 as const),
+          text,
+        };
+      })
+      .filter((heading) => heading.id && heading.text);
+
+    setHeadings(next);
+  }, [MDXComponent, lang]);
 
   return (
-    <>
-      <div class="flex flex-col gap-5 pt-16">
-        <PageHeading
-          title={post?.title || (!MDXComponent && t("blog_post_not_found"))}
-          subtitle={post?.description || ""}
-          titleClass="block"
-          class=""
-        />
-
-        {(post?.date || post?.readingTime) && (
-          <ScrollReveal as="div" delay={1}>
-            <BlogMeta date={post?.date ?? ""} readingTime={post?.readingTime ?? 0} size="base" />
-          </ScrollReveal>
-        )}
-        {post?.tags && post.tags.length > 0 && (
-          <div class="flex flex-wrap items-center justify-center gap-1.5">
-            {post.tags.map((tag, index) => (
-              <ScrollReveal delay={0.5 * index} key={tag}>
-                <Tag key={"tag-" + tag} tag={tag} />
-              </ScrollReveal>
-            ))}
-          </div>
-        )}
-        <ScrollReveal direction="up" delay={1}>
+    <article class="page-shell">
+      <div class="max-w-3xl min-[1920px]:max-w-5xl min-[2560px]:max-w-6xl">
+        <ScrollReveal direction="up" forceVisible>
           <Link
-            href="/blog/"
-            onClick={(e) => {
-              e.preventDefault();
-              const from = history.state?.from;
-              if (typeof from === "string" && from.includes("/blog/")) {
-                setLocation(from);
-              } else {
-                setLocation(lang === Language.en ? "/blog/" : `/${lang}/blog/`);
-              }
-            }}
+            href={blogHref}
+            onClick={(event) => backToBlog(event, blogHref)}
             class="interactive interactive-icon interactive-sm"
           >
             <Icon src={arrowBackIcon} class="size-3" aria-hidden />
             {t("blog_back_link")}
           </Link>
         </ScrollReveal>
-      </div>
-      <div class="pb-16 text-left text-sm sm:text-base @3xl:max-w-prose @3xl:self-center">
-        {MDXComponent ? (
-          <>
-            <ScrollReveal class="prose" delay={1}>
-              <MDXComponent />
-            </ScrollReveal>
-            <ScrollReveal
-              delay={1}
-              as="p"
-              class="mt-12 border-t border-white/50 pt-12 text-sm italic dark:border-zinc-600/50"
-            >
-              🏁 {t("blog_post_footer")}
-            </ScrollReveal>
-          </>
-        ) : (
-          isLoading && (
-            <div class="relative min-h-[60dvh]">
-              <div class="flex flex-col items-center gap-3 pb-10">
-                <Spinner />
-                <p role="status" class="text-sm text-stone-600 dark:text-zinc-400">
-                  {t("loading_content")}
-                </p>
-              </div>
-              <ScrollReveal delay={3} class="flex flex-col gap-3">
-                {[
-                  "w-full",
-                  "w-5/6",
-                  "w-2/3",
-                  "w-4/5",
-                  "w-3/4",
-                  "w-full",
-                  "w-11/12",
-                  "w-3/4",
-                  "w-full",
-                  "w-5/6",
-                  "w-4/5",
-                  "w-full",
-                  "w-2/3",
-                  "w-7/8",
-                  "w-full",
-                  "w-5/6",
-                  "w-3/4",
-                  "w-11/12",
-                  "w-full",
-                  "w-4/5",
-                  "w-full",
-                  "w-11/12",
-                  "w-3/4",
-                  "w-full",
-                  "w-5/6",
-                  "w-4/5",
-                  "w-full",
-                  "w-2/3",
-                  "w-7/8",
-                  "w-full",
-                  "w-5/6",
-                  "w-3/4",
-                  "w-11/12",
-                  "w-full",
-                  "w-4/5",
-                ].map((w, i) => (
-                  <div
-                    key={`blog-post-sklt-${i + 1}`}
-                    class={`h-4 ${w} animate-pulse rounded-sm bg-stone-400/60 dark:bg-zinc-600/60`}
-                  />
-                ))}
+
+        <PageHeading
+          title={post?.title || (!MDXComponent && t("blog_post_not_found"))}
+          subtitle={post?.description || ""}
+          class="mt-6"
+        />
+
+        {(post?.date || post?.readingTime) && (
+          <ScrollReveal as="div" class="mt-6">
+            <BlogMeta date={post?.date ?? ""} readingTime={post?.readingTime ?? 0} size="base" />
+          </ScrollReveal>
+        )}
+
+        {post?.tags && post.tags.length > 0 && (
+          <div class="mt-4 flex flex-wrap items-center gap-1.5">
+            {post.tags.map((tag) => (
+              <ScrollReveal key={tag}>
+                <Tag tag={tag} />
               </ScrollReveal>
-            </div>
-          )
+            ))}
+          </div>
         )}
       </div>
-    </>
+
+      <div class="mt-10 border-t hairline pt-10">
+        <div class="lg:grid lg:grid-cols-[minmax(0,72ch)_12rem] lg:gap-12 min-[120rem]:grid-cols-[minmax(0,72ch)_16rem] min-[120rem]:gap-16 min-[160rem]:grid-cols-[minmax(0,80ch)_18rem] min-[160rem]:gap-20">
+          <div class="max-w-[72ch] min-[2560px]:max-w-[80ch]">
+            {MDXComponent ? (
+              <>
+                <div
+                  ref={contentRef}
+                  class="prose prose-reveal content-auto"
+                  lang={lang === Language.pt ? Language.en : undefined}
+                >
+                  <MDXProvider components={mdxComponents}>
+                    <MDXComponent />
+                  </MDXProvider>
+                </div>
+                <ScrollReveal as="p" class="mt-12 border-t hairline pt-8 text-sm muted-copy italic">
+                  🏁 {t("blog_post_footer")}
+                </ScrollReveal>
+              </>
+            ) : (
+              isLoading && (
+                <div class="relative min-h-[60dvh]">
+                  <LoadingContent align="start" class="pb-10" />
+                  <ScrollReveal class="flex flex-col gap-3">
+                    {skeletonWidths.map((width, index) => (
+                      <div
+                        key={`blog-post-sklt-${index + 1}`}
+                        class={`h-4 ${width} animate-pulse rounded-sm bg-stone-400/60 dark:bg-zinc-600/60`}
+                      />
+                    ))}
+                  </ScrollReveal>
+                </div>
+              )
+            )}
+          </div>
+
+          <BlogToc headings={headings} />
+        </div>
+      </div>
+
+      {relatedPosts.length > 0 && <RelatedPosts posts={relatedPosts} />}
+    </article>
   );
 };
 

@@ -3,8 +3,8 @@ import type { HtmlTagDescriptor, Plugin } from "vite";
 import { createElement } from "preact";
 import { renderToStaticMarkup } from "preact-render-to-string";
 
-import { globalTitle } from "../../config/global/constants.ts";
-import { structuredData } from "../../config/global/schema.ts";
+import { baseUrl, globalTitle } from "../../config/global/constants.ts";
+import { getRouteStructuredData, structuredData } from "../../config/global/schema.ts";
 import { configMetas, configLinks, type Meta, type Link } from "../../config/global/seo.ts";
 import routesConfig from "../../config/routes/index.ts";
 import { Language } from "../../modules/language/index.ts";
@@ -22,8 +22,25 @@ const createStore = (url: string, lang: string, sprite: string) => ({
   filenames: { sprite },
 });
 
-const metasToTags = (metas: Meta[]): HtmlTagDescriptor[] =>
-  metas.map((m) => ({ tag: "meta", attrs: m.attributes ?? {}, injectTo: "head" }));
+const metasToTags = (metas: Meta[], absoluteImageUrls: boolean): HtmlTagDescriptor[] =>
+  metas.map((m) => {
+    const attrs = { ...(m.attributes ?? {}) };
+
+    if (m.path && !attrs.content) {
+      attrs.content = m.path;
+    }
+
+    const metaKey = attrs.property ?? attrs.name;
+    if (
+      absoluteImageUrls &&
+      attrs.content?.startsWith("/") &&
+      (metaKey === "og:image" || metaKey === "twitter:image")
+    ) {
+      attrs.content = `${baseUrl.replace(/\/+$/, "")}${attrs.content}`;
+    }
+
+    return { tag: "meta", attrs, injectTo: "head" };
+  });
 
 const linksToTags = (links: Link[]): HtmlTagDescriptor[] =>
   links.map((l) => ({ tag: "link", attrs: l.attributes ?? {}, injectTo: "head" }));
@@ -104,6 +121,8 @@ export function appPlugin(mode: string): Plugin {
         ? `?${ctx.originalUrl.split("?")[1]?.split("#")[0] ?? ""}`
         : "";
       const template = routesConfig[url]?.templateParameters;
+      const routeConfig = routesConfig[url];
+      const routeSchema = routeConfig ? getRouteStructuredData(routeConfig) : structuredData;
 
       const lang = template?.lang ?? Language.en;
       const title = template?.head?.title ?? globalTitle;
@@ -113,25 +132,22 @@ export function appPlugin(mode: string): Plugin {
 
       if (!appHtml) {
         try {
-          const [{ App }, { RouterPage: SSR_RouterPage }, { setTranslations }] = await Promise.all([
-            ctx.server.ssrLoadModule("/src/App.tsx"),
-            ctx.server.ssrLoadModule("/src/modules/router/pages.ssr.tsx"),
-            ctx.server.ssrLoadModule("/src/modules/i18n/index.ts"),
-          ]);
+          // Load sequentially: concurrent fetchModule calls can race in Vite's SSR runner.
+          const { App } = await ctx.server.ssrLoadModule("/src/App.tsx");
+          const { RouterPage: SSR_RouterPage } = await ctx.server.ssrLoadModule(
+            "/src/modules/router/pages.ssr.tsx",
+          );
+          const { setTranslations } = await ctx.server.ssrLoadModule("/src/modules/i18n/index.ts");
 
           const i18nModule = (await ctx.server.ssrLoadModule("/src/config/i18n/index.ts")) as {
             languageLoaders: Record<string, () => Promise<{ default: Record<string, string> }>>;
           };
 
           const entries: Record<string, Record<string, string>> = {};
-          const loaded = await Promise.all(
-            Object.entries(i18nModule.languageLoaders).map(async ([code, loader]) => {
-              const mod = await loader();
-              return [code, mod.default] as const;
-            }),
-          );
-          for (const [code, tr] of loaded) {
-            entries[code] = tr;
+          for (const [code, loader] of Object.entries(i18nModule.languageLoaders)) {
+            // oxlint-disable-next-line no-await-in-loop
+            const mod = await loader();
+            entries[code] = mod.default;
           }
           setTranslations(entries);
           const store = createStore(ctx.originalUrl ?? url, lang, spriteUrl);
@@ -168,13 +184,13 @@ export function appPlugin(mode: string): Plugin {
 
       const tags: HtmlTagDescriptor[] = [
         { tag: "title", children: title, injectTo: "head" },
-        ...metasToTags(allMetas),
+        ...metasToTags(allMetas, prod),
         ...linksToTags(allLinks),
         { tag: "script", children: strScript(store), injectTo: "head" },
         {
           tag: "script",
-          attrs: { type: "application/ld+json" },
-          children: JSON.stringify(structuredData),
+          attrs: { type: "application/ld+json", "data-route-schema": "true" },
+          children: JSON.stringify(routeSchema).replace(/</g, "\\u003c"),
           injectTo: "head",
         },
         { tag: "div", attrs: { id: "root" }, children: appHtml, injectTo: "body" },
