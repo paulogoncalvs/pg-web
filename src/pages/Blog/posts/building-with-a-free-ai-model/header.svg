@@ -1,130 +1,248 @@
-
-<!--?xml version="1.0" encoding="UTF-8"?-->
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
-
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
     <defs>
         <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#0f172a"></stop>
-            <stop offset="100%" stop-color="#020617"></stop>
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
         </linearGradient>
-
-        <linearGradient id="flow" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#38bdf8"></stop>
-            <stop offset="100%" stop-color="#8b5cf6"></stop>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.15" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.03" />
         </linearGradient>
-
-        <filter id="glow">
-            <feGaussianBlur stdDeviation="6" result="blur"></feGaussianBlur>
-            <feMerge>
-                <feMergeNode in="blur"></feMergeNode>
-                <feMergeNode in="SourceGraphic"></feMergeNode>
-            </feMerge>
-        </filter>
-
-        <circle id="particle" r="4" fill="#38bdf8"></circle>
+        <linearGradient id="line" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#5eead4" stop-opacity="0.1" />
+            <stop offset="50%" stop-color="#5eead4" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.5" />
+        </linearGradient>
+        <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#a78bfa" />
+        </linearGradient>
+        <style>
+            @keyframes travel {
+                0% {
+                    transform: translateY(0);
+                    opacity: 0;
+                }
+                15%,
+                85% {
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(370px);
+                    opacity: 0;
+                }
+            }
+            .travel {
+                animation: travel 4.5s ease-in-out infinite;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .travel {
+                    animation: none;
+                }
+            }
+        </style>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.16" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#5f6a8f" stop-opacity="0.14" />
+            <stop offset="55%" stop-color="#5f6a8f" stop-opacity="0.105" />
+            <stop offset="100%" stop-color="#5f6a8f" stop-opacity="0" />
+        </radialGradient>
     </defs>
 
-    <!-- Background -->
-    <rect width="1200" height="630" fill="url(#bg)"></rect>
+    <rect width="1200" height="630" fill="url(#bg)" />
 
-    <!-- Grid -->
-    <g opacity="0.05">
-        <path d="M0 100H1200 M0 200H1200 M0 300H1200 M0 400H1200 M0 500H1200" stroke="white"></path>
+    <circle cx="160" cy="120" r="275" fill="url(#glow1)" />
+    <circle cx="1040" cy="540" r="325" fill="url(#glow2)" />
 
-        <path d="M100 0V630 M200 0V630 M300 0V630 M400 0V630 M500 0V630
-                 M600 0V630 M700 0V630 M800 0V630 M900 0V630 M1000 0V630
-                 M1100 0V630" stroke="white"></path>
+    <g opacity="0.06">
+        <path d="M0 105H1200 M0 210H1200 M0 315H1200 M0 420H1200 M0 525H1200" stroke="white" />
+        <path
+            d="M100 0V630 M200 0V630 M300 0V630 M400 0V630 M500 0V630 M600 0V630
+               M700 0V630 M800 0V630 M900 0V630 M1000 0V630 M1100 0V630"
+            stroke="white"
+        />
     </g>
 
-    <!-- Pipeline -->
-    <path id="pipeline" d="M220 315 H420 H600 H780 H980" stroke="url(#flow)" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.5"></path>
-
-    <!-- Animated particles -->
-    <use xlink:href="#particle">
-        <animateMotion dur="4s" repeatCount="indefinite">
-            <mpath xlink:href="#pipeline"></mpath>
-        </animateMotion>
-    </use>
-
-    <use xlink:href="#particle" opacity="0.7">
-        <animateMotion dur="4s" begin="1.3s" repeatCount="indefinite">
-            <mpath xlink:href="#pipeline"></mpath>
-        </animateMotion>
-    </use>
-
-    <use xlink:href="#particle" opacity="0.5">
-        <animateMotion dur="4s" begin="2.6s" repeatCount="indefinite">
-            <mpath xlink:href="#pipeline"></mpath>
-        </animateMotion>
-    </use>
-
-    <!-- AI Node -->
-    <g>
-        <animateTransform attributeName="transform" type="translate" values="250 315;250 305;250 315" dur="4s" repeatCount="indefinite"></animateTransform>
-
-        <circle r="70" fill="#111827" stroke="#38bdf8" stroke-width="3"></circle>
-
-        <text x="0" y="-8" text-anchor="middle" fill="#38bdf8" font-size="28" font-family="monospace">
-            AI
+    <g transform="translate(72 74)">
+        <text
+            x="0"
+            y="0"
+            fill="#7dd3fc"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="17"
+            letter-spacing="4"
+        >
+            FREE MODEL / HUMAN REVIEW
         </text>
 
-        <text x="0" y="22" text-anchor="middle" fill="#94a3b8" font-size="14" font-family="sans-serif">
-            Free Model
+        <text
+            x="0"
+            y="92"
+            fill="#f8fafc"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="60"
+            font-weight="700"
+            letter-spacing="-2"
+        >
+            Built with AI.
+        </text>
+        <text
+            x="0"
+            y="164"
+            fill="#94a3b8"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="60"
+            font-weight="700"
+            letter-spacing="-2"
+        >
+            Shipped by humans.
+        </text>
+
+        <text
+            x="0"
+            y="222"
+            fill="#cbd5e1"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="21"
+        >
+            A small website, a free model, and a review loop that kept the
+        </text>
+        <text
+            x="0"
+            y="252"
+            fill="#cbd5e1"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="21"
+        >
+            important decisions human.
+        </text>
+
+        <g transform="translate(0 300)">
+            <rect width="152" height="42" rx="21" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+            <text x="76" y="27" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="14">
+                DeepSeek V4
+            </text>
+        </g>
+        <g transform="translate(168 300)">
+            <rect width="136" height="42" rx="21" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+            <text x="68" y="27" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="14">
+                OpenCode
+            </text>
+        </g>
+        <g transform="translate(320 300)">
+            <rect width="168" height="42" rx="21" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+            <text x="84" y="27" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="14">
+                Human review
+            </text>
+        </g>
+
+        <text
+            x="0"
+            y="404"
+            fill="#64748b"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="15"
+        >
+            ideas - generated patches - browser checks - shipped work
         </text>
     </g>
 
-    <!-- Code Node -->
-    <g transform="translate(500 315)">
-        <rect x="-80" y="-60" width="160" height="120" rx="18" fill="#111827" stroke="#8b5cf6" stroke-width="3"></rect>
+    <g transform="translate(720 94)">
+        <rect width="408" height="442" rx="28" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.18" />
+        <rect x="1" y="1" width="406" height="440" rx="27" fill="none" stroke="#ffffff" stroke-opacity="0.06" />
 
-        <text x="0" y="-10" text-anchor="middle" fill="#c4b5fd" font-size="20" font-family="monospace">
-            &lt;/&gt;
+        <text
+            x="30"
+            y="44"
+            fill="#94a3b8"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="13"
+            letter-spacing="2"
+        >
+            DELIVERY PIPELINE
         </text>
 
-        <text x="0" y="22" text-anchor="middle" fill="#94a3b8" font-size="14" font-family="sans-serif">
-            Generated Code
-        </text>
+        <g transform="translate(30 66)">
+            <rect width="348" height="70" rx="18" fill="#080a0c" fill-opacity="0.38" stroke="#ffffff" stroke-opacity="0.08" />
+            <rect x="16" y="15" width="40" height="40" rx="12" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.35" />
+            <text x="36" y="41" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="15" font-weight="700">
+                01
+            </text>
+            <text x="72" y="31" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="600">
+                Free model
+            </text>
+            <text x="72" y="52" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">
+                Reads the codebase, proposes a patch
+            </text>
+        </g>
+
+        <g transform="translate(30 146)">
+            <rect width="348" height="70" rx="18" fill="#080a0c" fill-opacity="0.38" stroke="#ffffff" stroke-opacity="0.08" />
+            <rect x="16" y="15" width="40" height="40" rx="12" fill="#a78bfa" fill-opacity="0.14" stroke="#a78bfa" stroke-opacity="0.35" />
+            <text x="36" y="41" text-anchor="middle" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="15" font-weight="700">
+                02
+            </text>
+            <text x="72" y="31" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="600">
+                Generated patch
+            </text>
+            <text x="72" y="52" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">
+                Small diff, existing conventions
+            </text>
+        </g>
+
+        <g transform="translate(30 226)">
+            <rect width="348" height="70" rx="18" fill="#080a0c" fill-opacity="0.38" stroke="#ffffff" stroke-opacity="0.08" />
+            <rect x="16" y="15" width="40" height="40" rx="12" fill="#5eead4" fill-opacity="0.14" stroke="#5eead4" stroke-opacity="0.35" />
+            <text x="36" y="41" text-anchor="middle" fill="#99f6e4" font-family="ui-monospace, monospace" font-size="15" font-weight="700">
+                03
+            </text>
+            <text x="72" y="31" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="600">
+                Human review
+            </text>
+            <text x="72" y="52" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">
+                Screenshots, code review, tests
+            </text>
+        </g>
+
+        <g transform="translate(30 306)">
+            <rect width="348" height="70" rx="18" fill="#080a0c" fill-opacity="0.38" stroke="#ffffff" stroke-opacity="0.08" />
+            <rect x="16" y="15" width="40" height="40" rx="12" fill="#fbbf24" fill-opacity="0.14" stroke="#fbbf24" stroke-opacity="0.35" />
+            <text x="36" y="41" text-anchor="middle" fill="#fcd34d" font-family="ui-monospace, monospace" font-size="15" font-weight="700">
+                04
+            </text>
+            <text x="72" y="31" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="600">
+                Production
+            </text>
+            <text x="72" y="52" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">
+                Static HTML, hydrated in the browser
+            </text>
+        </g>
+
+        <g transform="translate(30 394)">
+            <rect width="348" height="34" rx="17" fill="#f8fafc" />
+            <text x="174" y="22" text-anchor="middle" fill="#080a0c" font-family="ui-monospace, monospace" font-size="12" font-weight="700">
+                HUMAN APPROVED
+            </text>
+        </g>
     </g>
 
-    <!-- Human Node -->
-    <g transform="translate(730 315)" filter="url(#glow)">
-        <animateTransform attributeName="transform" additive="sum" type="scale" values="1;1.04;1" dur="3s" repeatCount="indefinite"></animateTransform>
+    <rect x="698" y="120" width="23" height="392" rx="11.5" fill="url(#line)" opacity="0.2" />
+    <rect x="706" y="120" width="7" height="392" rx="3.5" fill="url(#line)" />
+    <circle cx="709.5" cy="140" r="4" fill="#5eead4" class="travel" />
 
-        <circle r="80" fill="#0f172a" stroke="#22c55e" stroke-width="4"></circle>
-
-        <circle cx="0" cy="-20" r="18" fill="#22c55e"></circle>
-
-        <path d="M-28 28
-               Q0 5 28 28
-               L28 50
-               L-28 50 Z" fill="#22c55e"></path>
-    </g>
-
-    <!-- Deploy Node -->
-    <g transform="translate(980 315)">
-        <rect x="-90" y="-55" width="180" height="110" rx="18" fill="#111827" stroke="#f59e0b" stroke-width="3"></rect>
-
-        <text x="0" y="-8" text-anchor="middle" fill="#fbbf24" font-size="28" font-family="sans-serif">
-            ✓
-        </text>
-
-        <text x="0" y="22" text-anchor="middle" fill="#94a3b8" font-size="14" font-family="sans-serif">
-            Human Approved
-        </text>
-    </g>
-
-    <!-- Headline -->
-    <text x="600" y="120" text-anchor="middle" fill="white" font-size="48" font-weight="700" font-family="Arial, sans-serif">
-        Built With AI.
+    <text
+        x="72"
+        y="566"
+        fill="#64748b"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="15"
+    >
+        paulogoncalves.dev
     </text>
 
-    <text x="600" y="175" text-anchor="middle" fill="#38bdf8" font-size="48" font-weight="700" font-family="Arial, sans-serif">
-        Shipped By Humans.
-    </text>
-
-    <!-- Footer -->
-    <text x="600" y="540" text-anchor="middle" fill="#94a3b8" font-size="24" font-family="Arial, sans-serif">
-        Free Model → Code → Human Judgment → Production
-    </text>
-
+    <rect x="72" y="588" width="1056" height="1" fill="url(#accent)" opacity="0.35" />
 </svg>

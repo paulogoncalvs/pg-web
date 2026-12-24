@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="430" viewBox="0 0 800 430">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.1" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
+        </linearGradient>
+        <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#a78bfa" />
+        </linearGradient>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.15" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.11" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#5f6a8f" stop-opacity="0.13" />
+            <stop offset="55%" stop-color="#5f6a8f" stop-opacity="0.1" />
+            <stop offset="100%" stop-color="#5f6a8f" stop-opacity="0" />
+        </radialGradient>
+        <style>
+            @keyframes cardPulse {
+                0%,
+                100% {
+                    stroke-opacity: 0.1;
+                }
+                50% {
+                    stroke-opacity: 0.32;
+                }
+            }
+            .card {
+                animation: cardPulse 4.8s ease-in-out infinite;
+            }
+            .card-2 {
+                animation-delay: 1.2s;
+            }
+            .card-3 {
+                animation-delay: 2.4s;
+            }
+            .card-4 {
+                animation-delay: 3.6s;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .card {
+                    animation: none;
+                }
+            }
+        </style>
+    </defs>
+
+    <rect width="800" height="430" fill="url(#bg)" />
+    <circle cx="120" cy="60" r="230" fill="url(#glow1)" />
+    <circle cx="700" cy="390" r="240" fill="url(#glow2)" />
+
+    <g opacity="0.05">
+        <path d="M0 100H800 M0 200H800 M0 300H800" stroke="white" />
+        <path d="M100 0V430 M200 0V430 M300 0V430 M400 0V430 M500 0V430 M600 0V430 M700 0V430" stroke="white" />
+    </g>
+
+    <text
+        x="40"
+        y="46"
+        fill="#7dd3fc"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="12"
+        letter-spacing="3"
+    >
+        ONE ROLE, EVERY SURFACE
+    </text>
+
+    <text
+        x="40"
+        y="86"
+        fill="#f8fafc"
+        font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+        font-size="28"
+        font-weight="700"
+        letter-spacing="-1"
+    >
+        A title is a distributed constant.
+    </text>
+
+    <text
+        x="40"
+        y="112"
+        fill="#94a3b8"
+        font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+        font-size="14"
+    >
+        Change it in one place, then check every emitted copy.
+    </text>
+
+    <g transform="translate(40 160)">
+        <rect width="190" height="110" rx="16" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.12" />
+        <text x="16" y="26" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+            SOURCE
+        </text>
+        <text x="16" y="56" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12">
+            constants.ts
+        </text>
+        <text x="16" y="76" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12">
+            routes/index.ts
+        </text>
+        <text x="16" y="96" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12">
+            en.ts + pt.ts
+        </text>
+    </g>
+
+    <path
+        d="M230 215H270M270 156V348M270 156H290M270 220H290M270 284H290M270 348H290"
+        fill="none"
+        stroke="#38bdf8"
+        stroke-opacity="0.4"
+        stroke-width="1.5"
+    />
+
+    <g transform="translate(290 128)">
+        <rect width="450" height="56" rx="12" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.1" class="card" />
+        <text x="16" y="22" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9" letter-spacing="2">
+            METADATA
+        </text>
+        <text x="16" y="42" fill="#e2e8f0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13">
+            title, description, keywords, OG alt
+        </text>
+        <text x="434" y="42" text-anchor="end" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">
+            routes
+        </text>
+    </g>
+
+    <g transform="translate(290 192)">
+        <rect width="450" height="56" rx="12" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.1" class="card card-2" />
+        <text x="16" y="22" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9" letter-spacing="2">
+            SCHEMA
+        </text>
+        <text x="16" y="42" fill="#e2e8f0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13">
+            Person.jobTitle + WebSite.name
+        </text>
+        <text x="434" y="42" text-anchor="end" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">
+            json-ld
+        </text>
+    </g>
+
+    <g transform="translate(290 256)">
+        <rect width="450" height="56" rx="12" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.1" class="card card-3" />
+        <text x="16" y="22" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9" letter-spacing="2">
+            PWA + OG
+        </text>
+        <text x="16" y="42" fill="#e2e8f0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13">
+            manifest name + social image
+        </text>
+        <text x="434" y="42" text-anchor="end" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">
+            emitted
+        </text>
+    </g>
+
+    <g transform="translate(290 320)">
+        <rect width="450" height="56" rx="12" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.1" class="card card-4" />
+        <text x="16" y="22" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9" letter-spacing="2">
+            TESTS
+        </text>
+        <text x="16" y="42" fill="#e2e8f0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13">
+            snapshots + check-dist
+        </text>
+        <text x="434" y="42" text-anchor="end" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">
+            verified
+        </text>
+    </g>
+
+    <text
+        x="40"
+        y="398"
+        fill="#64748b"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="12"
+    >
+        one role -> every emitted copy
+    </text>
+    <text
+        x="760"
+        y="398"
+        text-anchor="end"
+        fill="#64748b"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="12"
+    >
+        history keeps old titles
+    </text>
+
+    <rect x="40" y="426" width="720" height="1" fill="url(#accent)" opacity="0.35" />
+</svg>

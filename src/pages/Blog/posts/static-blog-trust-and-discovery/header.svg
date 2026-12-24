@@ -1,0 +1,344 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.025" />
+        </linearGradient>
+        <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#a78bfa" />
+        </linearGradient>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.18" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.135" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#5f6a8f" stop-opacity="0.16" />
+            <stop offset="55%" stop-color="#5f6a8f" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#5f6a8f" stop-opacity="0" />
+        </radialGradient>
+        <style>
+            @keyframes cursorBlink {
+                0%,
+                49% {
+                    opacity: 1;
+                }
+                50%,
+                100% {
+                    opacity: 0;
+                }
+            }
+            .cursor {
+                animation: cursorBlink 1.2s step-end infinite;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .cursor {
+                    animation: none;
+                }
+            }
+        </style>
+    </defs>
+
+    <rect width="1200" height="630" fill="url(#bg)" />
+
+    <circle cx="160" cy="110" r="290" fill="url(#glow1)" />
+    <circle cx="1050" cy="540" r="340" fill="url(#glow2)" />
+
+    <g opacity="0.055">
+        <path d="M0 105H1200 M0 210H1200 M0 315H1200 M0 420H1200 M0 525H1200" stroke="white" />
+        <path
+            d="M100 0V630 M200 0V630 M300 0V630 M400 0V630 M500 0V630 M600 0V630
+               M700 0V630 M800 0V630 M900 0V630 M1000 0V630 M1100 0V630"
+            stroke="white"
+        />
+    </g>
+
+    <g transform="translate(72 74)">
+        <text
+            x="0"
+            y="0"
+            fill="#7dd3fc"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="17"
+            letter-spacing="4"
+        >
+            TRUST &amp; DISCOVERY
+        </text>
+
+        <text
+            x="0"
+            y="96"
+            fill="#f8fafc"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="56"
+            font-weight="700"
+            letter-spacing="-2.5"
+        >
+            Trust first.
+        </text>
+        <text
+            x="0"
+            y="156"
+            fill="#94a3b8"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="48"
+            font-weight="700"
+            letter-spacing="-2"
+        >
+            Then help them explore.
+        </text>
+
+        <text
+            x="0"
+            y="218"
+            fill="#cbd5e1"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="21"
+        >
+            About, privacy, accessibility, RSS, search,
+        </text>
+        <text
+            x="0"
+            y="248"
+            fill="#cbd5e1"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="21"
+        >
+            and related posts. No backend in sight.
+        </text>
+
+        <g transform="translate(0 292)">
+            <rect
+                width="188"
+                height="42"
+                rx="21"
+                fill="#ffffff"
+                fill-opacity="0.08"
+                stroke="#ffffff"
+                stroke-opacity="0.16"
+            />
+            <text
+                x="94"
+                y="27"
+                text-anchor="middle"
+                fill="#e2e8f0"
+                font-family="ui-monospace, monospace"
+                font-size="14"
+            >
+                /about/
+            </text>
+        </g>
+        <g transform="translate(200 292)">
+            <rect
+                width="168"
+                height="42"
+                rx="21"
+                fill="#ffffff"
+                fill-opacity="0.08"
+                stroke="#ffffff"
+                stroke-opacity="0.16"
+            />
+            <text
+                x="84"
+                y="27"
+                text-anchor="middle"
+                fill="#e2e8f0"
+                font-family="ui-monospace, monospace"
+                font-size="14"
+            >
+                /feed.xml
+            </text>
+        </g>
+        <g transform="translate(380 292)">
+            <rect
+                width="150"
+                height="42"
+                rx="21"
+                fill="#ffffff"
+                fill-opacity="0.08"
+                stroke="#ffffff"
+                stroke-opacity="0.16"
+            />
+            <text
+                x="75"
+                y="27"
+                text-anchor="middle"
+                fill="#e2e8f0"
+                font-family="ui-monospace, monospace"
+                font-size="14"
+            >
+                blog-search.json
+            </text>
+        </g>
+
+        <text
+            x="0"
+            y="404"
+            fill="#64748b"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="14"
+        >
+            static pages - static feed - static search index
+        </text>
+    </g>
+
+    <g transform="translate(700 82)">
+        <rect width="428" height="470" rx="28" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.18" />
+
+        <text
+            x="28"
+            y="42"
+            fill="#94a3b8"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="13"
+            letter-spacing="2"
+        >
+            BLOG / SEARCH
+        </text>
+
+        <rect
+            x="24"
+            y="64"
+            width="380"
+            height="56"
+            rx="28"
+            fill="#080a0c"
+            fill-opacity="0.55"
+            stroke="#7dd3fc"
+            stroke-opacity="0.35"
+        />
+        <circle cx="52" cy="92" r="8" fill="none" stroke="#7dd3fc" stroke-width="2" />
+        <path d="M58 98L64 104" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" />
+        <text
+            x="78"
+            y="98"
+            fill="#f8fafc"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="17"
+        >
+            performance
+        </text>
+        <rect x="188" y="84" width="2" height="18" fill="#a78bfa" class="cursor" />
+
+        <text
+            x="28"
+            y="150"
+            fill="#7dd3fc"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="12"
+            letter-spacing="2"
+        >
+            5 POSTS FOUND
+        </text>
+
+        <g transform="translate(24 166)">
+            <rect
+                width="380"
+                height="66"
+                rx="16"
+                fill="#080a0c"
+                fill-opacity="0.55"
+                stroke="#38bdf8"
+                stroke-opacity="0.45"
+            />
+            <text
+                x="16"
+                y="27"
+                fill="#f8fafc"
+                font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+                font-size="15"
+                font-weight="600"
+            >
+                Static-First Code Splitting
+            </text>
+            <rect x="16" y="40" width="88" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.22" />
+            <rect x="112" y="40" width="58" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.12" />
+            <g transform="translate(248 20)">
+                <rect width="52" height="22" rx="11" fill="#38bdf8" fill-opacity="0.14" />
+                <text
+                    x="26"
+                    y="15"
+                    text-anchor="middle"
+                    fill="#7dd3fc"
+                    font-family="ui-monospace, monospace"
+                    font-size="10"
+                >
+                    rank 01
+                </text>
+            </g>
+        </g>
+
+        <g transform="translate(24 244)">
+            <rect
+                width="380"
+                height="66"
+                rx="16"
+                fill="#080a0c"
+                fill-opacity="0.4"
+                stroke="#ffffff"
+                stroke-opacity="0.08"
+            />
+            <text
+                x="16"
+                y="27"
+                fill="#e2e8f0"
+                font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+                font-size="15"
+            >
+                My Website Tech Stack
+            </text>
+            <rect x="16" y="40" width="104" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.2" />
+            <rect x="128" y="40" width="72" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.1" />
+        </g>
+
+        <g transform="translate(24 322)">
+            <rect
+                width="380"
+                height="66"
+                rx="16"
+                fill="#080a0c"
+                fill-opacity="0.4"
+                stroke="#ffffff"
+                stroke-opacity="0.08"
+            />
+            <text
+                x="16"
+                y="27"
+                fill="#e2e8f0"
+                font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+                font-size="15"
+            >
+                Search and Related Posts
+            </text>
+            <rect x="16" y="40" width="96" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.2" />
+            <rect x="120" y="40" width="66" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.1" />
+        </g>
+
+        <text
+            x="28"
+            y="430"
+            fill="#64748b"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="12"
+        >
+            ranked by title - tags - description
+        </text>
+    </g>
+
+    <text
+        x="72"
+        y="566"
+        fill="#64748b"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="15"
+    >
+        paulogoncalves.dev
+    </text>
+
+    <rect x="72" y="588" width="1056" height="1" fill="url(#accent)" opacity="0.35" />
+</svg>

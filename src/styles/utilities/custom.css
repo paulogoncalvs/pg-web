@@ -8,9 +8,9 @@
   }
 }
 
-/* Ultra-low opacity */
+/* Hide until the scroll reveal runs */
 @utility op-low {
-  opacity: var(--op-low, 0.001);
+  opacity: var(--op-low, 0);
 }
 
 /* Move Up Slightly on Hover / Focus at md breakpoint */
@@ -25,43 +25,199 @@
   }
 }
 
-/* Repeated Tailwind Combinations */
-
-@utility glass-panel {
-  @apply bg-white/30 backdrop-blur-md;
+/* Skip layout and paint for heavy sections while offscreen */
+@utility content-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 50rem;
 }
 
-/* Glass bar (adapted from .interactive button, for vertical bars) */
-@utility glass-bar {
-  @apply rounded-full border-x border-white/50 bg-white/40 shadow-sm dark:border-white/15 dark:bg-zinc-800/25;
+/* Repeated Tailwind Combinations */
 
-  &::before {
-    content: "";
+/* Shared shell for document-style pages */
+@utility page-shell {
+  @apply mx-auto w-full max-w-5xl pt-12 pb-20 text-left min-[1920px]:max-w-6xl min-[2560px]:max-w-7xl lg:pt-20 lg:pb-24;
+}
 
-    @apply pointer-events-none absolute inset-0 rounded-full;
+/* Inner container shared by the full-bleed home sections */
+@utility section-shell {
+  @apply mx-auto w-full max-w-5xl min-[1920px]:max-w-6xl min-[2560px]:max-w-7xl;
+}
 
-    background:
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.6), transparent 35%),
-      linear-gradient(to top, rgba(231, 229, 228, 0.25), transparent 55%);
+/* Full-bleed home section that still respects the main gutter */
+@utility home-section {
+  @apply -mx-6 px-6 text-left;
+}
 
-    @apply opacity-75;
+/* Keyboard focus ring shared by icon-style controls */
+@utility focus-ring {
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-400;
+}
+
+/* Keyboard-only shortcut that jumps over the header and drawer to main content */
+@utility skip-link {
+  @apply fixed top-3 left-3 z-[70] -translate-y-24 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white shadow-lg transition-transform focus:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-400 motion-reduce:transition-none dark:bg-white dark:text-zinc-900;
+}
+
+/* Icon-only control that combines the shared link styling with a focus ring */
+@utility icon-control {
+  @apply icon-link focus-ring;
+
+  fill: currentColor;
+}
+
+/* Label + control row used by the side drawer settings */
+@utility setting-row {
+  @apply flex min-h-8 items-center justify-between gap-3 text-sm;
+}
+
+/* Header content lines up with the footer and the page gutter. */
+@utility header-shell {
+  @apply mx-auto w-full max-w-[67rem] px-6 min-[1920px]:max-w-[75rem] min-[2560px]:max-w-[83rem];
+}
+
+/* Footer content lines up with the page shell: shell width plus the main gutter. */
+@utility footer-shell {
+  @apply mx-auto w-full max-w-[67rem] px-6 min-[1920px]:max-w-[75rem] min-[2560px]:max-w-[83rem];
+}
+
+/* Small uppercase label used above titles and card groups */
+@utility eyebrow {
+  @apply text-xs font-semibold tracking-[0.2em] text-ink-muted uppercase;
+
+  @variant dark {
+    @apply text-zinc-400;
   }
 }
 
-/* Glass dot (adapted from .interactive button, for circular markers) */
-@utility glass-dot {
-  @apply rounded-full border border-white/50 shadow-sm dark:border-white/15;
+/* Body copy used under section titles and inside cards */
+@utility body-copy {
+  @apply text-sm/relaxed text-stone-600 dark:text-zinc-400;
+}
 
-  &::before {
-    content: "";
+/* Body copy with stronger contrast for timeline and alert text */
+@utility body-copy-strong {
+  @apply text-sm/relaxed text-zinc-700 dark:text-zinc-300;
+}
 
-    @apply pointer-events-none absolute inset-0 rounded-full;
+/* High-contrast emphasis for standalone values and strong text */
+@utility strong-copy {
+  @apply font-semibold text-zinc-900 dark:text-white;
+}
 
-    background:
-      linear-gradient(to bottom right, rgba(255, 255, 255, 0.6), transparent 35%),
-      linear-gradient(to top left, rgba(231, 229, 228, 0.25), transparent 55%);
+/* Muted colour only, for copy that sets its own size */
+@utility muted-copy {
+  @apply text-stone-600 dark:text-zinc-400;
+}
 
-    @apply opacity-75;
+/* Secondary metadata under labels and names */
+@utility meta-copy {
+  @apply text-xs text-ink-muted dark:text-zinc-400;
+}
+
+/* Colour shared by the thin dividers between page sections */
+@utility hairline {
+  @apply border-stone-200/70 dark:border-white/10;
+}
+
+/* Same divider colour for stacked lists */
+@utility divide-hairline {
+  @apply divide-stone-200/70 dark:divide-white/10;
+}
+
+/* Inner separators on glass surfaces such as the drawer */
+@utility glass-divider {
+  @apply border-white/80 shadow-[inset_0_1px_0_rgba(0,0,0,0.06)] dark:border-white/15 dark:shadow-[inset_0_1px_0_rgba(0,0,0,0.12)];
+}
+
+/* Small pill used for tags and competences */
+@utility chip {
+  @apply rounded-full border border-stone-200/80 bg-white/70 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-stone-700 shadow-sm shadow-stone-900/5;
+
+  @variant dark {
+    @apply border-white/10 bg-white/5 text-zinc-300;
+  }
+}
+
+/* Static card surface */
+@utility surface-card {
+  @apply rounded-2xl border border-stone-200/80 bg-white/60 shadow-sm shadow-stone-900/5;
+
+  @variant dark {
+    @apply border-white/10 bg-zinc-900/35;
+  }
+}
+
+/* Larger elevated panel for forms and closing calls to action */
+@utility surface-panel {
+  @apply rounded-2xl border border-stone-200/80 bg-linear-to-br from-white/90 via-white/75 to-stone-100/80 shadow-xl shadow-stone-900/5;
+
+  @variant dark {
+    @apply border-white/10 from-zinc-900/60 via-zinc-900/45 to-zinc-800/35;
+  }
+}
+
+@utility glass-panel {
+  @apply bg-white/85 dark:bg-zinc-900/90;
+}
+
+/* Full-screen layer used by the route overlay and the initial loader */
+@utility overlay-surface {
+  @apply bg-white/70 backdrop-blur-sm dark:bg-zinc-900/80;
+}
+
+/* Home hero portrait: gradient rim and ambient glow */
+@utility portrait-ring {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(214, 211, 209, 0.72) 48%,
+    rgba(120, 113, 108, 0.55)
+  );
+
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+
+  @variant dark {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.32),
+      rgba(168, 162, 158, 0.38) 48%,
+      rgba(87, 83, 78, 0.55)
+    );
+
+    box-shadow:
+      0 24px 70px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+}
+
+@utility portrait-glow {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0%, transparent 68%);
+
+  @variant dark {
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 68%);
+  }
+}
+
+/* A slow highlight that only shows through the padding of the portrait frame */
+@utility portrait-shine {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.9) 38deg,
+    transparent 96deg,
+    transparent 360deg
+  );
+
+  @variant dark {
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      rgba(255, 255, 255, 0.6) 38deg,
+      transparent 96deg,
+      transparent 360deg
+    );
   }
 }
 

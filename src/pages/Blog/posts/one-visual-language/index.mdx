@@ -1,0 +1,379 @@
+import { TLDR } from "@/components/TLDR";
+
+import headerImage from "./header.svg";
+import headerImageMobile from "./header-mobile.svg";
+import layoutImage from "./layout-contract.svg";
+import layoutImageMobile from "./layout-contract-mobile.svg";
+
+<TLDR>
+  A whole-site design pass: a résumé-style experience timeline, calmer competence cards, a
+  two-column contact page, an editorial blog layout, and a footer that stops repeating the homepage.
+  No new palette, no component library — just one set of layout rules applied to every page,
+  including the transition between them. Then a series of passes through the code, so those rules
+  are defined once instead of once per page, and a drawer that keeps its no-JS path while gaining
+  real dialog behaviour.
+</TLDR>
+
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={headerImageMobile} />
+  <img
+    src={headerImage}
+    width={1200}
+    height={630}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    class="h-auto w-full aspect-[600/860] sm:aspect-[1200/630]"
+    alt=""
+  />
+</picture>
+
+Most personal sites do not fail because one page looks bad. They fail because the pages do not look
+related. The homepage is wide and centered, the contact page is a narrow form, the blog is a
+different width again, and the footer repeats the hero on one route and disappears on another.
+
+This pass was not a redesign. The palette, the type, and the stack stayed the same. What changed was
+the layout contract: the rules that decide where a page starts, how wide it grows, where its heading
+sits, and how much space it leaves before the next section.
+
+Once those rules were explicit, the individual fixes became easier to judge. A card was no longer
+"too wide" in isolation. It was either inside the container or outside it.
+
+## The layout contract
+
+Every inner page now starts from the same shell:
+
+- a `max-w-5xl` container with `px-6` gutters;
+- a left-aligned heading block, with the subtitle directly below the title;
+- `pt-12` on small screens and `lg:pt-20` on large ones;
+- `pb-20` / `lg:pb-24` before the footer;
+- body copy capped at a readable measure instead of the full container width.
+
+The homepage is allowed one exception: its sections are full-bleed bands with their own background,
+because the page is a sequence of chapters rather than a single document. Inside each band, the
+content still returns to the same `max-w-5xl` container. The band changes; the alignment does not.
+
+That distinction matters. Without it, "consistent" becomes a reason to make every page look the
+same. With it, the homepage can have a stone experience section and a quieter CTA card, while the
+contact and blog pages read like documents.
+
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={layoutImageMobile} />
+  <img
+    src={layoutImage}
+    width={800}
+    height={400}
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full aspect-[600/700] sm:aspect-[800/400]"
+    alt="Homepage, contact, blog, and footer share a 1024px container, a left-led heading position, one spacing scale, and the same chip styling."
+  />
+</picture>
+
+## The homepage becomes a résumé
+
+The hero now reads as an introduction rather than a splash screen. On large screens, the eyebrow,
+title, description, and calls to action sit in one column; the portrait occupies the other. On
+mobile, the order stays logical: identity first, portrait second, copy third.
+
+The bigger change is the professional experience section. It used to be a list of roles. It is now a
+résumé-style layout: a company identity column on the left, the roles for that company on the right,
+and a single visual rail connecting the roles.
+
+Each company gets a small mark derived from its name, a name, and a total duration. Each role gets a
+title, a date range, and a location. The dates align to the right of the role title on desktop and
+stack underneath it on mobile. Current work gets a filled dot; past roles get an outlined one. The
+section is built from `<ol>` and `<li>` elements, so the timeline is still a list to a screen
+reader.
+
+The compact toggle was the smallest change and the most instructive. The switch component already
+used a flex row, but the label text kept dropping below the toggle. A global `label` rule in the
+form styles was unlayered, so it won against the utility class and forced `inline-block`. The fix
+was to make the override explicit and keep the text on one line:
+
+```tsx
+<label class="!inline-flex cursor-pointer items-center">
+  <input type="checkbox" class="peer sr-only" />
+  <span class="interactive-switch">...</span>
+  <span class="ml-2 whitespace-nowrap">Compact timeline</span>
+</label>
+```
+
+The descriptions also preview long roles at a word boundary instead of cutting a word in half. None
+of that is visible architecture, but it is the difference between a timeline that feels authored and
+one that merely renders.
+
+## Competences: one chip, everywhere
+
+The competences section had the opposite problem: twelve cards with chips that looked related but
+not identical. Some had different radii, some had different padding, and long labels could dominate
+a wrapped row.
+
+The cards now use one grid and one chip recipe: full-width at first, two columns on small screens,
+four on large; rounded-full chips with a thin border, a soft shadow, and no line breaks inside a
+label. Compound skills such as "Express.js / Prisma / PostgreSQL" were split into separate chips so
+one long label no longer decides the shape of a row. The list uses `items-start`, which keeps every
+chip at its natural size when the line wraps.
+
+The blog tags now use the same recipe. The `Tag` component is shared by the blog list and the post
+header, so changing it once updates both surfaces. The filter pills are a different control, but
+they sit in the same visual family: same border weight, same radius language, same active state.
+
+That is the part I care about more than the individual styles. A design system is not a folder of
+components. It is the number of times a visitor sees the same decision repeated.
+
+## Contact and blog: the same page grammar
+
+The contact page used to be a heading and a form. It is now a two-column page: a direct-contact
+panel on the left, with the email address, social links, and location; the form card on the right.
+On mobile, the direct options come first and the form follows.
+
+The form itself is unchanged where behavior matters. Validation, reCAPTCHA handling, the submit
+state, and the success message all still run through the same hook. Only the hierarchy changed. The
+page now answers "how do I reach you?" before it asks the visitor to fill in five fields.
+
+The blog follows the same grammar. The list opens with a left-aligned heading, then a toolbar for
+tag and sort, then a two-column card grid. Each card leads with its metadata, then the title, then a
+short description, then the tags at the bottom. The cards are links, so modified clicks and direct
+navigation still work. Pagination stays on the left with the rest of the content instead of floating
+in the centre.
+
+Individual posts use the same shell: a back link, the title, the description as a lead, the date and
+reading time, the tags, a divider, and then the prose. The article body is capped at `72ch`, which
+is narrower than the page container on purpose. The header can be wide; the reading column should
+not be.
+
+The homepage borrows that card for its Latest Writing band: three posts, the same metadata, title,
+description, and chips, plus a link to the full archive. It is the blog card in a different
+container, not a second card design.
+
+## The footer subtracts
+
+The footer had been doing two jobs on the homepage. It repeated the name, tagline, social links, and
+contact button immediately after the closing CTA, then repeated the technology list and legal links
+below that.
+
+Now the brand block is route-aware. It renders on every page except the homepage:
+
+```tsx
+const { url } = useRouter();
+const view = getRouteView(url);
+const isHome = view === "Home";
+```
+
+`getRouteView` normalizes the path, so `/pt` and `/pt/` resolve to the same route. The footer no
+longer needs its own regex, and neither does the header.
+
+On the homepage, the footer starts with the technology strip and keeps the legal row. Everywhere
+else, the brand block provides the identity that the page itself does not repeat. The padding and
+the top border also switch with the route, so hiding the block does not leave a double line or an
+oversized gap.
+
+The mobile legal links got the same treatment: they stack with a predictable gap instead of wrapping
+into each other. It is a small detail, but footers are where small details become visible.
+
+## The drawer joins the same contract
+
+The side drawer was the last surface outside the contract. It opened from a label tied to a hidden
+checkbox, which meant it worked without JavaScript, but the open state had no dialog semantics, no
+focus handling, and only a label as its close control. The rewrite kept the checkbox and put an
+interface around it.
+
+The trigger now has two forms. Before the app is ready, and after a JavaScript error, a label drives
+the checkbox. Once `html.app-ready` is set, the label leaves the tab order and a button takes over
+with `aria-expanded` and `aria-controls`. The panel is a labelled dialog. Opening it moves focus
+inside, traps Tab, and restores focus to the trigger on close. Escape, the backdrop, the close
+button, and the browser Back button all close it.
+
+The CSS-only path hides two details that are easy to miss. The overlay is a label too, and the
+global `label` rule is unlayered, so it beat the `hidden` utility and left the overlay visible
+before hydration. Wrapping the label in a plain element lets the wrapper follow the checkbox state.
+The scroll lock uses `body:has(#sd-tog:checked)`, so the no-JS drawer locks the page the same way
+the JavaScript overlay does.
+
+The rest is polish. The drawer is narrower on phones, uses `h-dvh`, `overscroll-contain`, and
+safe-area padding, and slides in at every size with the existing motion guards. The settings section
+keeps the current font size in its summary. Blog stays marked as the current page on post and
+pagination routes, not only on `/blog/`. The menu links share `useLinkNavigation`, so modified
+clicks still open a new tab, and opening the drawer adds a history entry, so Back closes it instead
+of leaving the page.
+
+## Layout is motion, too
+
+A shared layout contract also covers the space between routes. The homepage is tall, the contact
+page is short, and when the content swapped, the footer jumped from one position to the other. The
+fade was already there; the page around it was not.
+
+A fixed height would have been the easy fix, and the wrong one. It would either clip a growing page
+or reserve blank space on a short one. The transition measures the real layout instead. A
+`ResizeObserver` watches the page content. When its size changes, a small hook records the current
+height, measures the next one, and animates between them with the Web Animations API:
+
+```tsx
+container.classList.add("is-resizing");
+
+container.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+  duration: 300,
+  easing: "cubic-bezier(.22, 1, .36, 1)",
+  fill: "both",
+});
+```
+
+The `is-resizing` class pins the container only for the 300ms the animation needs. When it finishes,
+the class and the animation are removed and the page returns to automatic height. If an image or an
+MDX chunk changes the content size later, the observer runs again. The container follows the content
+instead of assuming a size for it.
+
+The hook also compares the viewport width and skips the height animation when the page is reflowing
+because the window changed. And it checks the same switches as the rest of the site: with
+`animations-off` or `prefers-reduced-motion`, the layout changes instantly instead of animating.
+
+Once the height stopped jumping, the gaps around it became visible. The footer content now starts on
+the same vertical line as the page content, using a shell that mirrors the `max-w-5xl` container and
+its `px-6` gutters. The "Get in touch" button is hidden on the contact page, because the page
+already is the contact page. On the homepage, the closing CTA lost its own border and top padding,
+so the panel sits 80px below the competence cards instead of leaving a second gap.
+
+The last visual change was smaller: Observability & Reliability Engineering now names New Relic
+alongside Sentry and Grafana. One chip. It is the same rule again: if it belongs to the work, it
+belongs in the same visual language.
+
+## Fewer exceptions in the code
+
+The visual pass made the duplication visible. Once every page used the same shell, the same copy
+classes, and the same language switch, the code still had several ways to say the same thing.
+
+Language prefixes were the clearest example. `Link`, `SideDrawer`, `LanguageSelector`,
+`HeadUpdater`, the page transition, the sitemap, and the blog metadata each had their own version of
+"add `/pt` when the language is Portuguese". Some handled `/pt` with a trailing slash; some did not.
+They now share three helpers:
+
+```ts
+getLanguagePrefix(lang); // "" or "/pt"
+localizePath(path, lang); // prefixes internal paths once
+stripLanguagePrefix(path);
+```
+
+`localizePath` leaves external URLs, hashes, and paths that already carry the prefix untouched, so
+callers no longer need to check the language before building a link.
+
+Route lookup had the same problem. The header, the footer, the page transition, the client router,
+and the SSR router all indexed the route config directly, and each had a slightly different idea of
+what `/blog` versus `/blog/` meant. `getRouteView(url)` normalizes the path once and returns the
+view. A trailing slash or a query string no longer decides whether a page is recognised, and it
+strips the `index.html` suffix the static server hands back, so the client entry, the page
+transition, and the SSR router no longer clean the path before asking.
+
+The blog had its own repeated rules. The slug was parsed in several places, the metadata was
+assembled twice, and the page size was declared in both the route config and the list component. Now
+there is one `getBlogPostSlug`, one `toBlogPost`, and one `blogPostsPerPage` constant used by both
+the SSG pagination and the client list.
+
+The class strings were the most widespread duplication, even though they were invisible on screen.
+`text-sm/relaxed text-stone-600 dark:text-zinc-400` appeared in a dozen components. So did the focus
+ring, the page shell, and the secondary button. They are now utilities:
+
+- `body-copy` and `meta-copy` for the two copy levels;
+- `button-secondary` for the LinkedIn and error-page actions;
+- `focus-ring` for icon controls;
+- `section-shell` and `home-section` for the homepage bands.
+
+The rendered CSS is the same. What changed is the number of places that can drift. A colour or a
+spacing change now happens once, not once per page.
+
+Smaller repetitions went the same way. Link tracking is one `trackLinkClick` call instead of a
+`link_click` object repeated in six components. The previous/next arrows are one `PaginationArrow`
+component. The timeline's singular and plural labels are one `countLabel` helper.
+
+### The parts behind the parts
+
+The next sweep looked at components that were already shared but still repeated their internals.
+
+Loading was the clearest example. The initial loader, the route overlay, the router's lazy fallback,
+and a loading blog post all drew the same spinner and the same status line. They now render one
+`LoadingContent`, with the alignment and spinner size as props. The drawer had a separate copy of
+the same font-size radio markup for each option; it now has one `FontSizeOption`.
+
+The form had a subtler version. The input and the textarea each looked up the field's error, chose
+the message, wired `aria-invalid` and `aria-describedby`, and repeated the label and error
+paragraph. A `FormField` wrapper now owns the label and the error markup, and a `useFormField` hook
+owns the error lookup. A field component only renders the control.
+
+Page headings had the same shape. The blog list, the contact page, and the error pages wrapped
+`PageHeading` in their own `max-w-2xl` div. The width is now a class on the heading itself, so the
+component decides its own measure.
+
+Navigation had two hand-written versions of "ignore modified clicks, otherwise prevent default and
+navigate". `useLinkNavigation` now accepts the router options, which means opening a post with its
+return state and returning to the saved list are both built on the same function. The blog list, the
+pagination, and the post header no longer implement that rule themselves.
+
+The utility set gained the missing divider colours. `hairline` already described the line between
+sections; `divide-hairline` gives stacked lists the same colour, and `glass-divider` covers the
+inner lines on the drawer. `strong-copy` and `overlay-surface` do the same for emphasised values and
+the full-screen loading layers. The component APIs followed: `Banner` and `Overlay` now take
+`class`, like every other component, instead of `className`.
+
+None of these changed a pixel; they changed how many places know the pixel's value.
+
+Two behaviour fixes were hiding in the cleanup. The blog post back link now keeps the active
+language, so a Portuguese post returns to `/pt/blog/` instead of the English list. And a route such
+as `/pt` without a trailing slash now resolves to the same view as `/pt/`, in the header, the
+footer, and the page transition.
+
+None of this changes what a visitor sees. That is the point. The refactor is successful precisely
+because the screenshots did not move.
+
+## What the checks caught
+
+The visual work is easy to describe after the fact. The verification is what makes it safe to keep.
+
+`oxfmt`, `tsc`, and `oxlint` run before the build. The unit tests render every page with
+`preact-render-to-string` and run axe against the result, so a new heading or a missing label fails
+before it reaches a browser. The production build pre-renders every route, then patches the service
+worker's precache list.
+
+Playwright runs the built output at desktop and mobile sizes, in light and dark mode, with motion
+reduced. The snapshots changed on purpose — that is the point of having them. I reviewed the new
+homepage, contact, blog, and footer images instead of accepting a green test run as proof.
+
+The drawer added its own checks. A no-JavaScript test opens and closes it through the labels and the
+backdrop, and asserts the page scroll lock. A keyboard test opens it with Enter, checks the focus
+move, closes it with Escape, and checks that focus returns to the trigger. A navigation test
+confirms that choosing Blog closes the drawer and that Back returns to the page where it was opened.
+
+The code pass produced the opposite result. The HTML snapshots changed because the class names
+changed, but the screenshots stayed identical. Playwright checks both, so a green run after the
+refactor meant the markup had moved and the pixels had not. That is exactly the guarantee I wanted.
+
+The next cleanup repeated the pattern. Because the hidden drawer markup sits on every page, every
+HTML snapshot moved while every screenshot stayed put. When a missing competence chip was added
+later, only the homepage screenshot moved. Markup-only changes should not move pixels; content
+changes should. Keeping the two kinds of change separate is what makes that distinction visible.
+
+The switch bug is a good example of why the visual checks matter. The markup was valid, the
+accessibility checks passed, and the toggle still looked wrong. Only a screenshot at the right width
+made the problem obvious.
+
+## The result
+
+The site still uses Preact, TypeScript, Vite, Tailwind, MDX, and static rendering. The palette is
+unchanged. There is no new component library and no extra motion setting; the measured height
+transition follows the existing animation preference.
+
+What changed is the number of visual dialects. A page can be a document, a form, or a sequence of
+sections, but it starts from the same container, uses the same heading position, and reaches for the
+same chips. The homepage got a proper résumé. The contact page got a hierarchy. The blog got a
+reading measure. The footer stopped repeating what the page had already said, then stopped jumping
+when the next page arrived.
+
+The implementation follows the same rule. There is one language-prefix helper, one route lookup, one
+blog metadata shape, and one set of copy and button utilities. The drawer follows the pattern too: a
+label before hydration, a dialog after it, and no second definition of what "open" means. The pages
+still have different jobs; they no longer have different definitions of the same job.
+
+That is what "more professional" usually means in practice: not more decoration, but fewer
+exceptions.
+
+Two follow-ups: [A Design Pass with DeepSeek V4.1 Flash](../deepseek-v4-1-flash-design-pass/) and
+[Trust and Discovery on a Static Blog](../static-blog-trust-and-discovery/).

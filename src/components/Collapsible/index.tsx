@@ -8,6 +8,7 @@ import { classNames } from "@/utils/classNames";
 
 interface CollapsibleProps {
   title: string;
+  summary?: string;
   children: ComponentChildren;
   defaultOpen?: boolean;
   class?: string;
@@ -17,6 +18,7 @@ interface CollapsibleProps {
 
 export const Collapsible: FunctionalComponent<CollapsibleProps> = ({
   title,
+  summary,
   children,
   defaultOpen = false,
   class: classes = "",
@@ -45,13 +47,20 @@ export const Collapsible: FunctionalComponent<CollapsibleProps> = ({
         )}
       >
         <span>{title}</span>
-        <Icon
-          src={chevronDownIcon}
-          width="12"
-          height="12"
-          ariaHidden
-          class="transition-transform duration-300 group-open:rotate-180"
-        />
+        <span class="flex items-center gap-2">
+          {summary && (
+            <span class="text-[0.65rem] font-medium tracking-normal muted-copy normal-case group-open:hidden">
+              {summary}
+            </span>
+          )}
+          <Icon
+            src={chevronDownIcon}
+            width="12"
+            height="12"
+            ariaHidden
+            class="transition-transform duration-300 group-open:rotate-180"
+          />
+        </span>
       </summary>
       <div
         class={classNames(

@@ -1,4 +1,4 @@
-import { baseUrl } from "./constants.ts";
+import { baseUrl, contactEmail, globalDescription } from "./constants.ts";
 
 export interface Meta {
   attributes?: Record<string, string>;
@@ -19,11 +19,11 @@ export const configMetas: Meta[] = [
   {
     attributes: {
       content:
-        "HTML, CSS, JavaScript, TypeScript, Preact, Vite, Tailwind, Front-End, Frontend, Paulo Gonçalves",
+        "AI Engineering, AI-Assisted Development, HTML, CSS, JavaScript, TypeScript, Preact, Vite, Tailwind, Front-End, Paulo Gonçalves",
       name: "keywords",
     },
   },
-  { attributes: { content: "Paulo Gonçalves | contact@paulogoncalves.dev", name: "author" } },
+  { attributes: { content: `Paulo Gonçalves | ${contactEmail}`, name: "author" } },
   {
     attributes: {
       content: "rSCoSktIV5-y8An9prxi5Rtn1NfAI2JZuDghowaml2Q",
@@ -34,21 +34,36 @@ export const configMetas: Meta[] = [
   { attributes: { content: "paulogoncalves.dev", name: "application-name" } },
   { attributes: { content: "#ffffff", name: "theme-color" } },
   { attributes: { content: "black", name: "apple-mobile-web-app-status-bar-style" } },
-  { attributes: { content: "summary_large_image", property: "twitter:card" } },
-  { attributes: { content: "@paulogoncalvs", property: "twitter:site" } },
-  { attributes: { content: "@paulogoncalvs", property: "twitter:creator" } },
-  { attributes: { content: "paulogoncalves.dev", property: "twitter:domain" } },
-  { attributes: { property: "twitter:image" }, path: "/assets/img/paulo-goncalves-400.jpeg" },
+  { attributes: { content: "summary_large_image", name: "twitter:card" } },
+  { attributes: { content: "@paulogoncalvs", name: "twitter:site" } },
+  { attributes: { content: "@paulogoncalvs", name: "twitter:creator" } },
+  { attributes: { content: "paulogoncalves.dev", name: "twitter:domain" } },
+  { attributes: { name: "twitter:image" }, path: "/assets/img/og-image.jpg" },
   {
     attributes: {
-      content: "Paulo Gonçalves - Front-End Engineer from Portugal",
+      content: "Paulo Gonçalves - Principal AI Engineer from Portugal",
+      name: "twitter:image:alt",
+    },
+  },
+  {
+    attributes: {
+      content: "Paulo Gonçalves - Principal AI Engineer from Portugal",
       property: "og:title",
     },
   },
-  { attributes: { content: "Personal Website", property: "og:description" } },
+  { attributes: { content: globalDescription, property: "og:description" } },
   { attributes: { content: baseUrl, property: "og:url" } },
   { attributes: { content: "website", property: "og:type" } },
-  { attributes: { property: "og:image" }, path: "/assets/img/paulo-goncalves-400.jpeg" },
+  { attributes: { property: "og:image" }, path: "/assets/img/og-image.jpg" },
+  { attributes: { content: "1200", property: "og:image:width" } },
+  { attributes: { content: "630", property: "og:image:height" } },
+  { attributes: { content: "image/jpeg", property: "og:image:type" } },
+  {
+    attributes: {
+      content: "Paulo Gonçalves - Principal AI Engineer from Portugal",
+      property: "og:image:alt",
+    },
+  },
 ];
 
 export const configLinks: Link[] = [
@@ -68,6 +83,14 @@ export const configLinks: Link[] = [
       rel: "preload",
       type: "font/woff2",
       href: "/assets/fonts/Poppins-Bold.woff2",
+    },
+  },
+  {
+    attributes: {
+      rel: "alternate",
+      type: "application/rss+xml",
+      title: "Paulo Gonçalves — Blog",
+      href: `${baseUrl}feed.xml`,
     },
   },
   {

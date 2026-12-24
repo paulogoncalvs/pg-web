@@ -1,7 +1,6 @@
 import { TLDR } from "@/components/TLDR";
 import headerImage from "./header.svg";
-
-# Migrating from Webpack to Vite (and Everything Else That Came With It)
+import headerImageMobile from "./header-mobile.svg";
 
 <TLDR>
   I migrated this website from Webpack, Jest, ESLint, and Prettier to a modern stack built on Vite,
@@ -9,10 +8,23 @@ import headerImage from "./header.svg";
   layers of tooling complexity and a noticeably smoother development experience.
 </TLDR>
 
-<img src={headerImage} class="w-full h-auto text-black dark:text-white" alt="" />
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={headerImageMobile} />
+  <img
+    src={headerImage}
+    width={1200}
+    height={630}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    class="h-auto w-full aspect-[600/860] sm:aspect-[1200/630]"
+    alt=""
+  />
+</picture>
 
 For years, this website ran on a fairly traditional frontend setup: Webpack for bundling, Babel for
-transpilation, Jest for testing, and ESLint + Prettier for code quality.
+transpilation, Jest for testing, and ESLint + Prettier for code quality. The current stack, and why
+each layer survived, is in [My Website Tech Stack](../website-tech-stack/).
 
 It worked. But over time, it started to feel increasingly heavy:
 
@@ -120,7 +132,7 @@ Vite forced a more explicit approach - but the result is cleaner.
 The site now:
 
 - pre-renders pages to static HTML
-- works fully without JavaScript
+- keeps the content readable without JavaScript
 - integrates offline support via PWA
 - separates rendering logic from bundling concerns
 
@@ -175,7 +187,9 @@ Key improvements include:
 - shared `IntersectionObserver` instances to reduce scroll overhead
 - better code splitting and tree-shaking via Vite/Rollup
 
-Individually small, but collectively they improved perceived performance noticeably.
+Individually small, but collectively they improved perceived performance noticeably. The next step
+was [static-first code splitting](../code-splitting-journey/), which cut the initial JavaScript
+bundle by more than 80% at the time.
 
 ---
 

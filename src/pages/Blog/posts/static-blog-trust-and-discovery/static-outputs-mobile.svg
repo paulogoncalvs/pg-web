@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.11" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
+        </linearGradient>
+        <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#a78bfa" />
+        </linearGradient>
+        <radialGradient id="glow">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.15" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.11" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <style>
+            @keyframes cardPulse {
+                0%,
+                100% {
+                    stroke-opacity: 0.12;
+                }
+                50% {
+                    stroke-opacity: 0.34;
+                }
+            }
+            @keyframes flowPulse {
+                0%,
+                100% {
+                    stroke-opacity: 0.45;
+                }
+                50% {
+                    stroke-opacity: 0.9;
+                }
+            }
+            .card {
+                animation: cardPulse 4.8s ease-in-out infinite;
+            }
+            .card-2 {
+                animation-delay: 1.2s;
+            }
+            .card-3 {
+                animation-delay: 2.4s;
+            }
+            .card-4 {
+                animation-delay: 3.6s;
+            }
+            .flow {
+                animation: flowPulse 4.8s ease-in-out infinite;
+            }
+            .flow-2 {
+                animation-delay: 1.2s;
+            }
+            .flow-3 {
+                animation-delay: 2.4s;
+            }
+            .flow-4 {
+                animation-delay: 3.6s;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .card,
+                .flow {
+                    animation: none;
+                }
+            }
+        </style>
+    </defs>
+
+    <rect width="600" height="760" fill="url(#bg)" />
+    <circle cx="80" cy="60" r="220" fill="url(#glow)" />
+
+    <g opacity="0.05">
+        <path d="M0 100H600 M0 200H600 M0 300H600 M0 400H600 M0 500H600 M0 600H600 M0 700H600" stroke="white" />
+        <path d="M100 0V760 M200 0V760 M300 0V760 M400 0V760 M500 0V760" stroke="white" />
+    </g>
+
+    <text
+        x="40"
+        y="54"
+        fill="#7dd3fc"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="12"
+        letter-spacing="3"
+    >
+        STATIC OUTPUTS
+    </text>
+
+    <text
+        x="40"
+        y="94"
+        fill="#f8fafc"
+        font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+        font-size="28"
+        font-weight="700"
+        letter-spacing="-1"
+    >
+        One route config,
+    </text>
+    <text
+        x="40"
+        y="126"
+        fill="#94a3b8"
+        font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+        font-size="24"
+        font-weight="700"
+        letter-spacing="-0.5"
+    >
+        every surface.
+    </text>
+
+    <text
+        x="40"
+        y="158"
+        fill="#cbd5e1"
+        font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+        font-size="14"
+    >
+        Titles, descriptions, tags, and dates feed every output.
+    </text>
+
+    <g transform="translate(40 184)">
+        <rect width="520" height="64" rx="16" fill="url(#glass)" stroke="#7dd3fc" stroke-opacity="0.3" />
+        <text x="20" y="26" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11" letter-spacing="2">
+            SOURCE OF TRUTH
+        </text>
+        <text x="20" y="48" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="16" font-weight="600">
+            src/config/routes/index.ts
+        </text>
+    </g>
+
+    <path d="M300 248V272" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="2" class="flow" />
+    <path d="M294 268L300 276L306 268" fill="none" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="2" class="flow" />
+
+    <g transform="translate(40 284)">
+        <rect width="520" height="84" rx="16" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.12" class="card" />
+        <text x="20" y="26" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+            01 / PAGES
+        </text>
+        <text x="20" y="54" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="600">
+            Pre-rendered HTML routes
+        </text>
+        <text x="20" y="74" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">
+            about - privacy - accessibility - blog
+        </text>
+    </g>
+
+    <path d="M300 368V392" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="2" class="flow flow-2" />
+    <path d="M294 388L300 396L306 388" fill="none" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="2" class="flow flow-2" />
+
+    <g transform="translate(40 404)">
+        <rect width="520" height="84" rx="16" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.12" class="card card-2" />
+        <text x="20" y="26" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+            02 / FEED
+        </text>
+        <text x="20" y="54" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="16" font-weight="600">
+            feed.xml
+        </text>
+        <text x="20" y="74" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">
+            one item per post - tags as categories
+        </text>
+    </g>
+
+    <path d="M300 488V512" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="2" class="flow flow-3" />
+    <path d="M294 508L300 516L306 508" fill="none" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="2" class="flow flow-3" />
+
+    <g transform="translate(40 524)">
+        <rect width="520" height="84" rx="16" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.12" class="card card-3" />
+        <text x="20" y="26" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+            03 / SEARCH
+        </text>
+        <text x="20" y="54" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="15" font-weight="600">
+            blog-search.json
+        </text>
+        <text x="20" y="74" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">
+            bilingual title and description
+        </text>
+    </g>
+
+    <path d="M300 608V632" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="2" class="flow flow-4" />
+    <path d="M294 628L300 636L306 628" fill="none" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="2" class="flow flow-4" />
+
+    <g transform="translate(40 644)">
+        <rect width="520" height="60" rx="16" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.12" class="card card-4" />
+        <text x="20" y="24" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+            04 / RELATED
+        </text>
+        <text x="20" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" font-weight="600">
+            Shared-tag score, rendered on each post
+        </text>
+    </g>
+
+    <text
+        x="40"
+        y="730"
+        fill="#64748b"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="11"
+    >
+        build time -> static files - no database - no search service
+    </text>
+
+    <rect x="40" y="746" width="520" height="1" fill="url(#accent)" opacity="0.35" />
+</svg>

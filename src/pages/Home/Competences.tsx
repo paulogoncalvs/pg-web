@@ -1,22 +1,49 @@
 import type { FunctionalComponent } from "preact";
 
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useId } from "preact/hooks";
 
-import arrowBackIcon from "@/assets/icons/arrow_back.svg";
-import { Button } from "@/components/Button";
-import { Icon } from "@/components/Icon";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { useTranslate } from "@/modules/i18n";
 import { classNames } from "@/utils/classNames";
 
+import {
+  AccessibilityGlyph,
+  AiGlyph,
+  ArchitectureGlyph,
+  DevopsGlyph,
+  EcommerceGlyph,
+  FullstackGlyph,
+  HistoryGlyph,
+  LeadershipGlyph,
+  ObservabilityGlyph,
+  PerformanceGlyph,
+  PlatformGlyph,
+  ReactGlyph,
+  TestingGlyph,
+} from "./CompetenceGlyphs";
+import { SectionHeading } from "./SectionHeading";
+
 interface CompetenceGroup {
   titleKey: string;
+  glyph: FunctionalComponent;
   items: string[];
 }
 
 const groups: CompetenceGroup[] = [
   {
+    titleKey: "home_page_competences_ai",
+    glyph: AiGlyph,
+    items: [
+      "Copilot / Claude / Gemini",
+      "AI-Assisted Development",
+      "AI Code Review & Testing",
+      "Prompt Engineering",
+      "LLM Integration",
+    ],
+  },
+  {
     titleKey: "home_page_competences_frontend_architecture",
+    glyph: ArchitectureGlyph,
     items: [
       "System Design",
       "Micro-Frontends",
@@ -28,6 +55,7 @@ const groups: CompetenceGroup[] = [
   },
   {
     titleKey: "home_page_competences_react_ecosystem",
+    glyph: ReactGlyph,
     items: [
       "React 19 / Next.js 15",
       "Preact",
@@ -35,49 +63,86 @@ const groups: CompetenceGroup[] = [
       "TailwindCSS / shadcn-ui",
       "SCSS / CSS-in-JS",
       "TanStack / Zustand",
+      "React Hook Form / Zod",
+      "Recharts",
     ],
   },
   {
     titleKey: "home_page_competences_platform_engineering",
+    glyph: PlatformGlyph,
     items: [
       "Vite / Webpack / Rollup",
-      "pnpm / yarn / Monorepo",
+      "npm / pnpm / yarn",
+      "Turborepo / Monorepo",
       "PWA / Offline-First",
       "Design Systems",
     ],
   },
   {
     titleKey: "home_page_competences_design_accessibility",
+    glyph: AccessibilityGlyph,
     items: ["A11y / Semantic HTML / SEO", "Radix UI", "Storybook", "SVG Sprites"],
   },
   {
     titleKey: "home_page_competences_performance",
+    glyph: PerformanceGlyph,
     items: ["Web Vitals / Lighthouse", "Bundle Optimization", "Lazy Loading", "Tree Shaking"],
   },
   {
     titleKey: "home_page_competences_fullstack",
-    items: ["Node.js", "Express.js / Prisma / PostgreSQL", "REST APIs", "Server-Side Rendering"],
+    glyph: FullstackGlyph,
+    items: ["Node.js", "Express.js", "Prisma", "PostgreSQL", "REST APIs", "Server-Side Rendering"],
+  },
+  {
+    titleKey: "home_page_competences_testing",
+    glyph: TestingGlyph,
+    items: [
+      "Playwright / Vitest / Jest",
+      "Testing Library",
+      "Axe / Accessibility Audits",
+      "BrowserStack",
+      "Visual Regression",
+      "Test Automation",
+    ],
   },
   {
     titleKey: "home_page_competences_devops",
+    glyph: DevopsGlyph,
     items: [
       "Docker / CI/CD",
-      "GitHub Actions",
-      "ESLint / oxlint",
+      "GitHub Actions / Jenkins",
+      "ESLint / Prettier / oxlint",
       "Husky / lint-staged",
-      "AI-Assisted Development",
+      "Renovate / Dependabot",
+      "Linux / VSCode / JetBrains",
     ],
   },
   {
     titleKey: "home_page_competences_observability",
-    items: ["Sentry / Grafana", "Playwright / Vitest", "Error Tracking", "Monitoring"],
+    glyph: ObservabilityGlyph,
+    items: [
+      "Sentry / Grafana",
+      "New Relic",
+      "OpenSearch",
+      "Error Tracking",
+      "Monitoring",
+      "Alerting",
+    ],
   },
   {
     titleKey: "home_page_competences_ecommerce",
-    items: ["GA4 / GTM / Analytics", "Ad-tech Integrations", "Marketplace Platforms"],
+    glyph: EcommerceGlyph,
+    items: [
+      "GA4 / GTM / Analytics",
+      "AdManager / Google Ads",
+      "MoEngage / Sprinklr",
+      "Mirakl Ads",
+      "Marketplace Platforms",
+    ],
   },
   {
     titleKey: "home_page_competences_leadership",
+    glyph: LeadershipGlyph,
     items: [
       "Technical Direction",
       "Mentoring",
@@ -89,114 +154,100 @@ const groups: CompetenceGroup[] = [
   },
 ];
 
+const earlierStack = [
+  "PHP / MySQL",
+  "jQuery",
+  "Ext JS",
+  "AngularJS",
+  "Solr",
+  "RabbitMQ",
+  "ActionScript / Flash",
+];
+
+/* Four cards fill two rows on tablets and keep the section scannable on phones. */
+const visibleGroupCount = 4;
+
 export const Competences: FunctionalComponent = () => {
   const { t } = useTranslate();
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-
-  const updateScrollState = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) {
-      return;
-    }
-    setCanScrollLeft(el.scrollLeft > 4);
-    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-  }, []);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) {
-      return;
-    }
-    updateScrollState();
-    el.addEventListener("scroll", updateScrollState, { passive: true });
-    const observer = new ResizeObserver(updateScrollState);
-    observer.observe(el);
-    return () => {
-      el.removeEventListener("scroll", updateScrollState);
-      observer.disconnect();
-    };
-  }, [updateScrollState]);
-
-  const scrollBtnBase =
-    "interactive absolute top-1/2 z-20 interactive-lg opacity-0 backdrop-blur-sm transition duration-300 group-hover:opacity-100 disabled:opacity-0 max-md:hidden";
-
-  const scroll = useCallback((direction: "left" | "right") => {
-    const el = scrollRef.current;
-    if (!el) {
-      return;
-    }
-    const scrollAmount = el.clientWidth * 0.8;
-    el.scrollBy({
-      left: direction === "left" ? -scrollAmount : scrollAmount,
-      behavior: "smooth",
-    });
-  }, []);
+  const toggleId = useId();
 
   return (
-    <section class="group relative -mx-6 my-0 border-t border-white/80 bg-white/10 pt-16 dark:border-white/15 dark:bg-zinc-900/25">
-      <ScrollReveal
-        as="h2"
-        class="m-0 mx-auto w-full max-w-sm px-6 sm:max-w-xl sm:text-center @2xl:max-w-xl"
-      >
-        {t("home_page_competences_title")}
-      </ScrollReveal>
-      <div
-        ref={scrollRef}
-        class="flex snap-x snap-mandatory flex-row items-stretch overflow-x-auto py-12 pr-6 [&::-webkit-scrollbar]:h-0"
-      >
-        {groups.map((group) => (
-          <ScrollReveal
-            key={group.titleKey}
-            delay={1}
-            class="flex shrink-0 snap-start flex-col"
-            direction="up"
-          >
-            <div class="ml-6 flex w-[calc(100vw-3rem)] max-w-72 grow flex-col rounded-2xl border border-white/60 bg-white/30 p-4 shadow-sm sm:w-72 dark:border-white/10 dark:bg-zinc-800/30">
-              <h3 class="text-sm font-semibold tracking-wider uppercase">{t(group.titleKey)}</h3>
-              <div class="mt-3 flex flex-wrap gap-1 text-xs">
-                {group.items.map((skill) => (
-                  <span
-                    key={skill}
-                    class="rounded-md border border-zinc-200 bg-white/70 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300"
-                  >
-                    {skill}
-                  </span>
-                ))}
+    <section class="home-section border-t hairline py-12 content-auto sm:py-20">
+      <div class="section-shell">
+        <SectionHeading
+          title={t("home_page_competences_title")}
+          summary={t("home_page_competences_summary")}
+        />
+
+        <div class="group/competences">
+          <div class="mt-6 grid grid-cols-1 gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            {groups.map((group, index) => {
+              const Glyph = group.glyph;
+
+              return (
+                <ScrollReveal
+                  key={group.titleKey}
+                  direction="up"
+                  class={classNames(
+                    "h-full",
+                    index >= visibleGroupCount &&
+                      "hidden group-has-checked/competences:flex lg:flex",
+                  )}
+                >
+                  <div class="flex h-full flex-col surface-card p-4 text-left sm:p-5">
+                    <div class="flex items-center gap-2.5 sm:min-h-10">
+                      <Glyph />
+                      <h3 class="text-sm leading-snug font-semibold tracking-wide">
+                        {t(group.titleKey)}
+                      </h3>
+                    </div>
+                    <ul class="mt-3 flex flex-wrap items-start gap-1.5 sm:mt-4">
+                      {group.items.map((skill) => (
+                        <li key={skill} class="chip">
+                          {skill}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </ScrollReveal>
+              );
+            })}
+          </div>
+
+          <div class="mt-5 flex justify-center sm:mt-6 lg:hidden">
+            <input id={toggleId} type="checkbox" class="peer sr-only" />
+            <label
+              for={toggleId}
+              class="interactive cursor-pointer interactive-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-zinc-400"
+            >
+              <span class="group-has-checked/competences:hidden">
+                {t("home_page_competences_show_all", { count: String(groups.length) })}
+              </span>
+              <span class="hidden group-has-checked/competences:inline">
+                {t("home_page_competences_show_less")}
+              </span>
+            </label>
+          </div>
+
+          <ScrollReveal direction="up" class="mt-3 sm:mt-4">
+            <div class="flex flex-col gap-3 surface-card p-4 text-left sm:flex-row sm:items-start sm:gap-8 sm:p-5">
+              <div class="flex items-center gap-2.5 sm:w-56 sm:shrink-0">
+                <HistoryGlyph />
+                <h3 class="text-sm leading-snug font-semibold tracking-wide">
+                  {t("home_page_competences_earlier")}
+                </h3>
               </div>
+              <ul class="flex flex-wrap items-start gap-1.5">
+                {earlierStack.map((skill) => (
+                  <li key={skill} class="chip">
+                    {skill}
+                  </li>
+                ))}
+              </ul>
             </div>
           </ScrollReveal>
-        ))}
+        </div>
       </div>
-      <div
-        class={classNames(
-          "pointer-events-none absolute inset-y-0 right-0 z-10 w-4 bg-gradient-to-l from-zinc-400/35 to-transparent transition-opacity duration-500 md:hidden dark:from-black/30",
-          canScrollRight ? "opacity-100" : "opacity-0",
-        )}
-      />
-      <div
-        class={classNames(
-          "pointer-events-none absolute inset-y-0 left-0 z-10 w-4 bg-gradient-to-r from-zinc-400/35 to-transparent transition-opacity duration-500 md:hidden dark:from-black/30",
-          canScrollLeft ? "opacity-100" : "opacity-0",
-        )}
-      />
-      <Button
-        onClick={() => scroll("left")}
-        disabled={!canScrollLeft}
-        class={classNames(scrollBtnBase, "left-2")}
-        ariaLabel={t("scroll_left")}
-      >
-        <Icon src={arrowBackIcon} class="size-4" />
-      </Button>
-      <Button
-        onClick={() => scroll("right")}
-        disabled={!canScrollRight}
-        class={classNames(scrollBtnBase, "right-2")}
-        ariaLabel={t("scroll_right")}
-      >
-        <Icon src={arrowBackIcon} class="size-4 rotate-180" />
-      </Button>
     </section>
   );
 };

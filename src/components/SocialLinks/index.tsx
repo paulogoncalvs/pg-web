@@ -7,7 +7,7 @@ import { Icon } from "@/components/Icon";
 import { Link } from "@/components/Link";
 import { Tooltip } from "@/components/Tooltip";
 import { socialLinks } from "@/config/global/socialLinks";
-import { trackEvent } from "@/modules/tracking/ga4";
+import { trackLinkClick } from "@/modules/tracking/ga4";
 
 const iconMap: Record<string, typeof xIcon> = {
   x: xIcon,
@@ -24,12 +24,7 @@ export const SocialLinks: FunctionalComponent = () => (
           ariaLabel={link.label}
           newWindow
           class="icon-link"
-          onClick={(): void =>
-            trackEvent("link_click", {
-              link_location: "Social",
-              link_name: link.label,
-            })
-          }
+          onClick={(): void => trackLinkClick("Social", link.label)}
         >
           <Icon src={iconMap[link.platform]} ariaHidden />
         </Link>

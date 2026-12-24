@@ -127,14 +127,15 @@ export const StoreContextProvider: FunctionalComponent<{ store: PageStore }> = (
 
   useEffect(() => {
     const consent = state.cookiesEnabled ? "granted" : "denied";
-    updateConsent(consent);
 
     if (isFirstCookiesRender.current) {
       isFirstCookiesRender.current = false;
+      updateConsent(consent);
       return;
     }
 
     setCookieConsent(consent);
+    updateConsent(consent);
 
     if (state.cookiesEnabled) {
       window.dispatchEvent(new CustomEvent("cookie-consent-granted"));

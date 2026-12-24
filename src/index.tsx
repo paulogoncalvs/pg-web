@@ -8,20 +8,21 @@ if (import.meta.env.DEV) {
 import { hydrate } from "preact";
 
 import { App } from "@/App";
-import routesConfig from "@/config/routes";
+import { getRouteView } from "@/config/routes";
 import { preloadTranslation } from "@/modules/i18n";
 import { LANGUAGE_DEFAULT } from "@/modules/language";
+import { PWA_APPLY_UPDATE_EVENT, PWA_NEED_REFRESH_EVENT } from "@/modules/pwa";
 import { preloadPage, RouterPage } from "@/modules/router/pages";
 import { reportWebVitalsToGA } from "@/modules/webVitals";
+import { getBlogPostSlug } from "@/utils/blog";
 import "@/styles/index.css";
 
 // Pre-load the initial page chunk so lazy() resolves before hydration
 const url = STORE.url || "/";
-const route = routesConfig[url.replace("index.html", "")];
-const view = route?.templateParameters?.View;
+const view = getRouteView(url);
 
 if (view === "BlogPost") {
-  const slug = url.split("/blog/")[1]?.replace("/", "");
+  const slug = getBlogPostSlug(url);
   if (slug) {
     const [{ preloadBlogPost }] = await Promise.all([
       import("@/pages/Blog/posts"),
@@ -40,6 +41,9 @@ await preloadTranslation(initialLang);
 
 hydrate(<App store={STORE} routerPage={RouterPage} />, document.getElementById("root") as Element);
 
+document.documentElement.classList.add("app-ready");
+document.documentElement.classList.remove("initial-loading");
+
 if (import.meta.env.DEV) {
   console.info(
     "%c🌀 Check https://github.com/paulogoncalvs/pg-web to view the code.",
@@ -47,17 +51,19 @@ if (import.meta.env.DEV) {
   );
 }
 
-// PWA - Register service worker after page loads
-if (import.meta.env.PROD) {
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      setTimeout(() => {
-        navigator.serviceWorker.register("/sw.js").catch((err) => {
-          console.warn("SW registration failed:", err);
-        });
-      }, 1000);
-    });
-  }
+// PWA - Register service worker and surface update prompts
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  const { registerSW } = await import("virtual:pwa-register");
+  const updateSW = registerSW({
+    immediate: true,
+    onNeedRefresh() {
+      window.dispatchEvent(new Event(PWA_NEED_REFRESH_EVENT));
+    },
+  });
+
+  window.addEventListener(PWA_APPLY_UPDATE_EVENT, () => {
+    void updateSW(true);
+  });
 }
 
 // Tracking

@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="430" viewBox="0 0 800 430">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.1" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
+        </linearGradient>
+        <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#a78bfa" />
+        </linearGradient>
+        <radialGradient id="glow">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.15" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.11" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <style>
+            @keyframes cardPulse {
+                0%,
+                100% {
+                    stroke-opacity: 0.12;
+                }
+                50% {
+                    stroke-opacity: 0.34;
+                }
+            }
+            .card {
+                animation: cardPulse 4.8s ease-in-out infinite;
+            }
+            .card-2 {
+                animation-delay: 1.2s;
+            }
+            .card-3 {
+                animation-delay: 2.4s;
+            }
+            .card-4 {
+                animation-delay: 3.6s;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .card {
+                    animation: none;
+                }
+            }
+        </style>
+    </defs>
+
+    <rect width="800" height="430" fill="url(#bg)" />
+    <circle cx="120" cy="60" r="230" fill="url(#glow)" />
+
+    <g opacity="0.05">
+        <path d="M0 100H800 M0 200H800 M0 300H800" stroke="white" />
+        <path d="M100 0V430 M200 0V430 M300 0V430 M400 0V430 M500 0V430 M600 0V430 M700 0V430" stroke="white" />
+    </g>
+
+    <text
+        x="40"
+        y="46"
+        fill="#7dd3fc"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="12"
+        letter-spacing="3"
+    >
+        BUILD-TIME GUARDRAILS
+    </text>
+
+    <text
+        x="40"
+        y="86"
+        fill="#f8fafc"
+        font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+        font-size="28"
+        font-weight="700"
+        letter-spacing="-1"
+    >
+        What the build refuses to ship.
+    </text>
+
+    <text
+        x="40"
+        y="112"
+        fill="#94a3b8"
+        font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+        font-size="14"
+    >
+        scripts/check-dist.ts reads the emitted HTML, not the source.
+    </text>
+
+    <g transform="translate(40 134)">
+        <rect width="350" height="110" rx="16" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.12" class="card" />
+        <text x="16" y="26" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+            STRUCTURE
+        </text>
+        <text x="16" y="56" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="600">
+            One h1 per route
+        </text>
+        <text x="16" y="80" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">
+            no duplicate ids
+        </text>
+        <text x="16" y="96" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">
+            headings stay navigable
+        </text>
+    </g>
+
+    <g transform="translate(410 134)">
+        <rect width="350" height="110" rx="16" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.12" class="card card-2" />
+        <text x="16" y="26" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+            METADATA
+        </text>
+        <text x="16" y="56" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="600">
+            Canonical + description
+        </text>
+        <text x="16" y="80" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">
+            descriptions 60-180 characters
+        </text>
+        <text x="16" y="96" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">
+            valid JSON-LD on every route
+        </text>
+    </g>
+
+    <g transform="translate(40 260)">
+        <rect width="350" height="110" rx="16" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.12" class="card card-3" />
+        <text x="16" y="26" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+            MEDIA
+        </text>
+        <text x="16" y="56" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="600">
+            Real src, alt, dimensions
+        </text>
+        <text x="16" y="80" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">
+            no data: placeholders
+        </text>
+        <text x="16" y="96" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">
+            every referenced asset exists
+        </text>
+    </g>
+
+    <g transform="translate(410 260)">
+        <rect width="350" height="110" rx="16" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.12" class="card card-4" />
+        <text x="16" y="26" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+            INDEXING
+        </text>
+        <text x="16" y="56" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="600">
+            404 and offline
+        </text>
+        <text x="16" y="80" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">
+            robots: noindex, nofollow
+        </text>
+        <text x="16" y="96" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">
+            sitemap skips both routes
+        </text>
+    </g>
+
+    <text
+        x="40"
+        y="396"
+        fill="#64748b"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="12"
+    >
+        route config -> dist -> checks -> deploy
+    </text>
+    <text
+        x="760"
+        y="396"
+        text-anchor="end"
+        fill="#64748b"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="12"
+    >
+        a finding fails the build
+    </text>
+
+    <rect x="40" y="426" width="720" height="1" fill="url(#accent)" opacity="0.35" />
+</svg>

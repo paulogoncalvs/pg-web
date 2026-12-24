@@ -3,6 +3,7 @@ import type { FunctionalComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 
 import { getCookieConsent } from "@/modules/cookieConsent";
+import { updateConsent } from "@/modules/tracking/ga4";
 
 const GA_MEASUREMENT_ID = import.meta.env.VITE_TRACK_GA_MEASUREMENT_ID;
 
@@ -14,47 +15,45 @@ export const GA4Provider: FunctionalComponent = () => {
       return;
     }
 
-    const loadGA = (): void => {
-      if (!GA_MEASUREMENT_ID || shouldLoad) {
-        return;
-      }
-      setShouldLoad(true);
-    };
-
-    const onConsentGranted = (): void => loadGA();
-
-    if (getCookieConsent() === "granted") {
-      loadGA();
-    }
-
-    window.addEventListener("cookie-consent-granted", onConsentGranted);
-
-    let fired = false;
+    let armed = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
     const cleanup = (): void => {
-      window.removeEventListener("scroll", fire);
-      window.removeEventListener("pointerdown", fire);
-      window.removeEventListener("keydown", fire);
-      window.removeEventListener("cookie-consent-granted", onConsentGranted);
-      clearTimeout(timer);
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      window.removeEventListener("scroll", activate);
+      window.removeEventListener("pointerdown", activate);
+      window.removeEventListener("keydown", activate);
     };
 
-    const fire = (): void => {
-      if (!fired) {
-        fired = true;
-        cleanup();
-        loadGA();
+    const activate = (): void => {
+      cleanup();
+      if (getCookieConsent() === "granted") {
+        setShouldLoad(true);
       }
     };
 
-    const timer = setTimeout(fire, 5000);
+    const arm = (): void => {
+      if (armed || getCookieConsent() !== "granted") {
+        return;
+      }
 
-    window.addEventListener("scroll", fire, { once: true, passive: true });
-    window.addEventListener("pointerdown", fire, { once: true });
-    window.addEventListener("keydown", fire, { once: true });
+      armed = true;
+      timer = setTimeout(activate, 5000);
+      window.addEventListener("scroll", activate, { once: true, passive: true });
+      window.addEventListener("pointerdown", activate, { once: true });
+      window.addEventListener("keydown", activate, { once: true });
+    };
 
-    return cleanup;
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    arm();
+    window.addEventListener("cookie-consent-granted", arm);
+
+    return () => {
+      cleanup();
+      window.removeEventListener("cookie-consent-granted", arm);
+    };
   }, []);
 
   useEffect(() => {
@@ -67,10 +66,12 @@ export const GA4Provider: FunctionalComponent = () => {
     script1.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
 
     const script2 = document.createElement("script");
-    script2.textContent = `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${GA_MEASUREMENT_ID}', { send_page_view: false });`;
+    script2.textContent = `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' }); gtag('js', new Date()); gtag('config', '${GA_MEASUREMENT_ID}', { send_page_view: false });`;
 
-    document.body.appendChild(script1);
     document.body.appendChild(script2);
+    document.body.appendChild(script1);
+
+    updateConsent(getCookieConsent() ?? "denied");
 
     return () => {
       script1.remove();

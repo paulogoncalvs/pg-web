@@ -52,7 +52,7 @@ const getTranslation = (
 };
 
 export const useTranslate = () => {
-  const { lang } = useContext(StoreContext);
+  const { lang = LANGUAGE_DEFAULT } = useContext(StoreContext);
   const [translation, setTranslation] = useState<Translation | undefined>(() => cache[lang]);
   const prevLang = useRef(lang);
 

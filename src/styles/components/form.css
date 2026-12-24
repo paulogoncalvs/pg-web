@@ -13,6 +13,14 @@ textarea::placeholder {
   @apply text-zinc-400;
 }
 
+/* Windows browsers add a native cancel control to type="search"; the blog
+   list provides its own labeled clear button. */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 /* Focus state */
 input:focus,
 textarea:focus,

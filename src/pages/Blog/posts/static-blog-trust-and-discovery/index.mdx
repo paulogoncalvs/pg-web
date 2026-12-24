@@ -1,0 +1,410 @@
+import { TLDR } from "@/components/TLDR";
+
+import headerImage from "./header.svg";
+import headerImageMobile from "./header-mobile.svg";
+import relatedImage from "./related-score.svg";
+import relatedImageMobile from "./related-score-mobile.svg";
+import outputsImage from "./static-outputs.svg";
+import outputsImageMobile from "./static-outputs-mobile.svg";
+
+<TLDR>
+  A static personal site does not have to feel incomplete. About, Privacy, and Accessibility pages,
+  an RSS feed, search, and related posts all come from the same route metadata, ship as static
+  files, and need no backend. The work is in the details: accurate policy copy, a feed that
+  validates, URL state that respects the existing filters, and controls that stay out of the way
+  when JavaScript is unavailable.
+</TLDR>
+
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={headerImageMobile} />
+  <img
+    src={headerImage}
+    width={1200}
+    height={630}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    class="h-auto w-full aspect-[600/860] sm:aspect-[1200/630]"
+    alt=""
+  />
+</picture>
+
+Ten posts in, the site looked finished. The homepage loaded, the blog filtered by tag, and the
+contact form worked. What was missing was not another visual feature. It was the layer a reader
+looks for when deciding whether the site is worth trusting, and the paths that help them find what
+they came for.
+
+That came down to five additions:
+
+- an About page that says who writes here and what the work is about;
+- a Privacy page that explains what the site actually collects;
+- an Accessibility page that states the target, the testing, and how to report a barrier;
+- an RSS feed for people who would rather subscribe than remember to return;
+- search and related posts for people who already know what they want to read.
+
+None of them needs a server. All of them are generated from the same route metadata that already
+drives the pages, the sitemap, and the homepage.
+
+## Trust is a set of small pages
+
+A personal site can get away with a short homepage bio for a while. Once there is a blog, a contact
+form, analytics, and a cookie bar, "about me" is no longer enough. Readers want to know who is
+behind the site, what happens to their data, and whether the interface will work for them.
+
+The three new pages answer those questions in different ways.
+
+### About is for context
+
+The homepage already had a long professional bio. The About page turns that into a shorter
+introduction: where I work, the problems I keep returning to, and the principles behind the way I
+build. It is not a CV. It is the context that makes the rest of the site easier to read.
+
+The page lives at [`/about/`](../../about/), appears in the side drawer and the footer, and ends
+with the same two actions as the rest of the site: read the blog or get in touch. The structure is
+deliberately ordinary: a heading, two introductory paragraphs, a grid of focus areas, a numbered
+list of principles, and a call to action.
+
+### Privacy and Accessibility are documents
+
+The [Privacy](../../privacy/) and [Accessibility](../../accessibility/) pages are not marketing
+pages. They are documents, and they share a small shell: `DocumentPage` for the heading, updated
+date, and prose width; `DocumentSection` for the repeated section heading and spacing.
+
+```tsx
+<DocumentPage
+  title={t("privacy_page_title")}
+  subtitle={t("privacy_page_subtitle")}
+  updated={t("privacy_page_updated")}
+>
+  <p class="body-copy">{t("privacy_page_intro")}</p>
+
+  <DocumentSection title={t("privacy_page_data_title")}>{/* ... */}</DocumentSection>
+</DocumentPage>
+```
+
+That shared shell matters. Policy copy that looks like an afterthought reads like an afterthought.
+The pages use the same typography, separators, and spacing as everything else, and they get the same
+responsive and dark-mode treatment without any special cases.
+
+The Privacy page is specific because vague policies are worse than no policy. It names the fields
+the contact form asks for, explains that the company field is a honeypot, and says that Google
+Analytics 4 only loads after consent. It lists the preferences stored in local storage, the service
+worker cache, the third parties involved, how long messages are kept, and the rights available under
+the GDPR.
+
+The Accessibility page makes a public commitment instead of claiming a badge. It states the target
+of WCAG 2.2 level AA, then lists what is actually in place: semantic landmarks and labels, keyboard
+support, visible focus, reduced-motion support, the font-size control in the side menu, and
+server-rendered content. It also explains how the site is tested: axe-core checks on every page in
+the unit suite, Playwright runs at desktop, large desktop, and mobile sizes in light and dark
+themes, and manual checks of keyboard flow, focus order, zoom, and reduced motion.
+
+Two details keep the page honest. It names a known limitation, the Google reCAPTCHA widget on the
+contact form, which is outside my direct control. And it gives people a way to report a barrier by
+e-mail, with a promise to treat it as a bug. A page that claims accessibility without a feedback
+path is decoration.
+
+## RSS is still the simplest subscription
+
+RSS has a reputation for being complicated because the ecosystem around it is fragmented. The format
+itself is simple, and for a static blog it is almost free.
+
+`src/vite/plugins/rss.ts` follows the same pattern as the sitemap and search plugins. During
+`generateBundle` it emits `feed.xml`; during development, a small middleware serves the same XML so
+the local path never diverges from production.
+
+The feed comes from `getBlogPostSummaries(Language.en)`, the same function the blog list and the
+homepage use. Each post becomes an item with a title, absolute link, stable `guid`, publication
+date, description, and one category per tag. The channel includes an Atom self-link, the newest post
+date as `lastBuildDate`, and the copyright range.
+
+```xml
+<item>
+  <title>Trust and Discovery on a Static Blog</title>
+  <link>https://www.paulogoncalves.dev/blog/static-blog-trust-and-discovery/</link>
+  <guid isPermaLink="true">https://www.paulogoncalves.dev/blog/static-blog-trust-and-discovery/</guid>
+  <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+  <description>How About, Privacy, Accessibility, RSS, search, ...</description>
+  <category>frontend</category>
+  <category>architecture</category>
+  <category>performance</category>
+</item>
+```
+
+The feed is advertised with an absolute `application/rss+xml` link in the document head, so feed
+readers can discover it from any page, and linked from the footer for people who want the
+[`/feed.xml`](/feed.xml) URL directly. There is no account, no email list, and no third-party
+script. A reader can follow the site without asking an algorithm to remember it for them.
+
+The plugin also escapes XML and formats dates explicitly. Those are the kinds of details that are
+easy to skip until a title contains an ampersand and the whole feed stops parsing.
+
+## One metadata source, every output
+
+The interesting part is not any individual feature. It is how little new data the features needed.
+
+Titles, descriptions, tags, dates, and reading times already live in `src/config/routes/index.ts`.
+The blog list reads them, the homepage reads them, the sitemap reads them, and the RSS plugin reads
+them. The search index and related posts are two more consumers of the same source.
+
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={outputsImageMobile} />
+  <img
+    src={outputsImage}
+    width={800}
+    height={430}
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full aspect-[600/760] sm:aspect-[800/430]"
+    alt="Diagram showing the route configuration feeding four static outputs: pre-rendered HTML pages, feed.xml, blog-search.json, and related-post scores."
+  />
+</picture>
+
+The search index is generated by `src/vite/plugins/search.ts`. It emits `blog-search.json` at build
+time and serves the same file from a development middleware. It reads the English and Portuguese
+summaries and stores both versions of each title and description, because the posts are written in
+English but the route metadata is bilingual. It also strips the MDX to plain text, caps it at 12,000
+characters per post, and stores that body in both translations so a phrase from the middle of a post
+can find it.
+
+```json
+{
+  "version": 1,
+  "posts": [
+    {
+      "slug": "static-blog-trust-and-discovery",
+      "date": "2026-12-06",
+      "tags": ["frontend", "architecture", "performance"],
+      "translations": {
+        "en": { "title": "...", "description": "...", "body": "..." },
+        "pt": { "title": "...", "description": "...", "body": "..." }
+      }
+    }
+  ]
+}
+```
+
+The file is a normal static asset. The browser fetches it on first focus of the search field, or
+immediately when the URL already has a query. `src/pages/Blog/searchIndex.ts` keeps a module-level
+promise, so typing quickly does not start one request per keystroke.
+
+```ts
+let pendingIndex: Promise<BlogSearchRecord[]> | null = null;
+
+export const loadBlogSearchIndex = (): Promise<BlogSearchRecord[]> => {
+  if (pendingIndex) {
+    return pendingIndex;
+  }
+
+  pendingIndex = fetch(`${import.meta.env.BASE_URL}blog-search.json`)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`Search index request failed: ${response.status}`);
+      }
+
+      return response.json();
+    })
+    .then((index) => index.posts);
+
+  return pendingIndex;
+};
+```
+
+The failure path matters more than the happy one. The blog list already has every title,
+description, and tag in memory, so if the JSON request fails, ranking falls back to those objects
+and body matches simply stop contributing. The service worker does not precache the index either.
+The first search pays for one compact file; if the reader is offline, search still works from the
+metadata that was rendered with the page.
+
+## Ranking without a search library
+
+A search library would be the wrong kind of dependency here. The archive is small, the fields are
+known, and the ranking should be easy to explain. The implementation normalizes accents and case,
+tokenizes the query, requires every token to match somewhere, and then scores the fields it cares
+about.
+
+| Match                           | Score |
+| ------------------------------- | ----- |
+| Full title equals the query     | +80   |
+| Title equals one token          | +40   |
+| Title starts with a token       | +24   |
+| Title contains the whole phrase | +20   |
+| Title contains a token          | +16   |
+| Tag equals a token              | +12   |
+| Tag contains a token            | +8    |
+| Body contains the whole phrase  | +6    |
+| Description contains a token    | +4    |
+| Body contains a token           | +2    |
+
+The result is not a relevance model. It is a predictable set of rules that puts an exact title match
+above a tag match, a tag match above a sentence buried in a description, and a body match last.
+
+```ts
+const inTitle = title.includes(token);
+const inDescription = description.includes(token);
+const inBody = body.includes(token);
+const inTags = tags.some((tag) => tag.includes(token));
+
+if (!inTitle && !inDescription && !inBody && !inTags) {
+  return null;
+}
+```
+
+Two details keep the results honest.
+
+First, the searchable tags include both the raw tag and its translated label. Searching "desempenho"
+on the Portuguese page finds the same posts as "performance" on the English one.
+
+Second, the sort controls stay honest. While a query is active, Relevance becomes an explicit option
+and is the implicit default. Choosing Newest or Oldest reorders the matching posts by date instead
+of ranking them; choosing Relevance returns to the score order. Equal scores keep the incoming
+order, so the active tag filter and date sort still decide those ties.
+
+## The URL is part of the search state
+
+The search field writes `?q=` with `history.replaceState`, not `pushState`. Typing should not fill
+the back button with a history entry per character. The update removes `/page/N/` and the `page`
+query parameter, because a new query starts on page one. The list shows six posts per page instead
+of four, so the ten-post archive fits in two pages.
+
+Wouter patches `replaceState`, so the rest of the list sees the new query string. Tag filters, the
+sort toggle, and pagination preserve `q` without a special case. Opening a post stores the current
+path and search in `history.state`, so the back link returns to the same filtered list instead of
+dropping the reader at the top of the blog.
+
+That is a small piece of plumbing with a large effect. Search is not a modal or a separate page. It
+is another state of the list, and the rest of the list keeps working around it.
+
+## Accessibility is in the interaction
+
+A search field is easy to add and easy to add badly. The version here has:
+
+- a visible label, `role="search"`, and a native `type="search"` input;
+- a status region that announces the number of results as the query changes;
+- an `aria-controls` relationship to the results container;
+- a real clear button with an accessible name;
+- an Escape key that clears the query and returns focus to the input;
+- a no-results state that keeps the query visible and offers the clear action again.
+
+The result count is announced politely rather than assertively. Typing "performance" should not
+interrupt whatever the screen reader is already saying, but it should eventually say "5 posts found"
+or "0 posts found".
+
+Without JavaScript, the search field and the tag/sort controls are hidden. The list still renders
+from the pre-rendered HTML, and pagination keeps working. A dead control would be worse than no
+control.
+
+The same rule applies to the new pages. They are server-rendered routes with the usual landmarks,
+headings, links, and focus styles. The Accessibility page describes that baseline, but it does not
+replace it.
+
+## Related posts are a smaller ranking problem
+
+Related posts use a simpler score: the number of tags the current post shares with a candidate.
+
+- Exclude the current post.
+- Drop candidates with zero shared tags.
+- Sort by shared tag count, then newest date, then slug.
+- Keep the top three.
+
+The sort is deterministic. There is no randomness, no analytics, and no personalization. If two
+posts share two tags, the newer one wins; if their dates match, the slug decides. The same post
+always produces the same row, which makes the result easy to test and easy to reason about.
+
+```ts
+const tags = new Set(post.tags);
+
+return posts
+  .filter((candidate) => candidate.slug !== post.slug)
+  .map((candidate) => ({
+    candidate,
+    sharedTags: candidate.tags.filter((tag) => tags.has(tag)).length,
+  }))
+  .filter(({ sharedTags }) => sharedTags > 0)
+  .sort(/* shared tags, then date, then slug */)
+  .slice(0, 3)
+  .map(({ candidate }) => candidate);
+```
+
+`RelatedPosts` renders the cards after the article, using the same metadata component and tag chips
+as the blog list. If nothing shares a tag, the section does not render at all. A post should not end
+with an empty recommendation shell.
+
+Related links navigate normally rather than storing the post they came from. The back link still
+means "back to the blog", not "back to the previous article". That is the smaller surprise. The post
+page pairs that row with a sticky table of contents beside the article on large screens, and the
+whole page follows the widened shell at 1920px and 2560px.
+
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={relatedImageMobile} />
+  <img
+    src={relatedImage}
+    width={800}
+    height={400}
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full aspect-[600/700] sm:aspect-[2/1]"
+    alt="Diagram of related-post scoring: the current post's tags are compared with candidate posts, shared tags determine the score, and posts with no shared tags are excluded."
+  />
+</picture>
+
+## What the tests cover
+
+The new pages are normal routes, so they enter the existing route tests and the axe-core checks
+without any special setup. That is one benefit of keeping the document shell shared: the
+Accessibility and Privacy pages can be tested like any other page.
+
+The ranking functions are pure, so the unit tests read like the rules: empty query, accent folding,
+every token required, tag matches, stable ties, shared-tag order, the three-card limit, self
+exclusion, and the slug tie-break.
+
+The Playwright tests exercise the parts that only exist in a browser:
+
+- the index request happens on first search;
+- the live region reports one result and zero results;
+- the clear button resets the query and the list;
+- tag and sort filters survive a search;
+- pagination keeps the query;
+- related posts appear on a post page;
+- a same-path navigation clears the query and resets the list;
+- the query survives a language switch;
+- the search and filter controls are hidden without JavaScript.
+
+Then the usual build checks: `pnpm check`, `pnpm test`, and `pnpm build`. The new route enters the
+sitemap and the RSS feed through the existing route config, and the build emits both `feed.xml` and
+`blog-search.json` next to the HTML.
+
+## What I left out
+
+Comments and a newsletter are the obvious next requests. Both need a backend or a third-party
+service, and both bring moderation, spam, privacy, and deliverability problems that a static site
+does not otherwise have. I would rather leave them out than bolt on a service the site does not need
+yet.
+
+The same goes for a dedicated case-study or projects page. The homepage already has an experience
+timeline and a short project list; a deeper page is a content project, not a missing capability.
+
+Search reads the post body, but only up to 12,000 characters of stripped MDX per post, and the index
+is still a static JSON file fetched on demand. It matches titles, descriptions, tags, and that body
+text; it does not stem, fuzzy match, expand synonyms, or tolerate typos. At ten posts, I would
+rather have a small index I can explain than a large one I have to tune. Arrow-key navigation
+through results, search analytics, and personalization are also out; normal tab order already
+reaches every card.
+
+If the archive grows to a hundred posts, the index would need sharding, smaller per-post excerpts,
+or a real search service, and the service worker might need to precache the file. That is a good
+problem to solve when it exists.
+
+For now, the static constraint produced the right shape: shared document components for the trust
+pages, one XML file for subscribers, one JSON file for search, and one shared-tag score for related
+posts. A static site does not have to feel incomplete. It just has to be honest about what it is,
+and make the next step easy to find.
+
+The design pass that set the visual language is
+[One Visual Language for the Whole Site](../one-visual-language/). The audit pass that added the
+build checks is [The Audit Pass a Static Site Needs](../audit-pass-static-site/). The earlier
+AI-assisted pass is [A Design Pass with DeepSeek V4.1 Flash](../deepseek-v4-1-flash-design-pass/).
+The mobile pass and title update that followed are in
+[The Mobile Pass and a New Title](../mobile-pass-and-new-title/). And the code-splitting boundary
+that keeps this article from loading until it is needed is in
+[Static-First Code Splitting](../code-splitting-journey/).

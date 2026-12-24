@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="860" viewBox="0 0 600 860">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.15" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.03" />
+        </linearGradient>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.18" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.135" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#5f6a8f" stop-opacity="0.16" />
+            <stop offset="55%" stop-color="#5f6a8f" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#5f6a8f" stop-opacity="0" />
+        </radialGradient>
+        <style>
+            @keyframes dotPulse {
+                0%,
+                100% {
+                    opacity: 1;
+                }
+                12% {
+                    opacity: 0.35;
+                }
+                24% {
+                    opacity: 1;
+                }
+            }
+            .dot {
+                animation: dotPulse 3.6s ease-in-out infinite;
+            }
+            .dot-2 {
+                animation-delay: 0.4s;
+            }
+            .dot-3 {
+                animation-delay: 0.8s;
+            }
+            .dot-4 {
+                animation-delay: 1.2s;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .dot {
+                    animation: none;
+                }
+            }
+        </style>
+    </defs>
+
+    <rect width="600" height="860" fill="url(#bg)" />
+
+    <circle cx="80" cy="100" r="230" fill="url(#glow1)" />
+    <circle cx="560" cy="780" r="260" fill="url(#glow2)" />
+
+    <g opacity="0.05">
+        <path d="M0 100H600 M0 200H600 M0 300H600 M0 400H600 M0 500H600 M0 600H600 M0 700H600 M0 800H600" stroke="white" />
+        <path d="M100 0V860 M200 0V860 M300 0V860 M400 0V860 M500 0V860" stroke="white" />
+    </g>
+
+    <g transform="translate(40 82)">
+        <text
+            x="0"
+            y="0"
+            fill="#7dd3fc"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="12"
+            letter-spacing="3"
+        >
+            WHOLE-SITE DESIGN PASS
+        </text>
+
+        <text
+            x="0"
+            y="68"
+            fill="#f8fafc"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="46"
+            font-weight="700"
+            letter-spacing="-2"
+        >
+            One visual
+        </text>
+        <text
+            x="0"
+            y="118"
+            fill="#f8fafc"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="46"
+            font-weight="700"
+            letter-spacing="-2"
+        >
+            language,
+        </text>
+        <text
+            x="0"
+            y="174"
+            fill="#94a3b8"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="38"
+            font-weight="700"
+            letter-spacing="-1.5"
+        >
+            not four separate
+        </text>
+        <text
+            x="0"
+            y="216"
+            fill="#94a3b8"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="38"
+            font-weight="700"
+            letter-spacing="-1.5"
+        >
+            pages.
+        </text>
+
+        <text
+            x="0"
+            y="266"
+            fill="#cbd5e1"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="18"
+        >
+            Shared rules for the homepage,
+        </text>
+        <text
+            x="0"
+            y="292"
+            fill="#cbd5e1"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="18"
+        >
+            contact page, blog, and footer.
+        </text>
+
+        <g transform="translate(0 326)">
+            <rect width="132" height="38" rx="19" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+            <text x="66" y="24" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="13">
+                max-w-5xl
+            </text>
+        </g>
+        <g transform="translate(144 326)">
+            <rect width="118" height="38" rx="19" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+            <text x="59" y="24" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="13">
+                Left-led
+            </text>
+        </g>
+        <g transform="translate(274 326)">
+            <rect width="196" height="38" rx="19" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16" />
+            <text x="98" y="24" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="13">
+                One chip language
+            </text>
+        </g>
+    </g>
+
+    <g transform="translate(40 480)">
+        <rect width="520" height="300" rx="24" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.18" />
+
+        <text
+            x="28"
+            y="36"
+            fill="#94a3b8"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="12"
+            letter-spacing="2"
+        >
+            PAGE RHYTHM
+        </text>
+
+        <path d="M44 60V276" stroke="#5eead4" stroke-opacity="0.25" />
+
+        <g transform="translate(0 58)">
+            <circle cx="44" cy="22" r="3.5" fill="#5eead4" class="dot" />
+            <rect x="62" y="0" width="430" height="44" rx="13" fill="#080a0c" fill-opacity="0.45" stroke="#ffffff" stroke-opacity="0.08" />
+            <text x="78" y="18" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+                HOME
+            </text>
+            <rect x="78" y="28" width="130" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.8" />
+            <rect x="220" y="28" width="128" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.22" />
+            <rect x="360" y="28" width="112" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.12" />
+        </g>
+
+        <g transform="translate(0 112)">
+            <circle cx="44" cy="22" r="3.5" fill="#38bdf8" class="dot dot-2" />
+            <rect x="62" y="0" width="430" height="44" rx="13" fill="#080a0c" fill-opacity="0.45" stroke="#ffffff" stroke-opacity="0.08" />
+            <text x="78" y="18" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+                CONTACT
+            </text>
+            <rect x="78" y="28" width="112" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.8" />
+            <rect x="202" y="28" width="146" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.22" />
+            <rect x="360" y="28" width="112" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.12" />
+        </g>
+
+        <g transform="translate(0 166)">
+            <circle cx="44" cy="22" r="3.5" fill="#a78bfa" class="dot dot-3" />
+            <rect x="62" y="0" width="430" height="44" rx="13" fill="#080a0c" fill-opacity="0.45" stroke="#ffffff" stroke-opacity="0.08" />
+            <text x="78" y="18" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+                BLOG
+            </text>
+            <rect x="78" y="28" width="148" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.8" />
+            <rect x="238" y="28" width="104" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.22" />
+            <rect x="354" y="28" width="118" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.12" />
+        </g>
+
+        <g transform="translate(0 220)">
+            <circle cx="44" cy="22" r="3.5" fill="#94a3b8" class="dot dot-4" />
+            <rect x="62" y="0" width="430" height="44" rx="13" fill="#080a0c" fill-opacity="0.45" stroke="#ffffff" stroke-opacity="0.08" />
+            <text x="78" y="18" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+                FOOTER
+            </text>
+            <rect x="78" y="28" width="88" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.8" />
+            <rect x="178" y="28" width="176" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.22" />
+            <rect x="366" y="28" width="106" height="5" rx="2.5" fill="#f8fafc" fill-opacity="0.12" />
+        </g>
+    </g>
+
+    <text
+        x="40"
+        y="826"
+        fill="#64748b"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="12"
+    >
+        same container - same spacing - same chips
+    </text>
+</svg>

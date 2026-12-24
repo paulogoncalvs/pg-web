@@ -14,19 +14,15 @@ interface PageHeadingProps {
 export const PageHeading: FunctionalComponent<PageHeadingProps> = ({
   title,
   subtitle,
-  class: classes = "pt-16",
-  titleClass = "",
-  subtitleClass = "",
+  class: classes = "",
+  titleClass = "text-4xl sm:text-5xl",
+  subtitleClass = "mt-3 max-w-2xl text-base/relaxed tracking-normal sm:text-lg",
 }) => (
   <h1 class={classes || undefined}>
-    <ScrollReveal as="span" class={titleClass}>
+    <ScrollReveal as="span" class={titleClass} forceVisible>
       {title}
     </ScrollReveal>
-    <ScrollReveal
-      delay={0.5}
-      as="span"
-      class={classNames("text-stone-800 dark:text-zinc-400", subtitleClass)}
-    >
+    <ScrollReveal as="span" class={classNames("font-normal muted-copy normal-case", subtitleClass)}>
       {subtitle}
     </ScrollReveal>
   </h1>
