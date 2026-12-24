@@ -69,6 +69,7 @@ const globalConfig = (
 
 const vite = await createServer({
   root: rootDir,
+  mode: "production",
   base: "/",
   // SSG loads modules through SSR only: skip the dev client optimizer/HMR
   // pipeline, which is slow and can contend with a running dev server.

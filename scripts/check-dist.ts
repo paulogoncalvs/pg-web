@@ -95,7 +95,7 @@ for (const [route, config] of routeEntries) {
     if (/\ssrc="data:/.test(image)) {
       fail(`route ${route} has a placeholder image source: ${image.slice(0, 80)}`);
     }
-    if (!/\salt(?:=|\s|>)/.test(image)) {
+    if (!/\salt(?=[=\s/>])/.test(image)) {
       fail(`route ${route} has an image without alt: ${image.slice(0, 80)}`);
     }
     if (!/\swidth="/.test(image) || !/\sheight="/.test(image)) {
