@@ -1,11 +1,10 @@
-import type { FunctionalComponent, JSX } from "preact";
+import type { FunctionalComponent, HTMLAttributes, JSX } from "preact";
 
 import { useEffect, useRef, useState } from "preact/hooks";
 
-import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { classNames } from "@/utils/classNames";
 
-interface ImageProps extends JSX.HTMLAttributes<HTMLImageElement> {
+interface ImageProps extends HTMLAttributes<HTMLImageElement> {
   src: string;
   alt?: string;
 
@@ -17,17 +16,11 @@ interface ImageProps extends JSX.HTMLAttributes<HTMLImageElement> {
 
   lazy?: boolean;
 
-  placeholder?: string;
   blur?: boolean;
   class?: string;
 
   fetchpriority?: "high" | "low" | "auto";
 }
-
-const DEFAULT_PLACEHOLDER =
-  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
-
-const OBSERVER_ARGS = { threshold: 0.25 };
 
 export const Image: FunctionalComponent<ImageProps> = ({
   src,
@@ -41,90 +34,53 @@ export const Image: FunctionalComponent<ImageProps> = ({
 
   lazy = true,
 
-  placeholder = DEFAULT_PLACEHOLDER,
   blur = false,
 
   class: classes = "",
   fetchpriority = "auto",
 
+  onLoad,
   ...props
 }) => {
   const imgRef = useRef<HTMLImageElement>(null);
 
   const [isLoaded, setIsLoaded] = useState(false);
-  const [shouldLoad, setShouldLoad] = useState(!lazy);
-
-  const [entry, observer] = useIntersectionObserver(imgRef, OBSERVER_ARGS);
-
-  const isVisible = Boolean(entry?.isIntersecting);
 
   /**
-   * Trigger loading when visible
+   * A cached image can finish loading before hydration attaches the load
+   * listener, so check the DOM node as well.
    */
   useEffect(() => {
-    if (!lazy) {
-      return;
+    const img = imgRef.current;
+
+    if (img?.complete && img.naturalWidth > 0) {
+      setIsLoaded(true);
     }
-    if (!isVisible) {
-      return;
-    }
-
-    setShouldLoad(true);
-
-    if (entry?.target) {
-      observer?.unobserve(entry.target);
-    }
-    // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
-  }, [isVisible, entry?.target, lazy, observer?.unobserve]);
-
-  /**
-   * Preload image
-   */
-  useEffect(() => {
-    if (!shouldLoad) {
-      return;
-    }
-
-    let cancelled = false;
-    const img = new window.Image();
-
-    if (srcset) {
-      img.srcset = srcset;
-    }
-    img.src = src;
-
-    img.onload = () => {
-      if (!cancelled) {
-        setIsLoaded(true);
-      }
-    };
-
-    return () => {
-      cancelled = true;
-      img.onload = null;
-    };
-  }, [shouldLoad, src, srcset]);
-
-  const displaySrc = shouldLoad ? src : placeholder;
+  }, [src]);
 
   return (
     <img
       ref={imgRef}
-      {...props}
+      {...(props as Omit<JSX.IntrinsicElements["img"], "role">)}
       alt={alt}
       width={width}
       height={height}
-      src={displaySrc}
-      srcset={shouldLoad ? srcset : undefined}
-      sizes={shouldLoad ? sizes : undefined}
+      src={src}
+      srcset={srcset}
+      sizes={sizes}
       loading={lazy ? "lazy" : "eager"}
       decoding="async"
       fetchpriority={fetchpriority}
+      onLoad={(event) => {
+        onLoad?.(event);
+        setIsLoaded(true);
+      }}
       class={classNames(
         "transition-opacity duration-500 ease-out motion-reduce:transition-none",
+        !lazy && "animate-image-in",
         {
           "opacity-100": isLoaded,
-          "opacity-60": !isLoaded,
+          "opacity-60": !isLoaded && lazy,
           "blur-0 scale-100": blur && isLoaded,
           "scale-105 blur-xs": blur && !isLoaded,
         },

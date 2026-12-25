@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="700" viewBox="0 0 600 700">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
+        </linearGradient>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.14" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.105" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#5f6a8f" stop-opacity="0.12" />
+            <stop offset="55%" stop-color="#5f6a8f" stop-opacity="0.09" />
+            <stop offset="100%" stop-color="#5f6a8f" stop-opacity="0" />
+        </radialGradient>
+        <style>
+            @keyframes cardPulse {
+                0%,
+                100% {
+                    stroke-opacity: 0.28;
+                }
+                50% {
+                    stroke-opacity: 0.6;
+                }
+            }
+            .card {
+                animation: cardPulse 4.8s ease-in-out infinite;
+            }
+            .card-2 {
+                animation-delay: 1.6s;
+            }
+            .card-3 {
+                animation-delay: 3.2s;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .card {
+                    animation: none;
+                }
+            }
+        </style>
+    </defs>
+
+    <rect width="600" height="700" rx="24" fill="url(#bg)" />
+    <circle cx="80" cy="40" r="150" fill="url(#glow1)" />
+    <circle cx="540" cy="660" r="180" fill="url(#glow2)" />
+
+    <g opacity="0.05">
+        <path d="M0 100H600 M0 200H600 M0 300H600 M0 400H600 M0 500H600 M0 600H600" stroke="white" />
+        <path d="M100 0V700 M200 0V700 M300 0V700 M400 0V700 M500 0V700" stroke="white" />
+    </g>
+
+    <text x="28" y="38" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" letter-spacing="3">
+        THE BUDGET
+    </text>
+    <text x="28" y="82" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="24" font-weight="700">
+        Effects earn
+    </text>
+    <text x="28" y="112" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="24" font-weight="700">
+        their place.
+    </text>
+
+    <g transform="translate(28 148)">
+        <rect width="544" height="136" rx="18" fill="url(#glass)" stroke="#38bdf8" stroke-opacity="0.28" class="card" />
+        <text x="20" y="30" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">
+            BLUR
+        </text>
+        <text x="20" y="54" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">
+            backdrop-filter
+        </text>
+        <path d="M20 66H524" stroke="#38bdf8" stroke-opacity="0.16" />
+
+        <text x="20" y="96" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14">
+            Header, drawer overlay, cookie banner
+        </text>
+        <text x="20" y="120" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">
+            only where the glass needs it
+        </text>
+    </g>
+
+    <g transform="translate(28 302)">
+        <rect width="544" height="136" rx="18" fill="url(#glass)" stroke="#5eead4" stroke-opacity="0.28" class="card card-2" />
+        <text x="20" y="30" fill="#99f6e4" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">
+            REPAINT
+        </text>
+        <text x="20" y="54" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">
+            fixed background
+        </text>
+        <path d="M20 66H524" stroke="#5eead4" stroke-opacity="0.16" />
+
+        <text x="20" y="96" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14">
+            Fixed pseudo-element behind the page
+        </text>
+        <text x="20" y="120" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">
+            one layer, not every scroll
+        </text>
+    </g>
+
+    <g transform="translate(28 456)">
+        <rect width="544" height="136" rx="18" fill="url(#glass)" stroke="#a78bfa" stroke-opacity="0.28" class="card card-3" />
+        <text x="20" y="30" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">
+            SKIP
+        </text>
+        <text x="20" y="54" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">
+            offscreen work
+        </text>
+        <path d="M20 66H524" stroke="#a78bfa" stroke-opacity="0.16" />
+
+        <text x="20" y="96" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14">
+            content-visibility: auto below the fold
+        </text>
+        <text x="20" y="120" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">
+            no persistent will-change
+        </text>
+    </g>
+
+    <text x="300" y="684" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="11">
+        Less work per frame, not just a bigger score.
+    </text>
+</svg>

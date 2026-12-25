@@ -1,4 +1,4 @@
-import type { FunctionalComponent, JSX } from "preact";
+import type { FunctionalComponent, GenericEventHandler } from "preact";
 
 import { classNames } from "@/utils/classNames";
 
@@ -7,6 +7,7 @@ interface SwitchProps {
   onChange: (checked: boolean) => void;
   class?: string;
   label?: string;
+  labelVisible?: boolean;
 }
 
 export const Switch: FunctionalComponent<SwitchProps> = ({
@@ -14,16 +15,14 @@ export const Switch: FunctionalComponent<SwitchProps> = ({
   onChange,
   class: classes = "",
   label = "",
+  labelVisible = false,
 }) => {
-  const handleChange: JSX.GenericEventHandler<HTMLInputElement> = (e) => {
+  const handleChange: GenericEventHandler<HTMLInputElement> = (e) => {
     onChange((e.target as HTMLInputElement).checked);
   };
 
   return (
-    <label
-      aria-label={label || undefined}
-      class={classNames("inline-flex cursor-pointer items-center", classes)}
-    >
+    <label class={classNames("!inline-flex cursor-pointer items-center", classes)}>
       <input
         type="checkbox"
         aria-label={label || undefined}
@@ -36,7 +35,11 @@ export const Switch: FunctionalComponent<SwitchProps> = ({
         <span class="interactive-switch-thumb" />
       </span>
 
-      {label && <span class="sr-only">{label}</span>}
+      {label && (
+        <span class={labelVisible ? "ml-2 text-xs whitespace-nowrap muted-copy" : "sr-only"}>
+          {label}
+        </span>
+      )}
     </label>
   );
 };

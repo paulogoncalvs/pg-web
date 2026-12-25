@@ -22,7 +22,7 @@
     "allowImportingTsExtensions": true,
     "rootDir": ".",
     "lib": ["DOM", "ES2022", "DOM.Iterable"],
-    "types": ["vite/client", "vitest/globals", "node"],
+    "types": ["vite/client", "vite-plugin-pwa/vanillajs", "vitest/globals", "node"],
     "paths": {
       "@/*": ["./src/*"]
     }

@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
+        </linearGradient>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.14" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.105" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#5f6a8f" stop-opacity="0.12" />
+            <stop offset="55%" stop-color="#5f6a8f" stop-opacity="0.09" />
+            <stop offset="100%" stop-color="#5f6a8f" stop-opacity="0" />
+        </radialGradient>
+        <style>
+            @keyframes cardPulse {
+                0%,
+                100% {
+                    stroke-opacity: 0.28;
+                }
+                50% {
+                    stroke-opacity: 0.6;
+                }
+            }
+            .card {
+                animation: cardPulse 4.8s ease-in-out infinite;
+            }
+            .card-2 {
+                animation-delay: 1.6s;
+            }
+            .card-3 {
+                animation-delay: 3.2s;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .card {
+                    animation: none;
+                }
+            }
+        </style>
+    </defs>
+
+    <rect width="800" height="400" rx="24" fill="url(#bg)" />
+    <circle cx="100" cy="50" r="180" fill="url(#glow1)" />
+    <circle cx="710" cy="360" r="205" fill="url(#glow2)" />
+
+    <g opacity="0.05">
+        <path d="M0 80H800 M0 160H800 M0 240H800 M0 320H800" stroke="white" />
+        <path d="M80 0V400 M160 0V400 M240 0V400 M320 0V400 M400 0V400 M480 0V400 M560 0V400 M640 0V400 M720 0V400" stroke="white" />
+    </g>
+
+    <text x="40" y="38" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" letter-spacing="3">
+        THE BUDGET
+    </text>
+    <text x="40" y="76" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="700">
+        Effects earn their place.
+    </text>
+
+    <g transform="translate(40 112)">
+        <rect width="228" height="236" rx="20" fill="url(#glass)" stroke="#38bdf8" stroke-opacity="0.28" class="card" />
+        <text x="20" y="32" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">
+            BLUR
+        </text>
+        <text x="20" y="56" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">
+            backdrop-filter
+        </text>
+        <path d="M20 68H208" stroke="#38bdf8" stroke-opacity="0.18" />
+
+        <circle cx="24" cy="96" r="3" fill="#38bdf8" />
+        <text x="36" y="101" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14">Header</text>
+
+        <circle cx="24" cy="126" r="3" fill="#38bdf8" />
+        <text x="36" y="131" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14">Drawer overlay</text>
+
+        <circle cx="24" cy="156" r="3" fill="#38bdf8" />
+        <text x="36" y="161" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14">Cookie banner</text>
+
+        <text x="20" y="204" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">
+            only where the glass
+        </text>
+        <text x="20" y="222" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">
+            needs it
+        </text>
+    </g>
+
+    <g transform="translate(286 112)">
+        <rect width="228" height="236" rx="20" fill="url(#glass)" stroke="#5eead4" stroke-opacity="0.28" class="card card-2" />
+        <text x="20" y="32" fill="#99f6e4" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">
+            REPAINT
+        </text>
+        <text x="20" y="56" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">
+            fixed background
+        </text>
+        <path d="M20 68H208" stroke="#5eead4" stroke-opacity="0.18" />
+
+        <circle cx="24" cy="96" r="3" fill="#5eead4" />
+        <text x="36" y="101" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14">fixed pseudo-element</text>
+
+        <circle cx="24" cy="126" r="3" fill="#5eead4" />
+        <text x="36" y="131" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14">behind the page</text>
+
+        <circle cx="24" cy="156" r="3" fill="#5eead4" />
+        <text x="36" y="161" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14">no per-frame paint</text>
+
+        <text x="20" y="204" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">
+            one layer, not every
+        </text>
+        <text x="20" y="222" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">
+            scroll
+        </text>
+    </g>
+
+    <g transform="translate(532 112)">
+        <rect width="228" height="236" rx="20" fill="url(#glass)" stroke="#a78bfa" stroke-opacity="0.28" class="card card-3" />
+        <text x="20" y="32" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">
+            SKIP
+        </text>
+        <text x="20" y="56" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">
+            offscreen work
+        </text>
+        <path d="M20 68H208" stroke="#a78bfa" stroke-opacity="0.18" />
+
+        <circle cx="24" cy="96" r="3" fill="#a78bfa" />
+        <text x="36" y="101" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13">content-visibility: auto</text>
+
+        <circle cx="24" cy="126" r="3" fill="#a78bfa" />
+        <text x="36" y="131" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13">no persistent will-change</text>
+
+        <circle cx="24" cy="156" r="3" fill="#a78bfa" />
+        <text x="36" y="161" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13">reduced motion respected</text>
+
+        <text x="20" y="204" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">
+            work only while
+        </text>
+        <text x="20" y="222" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">
+            visible
+        </text>
+    </g>
+
+    <text x="400" y="380" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="12">
+        The goal is not a bigger score. It is less work per frame.
+    </text>
+</svg>

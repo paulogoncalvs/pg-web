@@ -1,11 +1,9 @@
-import type { ComponentChildren, FunctionalComponent, JSX } from "preact";
-
-import { classNames } from "@/utils/classNames";
+import type { ComponentChildren, FunctionalComponent, MouseEventHandler } from "preact";
 
 interface ButtonComponentProps {
   class?: string;
   disabled?: boolean;
-  onClick?: JSX.MouseEventHandler<HTMLButtonElement>;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
   children?: ComponentChildren;
   type?: "button" | "submit" | "reset";
   ariaLabel?: string;
@@ -23,13 +21,7 @@ export const Button: FunctionalComponent<ButtonComponentProps> = ({
   ariaLabel,
   ...otherProps
 }) => (
-  <button
-    type={type}
-    disabled={disabled}
-    class={classNames(classes)}
-    aria-label={ariaLabel}
-    {...otherProps}
-  >
+  <button type={type} disabled={disabled} class={classes} aria-label={ariaLabel} {...otherProps}>
     {children}
   </button>
 );

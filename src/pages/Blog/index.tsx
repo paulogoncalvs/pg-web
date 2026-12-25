@@ -2,21 +2,25 @@ import type { FunctionalComponent } from "preact";
 
 import { useLocation } from "wouter-preact";
 
+import { getBlogPostSlug } from "@/utils/blog";
+
 import BlogList from "./BlogList";
 import BlogPost from "./BlogPost";
 
-const BlogPage: FunctionalComponent = () => {
+interface BlogPageProps {
+  path?: string;
+}
+
+const BlogPage: FunctionalComponent<BlogPageProps> = ({ path }) => {
   const [location] = useLocation();
 
-  const path = location.split("?")[0];
-  const isPost =
-    path.includes("/blog/") && !path.endsWith("/blog/") && !path.includes("/blog/page/");
+  const currentPath = (path ?? location).split("?")[0];
 
-  if (isPost) {
-    return <BlogPost />;
+  if (getBlogPostSlug(currentPath)) {
+    return <BlogPost path={currentPath} />;
   }
 
-  return <BlogList />;
+  return <BlogList path={currentPath} />;
 };
 
 export default BlogPage;

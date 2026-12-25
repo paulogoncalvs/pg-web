@@ -2,7 +2,7 @@ import type { Plugin } from "vite";
 
 import { baseUrl } from "../../config/global/constants.ts";
 import routesConfig from "../../config/routes/index.ts";
-import { Language } from "../../modules/language/index.ts";
+import { Language, localizePath, stripLanguagePrefix } from "../../modules/language/index.ts";
 
 const SHOULD_SKIP = ["/404/", "/offline/"];
 const shouldIgnoreRoute = (route: string): boolean =>
@@ -28,9 +28,8 @@ const toSitemapUrl = (route: string): string => {
     ? "    <priority>0.8</priority>"
     : "    <priority>0.6</priority>";
 
-  const isPt = route.startsWith(`/${Language.pt}`);
-  const ptRoute = isPt ? route : `/${Language.pt}${route}`;
-  const enRoute = isPt ? route.replace(new RegExp(`^/${Language.pt}`), "") : route;
+  const enRoute = stripLanguagePrefix(route);
+  const ptRoute = localizePath(enRoute, Language.pt);
 
   const parts = [
     "  <url>",

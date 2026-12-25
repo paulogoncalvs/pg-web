@@ -7,7 +7,7 @@ export type BannerVariant = "info" | "warning" | "error" | "neutral";
 interface BannerProps {
   isVisible: boolean;
   variant?: BannerVariant;
-  className?: string;
+  class?: string;
   fixed?: boolean;
   children: JSX.Element | string;
 }
@@ -19,13 +19,13 @@ const variantStyles: Record<BannerVariant, string> = {
   error:
     "border-red-600/30 bg-red-600/10 text-red-800 dark:border-red-400/20 dark:bg-red-400/5 dark:text-red-200",
   neutral:
-    "border-white/80 bg-white/50 text-zinc-900 dark:border-white/15 dark:bg-zinc-900/50 dark:text-zinc-100",
+    "border-white/80 bg-white/90 text-zinc-900 dark:border-white/15 dark:bg-zinc-900/90 dark:text-zinc-100",
 };
 
 export const Banner: FunctionalComponent<BannerProps> = ({
   isVisible,
   variant = "info",
-  className = "",
+  class: classes = "",
   fixed: isFixed = true,
   children,
 }) => {
@@ -39,7 +39,7 @@ export const Banner: FunctionalComponent<BannerProps> = ({
         "border-t px-4 py-3 text-center text-sm backdrop-blur-md",
         variantStyles[variant],
         isFixed && "fixed right-0 bottom-0 left-0 z-50",
-        className,
+        classes,
       )}
       role="alert"
     >

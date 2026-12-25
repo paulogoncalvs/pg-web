@@ -1,5 +1,4 @@
-import type { ComponentChildren, JSX } from "preact";
-import type { FunctionalComponent } from "preact";
+import type { ComponentChildren, FunctionalComponent, JSX } from "preact";
 
 import { Component, type ErrorInfo } from "preact";
 
@@ -8,9 +7,12 @@ import { useTranslate } from "@/modules/i18n";
 const ErrorContent: FunctionalComponent = () => {
   const { t } = useTranslate();
   return (
-    <div class="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-6" role="alert">
+    <div
+      class="section-shell flex min-h-[50vh] flex-col items-center justify-center gap-4 py-20 text-center"
+      role="alert"
+    >
       <h1 class="text-2xl font-bold">{t("error_boundary_title")}</h1>
-      <p class="text-stone-600 dark:text-zinc-400">{t("error_boundary_description")}</p>
+      <p class="muted-copy">{t("error_boundary_description")}</p>
     </div>
   );
 };

@@ -1,0 +1,295 @@
+import { TLDR } from "@/components/TLDR";
+
+import headerImage from "./header.svg";
+import headerImageMobile from "./header-mobile.svg";
+import mobilePassImage from "./mobile-pass.svg";
+import mobilePassImageMobile from "./mobile-pass-mobile.svg";
+import identityImage from "./identity-chain.svg";
+import identityImageMobile from "./identity-chain-mobile.svg";
+
+<TLDR>
+  The audit pass made the site dependable on a desktop. This pass made it feel finished in a hand:
+  tighter mobile spacing, a foldable competences section, one illustration vocabulary across the
+  document pages, and no horizontal overflow at 320px. In the same week the dependency tree lost its
+  deprecated glob chain, the static build stopped racing itself, and the site's title changed from
+  Front-End Engineer to Principal AI Engineer everywhere it is emitted.
+</TLDR>
+
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={headerImageMobile} />
+  <img
+    src={headerImage}
+    width={1200}
+    height={630}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    class="h-auto w-full aspect-[600/860] sm:aspect-[1200/630]"
+    alt=""
+  />
+</picture>
+
+The previous pass ended with a build that checked its own output. That was the right place to stop
+adding features and the wrong place to stop looking. The next round started with a phone at 320px
+and a job title that had changed in one place but not yet everywhere else.
+
+One was a layout question. The other was a metadata question. They met in the same build.
+
+## The phone is the real viewport
+
+The site was already responsive. The header wrapped, the grid collapsed, and nothing was cut off on
+a typical phone. What was missing was restraint. On a 390px screen the homepage still carried the
+same vertical rhythm as a 1440px monitor, and the first screen ended before the portrait did.
+
+This pass checked the site at 320, 390, 768, 835, and 1440 pixels, in light and dark mode, in
+English and Portuguese. The changes were small and mostly subtractive:
+
+- the home sections moved from a fixed `py-20` to `py-12 sm:py-20`;
+- the hero portrait dropped from 240px to 160px on phones, with a matching `sizes` hint so the
+  browser does not fetch a 240px source for a 160px slot;
+- the hero paragraph lost its `mx-auto`, so at tablet widths like 835px it starts at the same left
+  edge as the eyebrow, title, and call-to-action instead of sitting indented beneath them;
+- gaps, card padding, and heading sizes stepped down one notch on small screens;
+- the contact grid became single-column below `lg`, with `min-w-0` on its children.
+
+That last line fixed the only real overflow. A long email address is one unbroken token, and grid
+items default to `min-width: auto`. The track refused to shrink below the text width and pushed the
+document wider than the viewport. `min-w-0` lets the column shrink and `break-words` lets the
+address wrap.
+
+The blog search had a similar placement problem. It used to sit near the top of the page, competing
+with the page heading for the first glance. It now lives directly under `PageHeading`, inside the
+same `max-w-2xl` column, with an inset field that uses `rounded-2xl` and a soft inner shadow. The
+label and status line stay tied to the input with `aria-describedby`, so the layout changed without
+weakening the semantics.
+
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={mobilePassImageMobile} />
+  <img
+    src={mobilePassImage}
+    width={800}
+    height={430}
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full aspect-[600/760] sm:aspect-[800/430]"
+    alt="The mobile pass at a glance: sections use py-12 on phones and py-20 on larger screens, the hero portrait shrinks from 240px to 160px, the competences section shows 4 of 12 groups until a native checkbox reveals the rest, illustrations stay hidden below the md breakpoint, and grid-cols-1 with min-w-0 prevents horizontal overflow at 320px."
+  />
+</picture>
+
+## Competences that fold
+
+The competences section lists twelve groups of skills plus an earlier stack. On a desktop that is a
+useful wall of chips. On a phone it is four screens of chips before the writing section.
+
+The first four groups now stay visible on phones and tablets. The remaining eight sit behind one
+control: "Show all 12 competences". On large screens the control disappears and every card is shown,
+because the space is already there.
+
+The toggle does not use state. It is a real checkbox, a real label, and CSS that reacts to the
+checked state:
+
+```tsx
+<input id={toggleId} type="checkbox" class="peer sr-only" />
+<label
+  for={toggleId}
+  class="interactive cursor-pointer interactive-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-zinc-400"
+>
+  <span class="group-has-checked/competences:hidden">
+    {t("home_page_competences_show_all", { count: String(groups.length) })}
+  </span>
+  <span class="hidden group-has-checked/competences:inline">
+    {t("home_page_competences_show_less")}
+  </span>
+</label>
+```
+
+Each hidden card carries `hidden group-has-checked/competences:flex lg:flex`. Below `lg` it waits
+for the checkbox; at `lg` and above it ignores the checkbox entirely. The input is visually hidden
+but still focusable, so the label gets a focus ring from `peer-focus-visible`. It also works without
+JavaScript, because the browser handles the checkbox and the stylesheet handles the rest.
+
+No content was removed. The hidden cards are still in the document, one tap away, and the reveal is
+a layout change rather than a navigation.
+
+## Illustrations with one vocabulary
+
+The document pages were text from top to bottom. That was readable, but every page opened the same
+way. This pass gave About, Contact, Blog, Privacy, Accessibility, 404, and Offline a small inline
+illustration in the right-hand column of the header.
+
+They are all drawn from the same kit. `OrbitBackdrop` and `Sparkle` moved into
+`src/components/Illustration` so each page could reuse the orbital rings and four-point stars
+without copying the path data. The drawings stay monochrome: stone and zinc fills and strokes,
+Tailwind classes for both themes, and dark variants where a line would otherwise disappear.
+
+```tsx
+<circle
+  cx="200"
+  cy="142"
+  r="124"
+  class="stroke-stone-200 dark:stroke-white/10"
+  stroke-width="1.25"
+/>
+```
+
+The shared motion utility is `animate-illustration-float`. It was generalized from the Contact
+illustration, sets `transform-box: fill-box` so the rotation pivots around the element, and turns
+off under `prefers-reduced-motion`. The SVGs are decorative: each root has `aria-hidden="true"` and
+`focusable="false"`, so assistive technology skips them.
+
+`DocumentPage` and `ErrorPageLayout` now accept an `illustration` prop and lay out the header as a
+two-column grid from `md` upward. The illustration column is `hidden md:block`. On a phone the
+header stays text-first, which is the same reason the spacing was tightened: a decorative drawing
+should not push the actual content down.
+
+The About page's focus cards use the same vocabulary. Each of the four "What I focus on" blocks now
+opens with a small inline SVG infographic: modules wired into an app shell, design tokens feeding a
+component with a focus ring, a performance gauge beside a budget waterfall, and an AI sparkle
+passing through a draft to a review check. They share the stone and zinc palette, the dark-mode
+strokes, and the same restrained float animation as the page headers.
+
+## A title is a distributed constant
+
+The site used to call me a Front-End Engineer. My title at Jumia is Principal Engineer, but the work
+I do — and the way I want the site to present me — is Principal AI Engineer.
+
+A job title sounds like one string. In a site like this it is a distributed constant. It appears in
+the global title and description, the keywords, the Open Graph and Twitter image alt text, the
+JSON-LD `Person.jobTitle` and `WebSite.name`, the PWA manifest, the route metadata, the English and
+Portuguese copy, and the static social card. Miss one and the site contradicts itself.
+
+The rebrand updated all of them, including the homepage hero, About, Contact, the footer, and the
+FAQ. The experience timeline keeps the formal titles: my current role at Jumia is Principal
+Engineer, and the historical roles — "Lead Front-End Engineer", "Engineering Manager / Lead
+Front-End Engineer", and "Web Engineer (Senior Front-End Engineer)" — are the titles I held at the
+time. Rewriting them to match the website title would make the timeline less true, not more
+consistent.
+
+The static `og-image.jpg` was regenerated from an HTML layout so the shared card carries the new
+role and location. Per-post cards are still generated at build time from route metadata, which means
+a new post gets its English and Portuguese card without anyone opening a design tool.
+
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={identityImageMobile} />
+  <img
+    src={identityImage}
+    width={800}
+    height={430}
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full aspect-[600/760] sm:aspect-[800/430]"
+    alt="One role value feeds every surface: route metadata and alt text, JSON-LD Person.jobTitle and WebSite.name, the PWA manifest and social image, and the snapshots and build checks. Historical experience titles stay as they were."
+  />
+</picture>
+
+That is also why the build checks matter. `check-dist` validates description length, JSON-LD syntax,
+the canonical URL, and the existence of the generated OG image on every route. The Playwright suite
+compares the rendered HTML and screenshots. A title change that reaches nine surfaces and misses a
+tenth fails somewhere in the pipeline instead of waiting for a reader to notice.
+
+## A dependency tree that stops warning
+
+`pnpm audit deprecations` reported `glob@11.1.0` somewhere in the dependency tree. It was not a
+runtime dependency of the site, but it was still installed on every CI run and every local install.
+
+The fix was an override in `pnpm-workspace.yaml`:
+
+```yaml
+overrides:
+  fast-uri: ^3.1.9
+  glob: ^15.0.8
+  micromatch: ^4.0.8
+  serialize-javascript: ^7.0.3
+```
+
+The stale `braces` override and the `sharp` build allowlist entry were removed at the same time.
+Because the repository enforces a minimum release age for new packages, the fresh `glob`,
+`minimatch`, and `@isaacs/nonrecursive-glob-match` versions were listed in
+`minimumReleaseAgeExclude` so the resolver could use them.
+
+The package manager pin also moved to `pnpm@12.30.1` in `package.json`, the CI workflows, the test
+Dockerfile, and the docs. One version everywhere is one less variable to explain when a build
+behaves differently on a laptop and a runner.
+
+Both `pnpm audit deprecations` and `pnpm audit --audit-level=high` are clean. Nothing about the
+rendered site changed, which is the point: the warning was maintenance debt, and paying it now is
+cheaper than discovering it in the middle of a larger upgrade.
+
+## A build that stops racing itself
+
+The static build had been failing intermittently. The cause was concurrent `ssrLoadModule` calls
+during pre-rendering: Vite's SSR runner can race when several `fetchModule` requests start at once.
+The SSG script and the dev SSR middleware now load `App`, the SSR page map, i18n, and the
+translation dictionaries sequentially.
+
+The SSG server also stops starting the parts it never uses:
+
+```ts
+const vite = await createServer({
+  root: rootDir,
+  base: "/",
+  server: { middlewareMode: true, hmr: false },
+  optimizeDeps: { noDiscovery: true, include: [] },
+  appType: "custom",
+});
+```
+
+Pre-rendering does not need a browser HMR connection or dependency discovery. Turning them off makes
+the build faster and avoids contending with a dev server that happens to be running in the same
+checkout.
+
+Two smaller fixes came with the same cleanup. The experience timeline's `DescriptionText` generated
+its checkbox id from a module-level counter; server and client renders could disagree and produce
+mismatched label targets. It now uses `useId()`. And `pnpm build` ends with `pnpm check:dist`, so a
+build that emits a broken document fails immediately instead of waiting for a separate command.
+
+`check-dist` reads the files in `dist`, not the source that produced them. It checks every route for
+one H1, no duplicate ids, a canonical URL, a 60–180 character description, valid JSON-LD, real image
+sources with alt text and dimensions, and `noindex` on the error pages. It checks the sitemap, the
+feed and search index counts, the generated OG images, and the JavaScript budgets: 420 kB raw and
+160 kB gzip across the app chunks. Blog bodies are code-split into their own route chunks, so
+writing a new post does not spend the code budget.
+
+## Room for large monitors
+
+The site was designed around a 16px root and a `max-w-5xl` shell. On a 1920px or 2560px monitor the
+same sizes left the page occupying a smaller share of the screen. The shells now widen to
+`max-w-6xl` at 1920px and `max-w-7xl` at 2560px, with the header and footer following the same
+steps, so the layout uses more of the screen without scaling the type or spacing. The blog post page
+follows the same steps: its header widens with the shell, the table of contents gets a wider column,
+and the reading measure steps from 72ch to 80ch at 2560px. The Playwright suite gained a 1920×1080
+viewport in both themes so the wide layout has the same HTML and screenshot coverage as the other
+sizes. The blog list now shows six posts per page instead of four, which keeps the ten-post archive
+at two pages without changing the card layout.
+
+## The proof is still the suite
+
+The browser suite still runs in Linux Docker against the production build, in six projects: desktop,
+large desktop, and mobile, light and dark. After the rebrand and the layout changes, the HTML and
+screenshot snapshots were refreshed from that image, not from Windows. A markup-only change should
+not move a screenshot; a visible change should. When both move together, the diff is worth reading.
+
+Only one blog post is snapshotted because every post shares the same template. The orphaned snapshot
+sets left behind by earlier slugs were removed, so the repository no longer carries images for pages
+the suite does not open. The accessibility checks, no-JS checks, PWA update test, and contact form
+test were not relaxed.
+
+This post is the first one that had to pass all of that on the way in: the route metadata, the
+English and Portuguese descriptions, the generated OG cards, the feed item, the search record, and
+the JS budget all apply to it.
+
+## What stayed the same
+
+The palette, the typography, the white and stone surfaces, and the static-first architecture did not
+change. There is still no backend, analytics still waits for consent, and the contact form still
+posts to the same endpoint.
+
+What changed was the fit. A phone-sized page now ends where it should. The drawings share one
+vocabulary and stay out of the way on small screens. The dependency tree is quiet. The build loads
+its modules in a predictable order and checks what it shipped. And the title agrees with itself
+everywhere.
+
+The audit pass that added the build checks is in
+[The Audit Pass a Static Site Needs](../audit-pass-static-site/). The layout rules behind these
+pages are in [One Visual Language for the Whole Site](../one-visual-language/). The static-first
+loading boundary is in [Static-First Code Splitting](../code-splitting-journey/).

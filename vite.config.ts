@@ -6,6 +6,10 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 import { pwa } from "./src/config/global/pwa.ts";
+import { ogImagesPlugin } from "./src/vite/plugins/og-images.ts";
+import { rehypeHeadingAnchors } from "./src/vite/plugins/rehype-heading-anchors.ts";
+import { rssPlugin } from "./src/vite/plugins/rss.ts";
+import { searchPlugin } from "./src/vite/plugins/search.ts";
 import { sitemapPlugin } from "./src/vite/plugins/sitemap.ts";
 import { appPlugin } from "./src/vite/plugins/vite-plugin-app.ts";
 const rules: Array<{ test: RegExp; dir: string; ext?: string }> = [
@@ -33,14 +37,18 @@ export default defineConfig(({ mode }) => {
         ...mdx({
           providerImportSource: "@mdx-js/preact",
           remarkPlugins: [remarkGfm],
-          rehypePlugins: [rehypeHighlight],
+          rehypePlugins: [rehypeHighlight, rehypeHeadingAnchors],
         }),
       },
       appPlugin(mode),
       sitemapPlugin(),
+      rssPlugin(),
+      searchPlugin(),
+      ogImagesPlugin(),
       tailwindcss(),
       VitePWA({
-        registerType: "autoUpdate",
+        registerType: "prompt",
+        injectRegister: null,
         manifestFilename: "manifest.webmanifest",
         devOptions: {
           enabled: false,
@@ -105,6 +113,10 @@ export default defineConfig(({ mode }) => {
       outDir: "dist",
       assetsDir: "assets",
       target: "esnext",
+      // Keep the company logos as emitted files: SSG runs through Vite's dev
+      // loader, which can't resolve data-URI imports back to hashed assets.
+      assetsInlineLimit: (filePath) =>
+        /[\\/]companies[\\/]mono[\\/]/.test(filePath) ? false : undefined,
       minify: isProd ? "esbuild" : false,
       rollupOptions: {
         input: { main: "index.html" },

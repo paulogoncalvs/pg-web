@@ -1,11 +1,14 @@
 import { TLDR } from "@/components/TLDR";
 import headerImage from "./header.svg";
+import headerImageMobile from "./header-mobile.svg";
 import simpleSetupImage from "./simple_setup_workflow.svg";
+import simpleSetupImageMobile from "./simple_setup_workflow-mobile.svg";
 import architectureImage from "./architecture_vs_implementation.svg";
+import architectureImageMobile from "./architecture_vs_implementation-mobile.svg";
 import economicsImage from "./economics_ai_tools.svg";
+import economicsImageMobile from "./economics_ai_tools-mobile.svg";
 import reviewImage from "./review.svg";
-
-# Building This Site with a Free AI Model
+import reviewImageMobile from "./review-mobile.svg";
 
 <TLDR>
   Every component, test, script, and configuration file behind this website was built by a human
@@ -13,7 +16,19 @@ import reviewImage from "./review.svg";
   tools. Just a local workflow, a free model, and a lot of engineering decisions.
 </TLDR>
 
-<img src={headerImage} class="w-full h-auto" alt="" />
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={headerImageMobile} />
+  <img
+    src={headerImage}
+    width={1200}
+    height={630}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    class="h-auto w-full aspect-[600/860] sm:aspect-[1200/630]"
+    alt=""
+  />
+</picture>
 
 That matters because it challenges one of the assumptions emerging in modern software development:
 that serious work requires increasingly expensive AI tooling.
@@ -40,11 +55,22 @@ The workflow is intentionally simple:
 
 - Visual Studio Code
 - Opencode for agentic workflows
-- DeepSeek V4 through OpenAI
+- DeepSeek V4 through an OpenAI-compatible endpoint
 - Local development environment
 - Human review for every change
 
-<img src={simpleSetupImage} class="w-full h-auto" alt="" />
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={simpleSetupImageMobile} />
+  <img
+    src={simpleSetupImage}
+    width={800}
+    height={260}
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full aspect-[600/500] sm:aspect-[800/260]"
+    alt=""
+  />
+</picture>
 
 The model writes code. I evaluate it. I modify it. I decide whether it ships.
 
@@ -146,7 +172,18 @@ responsive design works well across devices.
 
 Good interfaces still require human eyes.
 
-<img src={architectureImage} class="w-full h-auto" alt="" />
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={architectureImageMobile} />
+  <img
+    src={architectureImage}
+    width={800}
+    height={400}
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full aspect-[600/700] sm:aspect-[800/400]"
+    alt=""
+  />
+</picture>
 
 ## The Economics of AI Development
 
@@ -160,7 +197,18 @@ Many developers now combine multiple services:
 - Cursor Pro
 - JetBrains AI
 
-<img src={economicsImage} class="w-full h-auto" alt="" />
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={economicsImageMobile} />
+  <img
+    src={economicsImage}
+    width={800}
+    height={400}
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full aspect-[600/700] sm:aspect-[800/400]"
+    alt=""
+  />
+</picture>
 
 Individually, none of these subscriptions are particularly expensive. Together, they can easily
 become one of the larger recurring costs in a personal development stack.
@@ -211,6 +259,20 @@ A human decided what mattered.
 
 AI helped along the way.
 
-<img src={reviewImage} class="w-full h-auto" alt="" />
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={reviewImageMobile} />
+  <img
+    src={reviewImage}
+    width={800}
+    height={300}
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full aspect-[600/580] sm:aspect-[800/300]"
+    alt=""
+  />
+</picture>
 
 And for this project, that was more than enough.
+
+The next pass, with DeepSeek V4.1 Flash, is in
+[A Design Pass with DeepSeek V4.1 Flash](../deepseek-v4-1-flash-design-pass/).

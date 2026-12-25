@@ -1,31 +1,130 @@
-<svg width="600" height="300" viewBox="0 0 600 300" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="600" height="300" rx="10" fill="#111827"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="300" viewBox="0 0 800 300">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
+        </linearGradient>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0 0 L8 4 L0 8 Z" fill="#7dd3fc" />
+        </marker>
+        <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0 0 L8 4 L0 8 Z" fill="#fb7185" />
+        </marker>
+        <style>
+            @keyframes flow {
+                to {
+                    stroke-dashoffset: -32;
+                }
+            }
+            @keyframes reviewPulse {
+                0%,
+                100% {
+                    stroke-opacity: 0.26;
+                }
+                50% {
+                    stroke-opacity: 0.52;
+                }
+            }
+            .flow {
+                stroke-dasharray: 8 8;
+                animation: flow 1.6s linear infinite;
+            }
+            .flow-red {
+                stroke-dasharray: 6 8;
+                animation: flow 2.4s linear infinite reverse;
+            }
+            .review-pulse {
+                animation: reviewPulse 3.5s ease-in-out infinite;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .flow,
+                .flow-red,
+                .review-pulse {
+                    animation: none;
+                }
+            }
+        </style>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.14" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.105" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#5f6a8f" stop-opacity="0.12" />
+            <stop offset="55%" stop-color="#5f6a8f" stop-opacity="0.09" />
+            <stop offset="100%" stop-color="#5f6a8f" stop-opacity="0" />
+        </radialGradient>
+    </defs>
 
-  <rect x="50" y="100" width="120" height="100" rx="8" fill="#1F2937" stroke="#10B981" stroke-width="2"/>
-  <text x="110" y="155" text-anchor="middle" fill="#10B981" font-family="Arial, sans-serif" font-size="20" font-weight="bold">AI</text>
-  <text x="110" y="180" text-anchor="middle" fill="#9CA3AF" font-family="Arial, sans-serif" font-size="12">Generates Code</text>
+    <rect width="800" height="300" rx="24" fill="url(#bg)" />
+    <circle cx="100" cy="40" r="175" fill="url(#glow1)" />
+    <circle cx="700" cy="270" r="188" fill="url(#glow2)" />
 
-  <path d="M170 150 H230" stroke="#9CA3AF" stroke-width="2" marker-end="url(#arrow)"/>
+    <g opacity="0.05">
+        <path d="M0 75H800 M0 150H800 M0 225H800" stroke="white" />
+        <path d="M80 0V300 M160 0V300 M240 0V300 M320 0V300 M400 0V300 M480 0V300 M560 0V300 M640 0V300 M720 0V300" stroke="white" />
+    </g>
 
-  <polygon points="250,150 300,100 350,150 300,200" fill="#1F2937" stroke="#3B82F6" stroke-width="3"/>
-  <text x="300" y="145" text-anchor="middle" fill="#3B82F6" font-family="Arial, sans-serif" font-size="16" font-weight="bold">HUMAN</text>
-  <text x="300" y="165" text-anchor="middle" fill="#3B82F6" font-family="Arial, sans-serif" font-size="16" font-weight="bold">REVIEW</text>
+    <text x="34" y="38" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" letter-spacing="3">
+        REVIEW LOOP
+    </text>
+    <text x="34" y="70" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="700">
+        AI moves fast. Review decides.
+    </text>
 
-  <path d="M350 150 H410" stroke="#9CA3AF" stroke-width="2" marker-end="url(#arrow)"/>
+    <g transform="translate(34 94)">
+        <rect width="190" height="112" rx="18" fill="url(#glass)" stroke="#38bdf8" stroke-opacity="0.3" />
+        <text x="20" y="40" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="20" font-weight="700">
+            AI
+        </text>
+        <text x="20" y="68" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14">
+            Generates a patch
+        </text>
+        <text x="20" y="90" fill="#64748b" font-family="ui-monospace, monospace" font-size="11">
+            fast, plausible
+        </text>
+    </g>
 
-  <rect x="430" y="100" width="120" height="100" rx="8" fill="#1F2937" stroke="#E5E7EB" stroke-width="2"/>
-  <text x="490" y="155" text-anchor="middle" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="20" font-weight="bold">SHIP</text>
-  <text x="490" y="180" text-anchor="middle" fill="#9CA3AF" font-family="Arial, sans-serif" font-size="12">Verified Code</text>
+    <path d="M230 150 H296" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arrow)" class="flow" />
 
-  <path d="M300 200 V250 H110 V200" stroke="#EF4444" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#arrowRed)"/>
-  <text x="205" y="240" text-anchor="middle" fill="#EF4444" font-family="Arial, sans-serif" font-size="14">REJECT / REVISE</text>
+    <g transform="translate(305 94)">
+        <rect width="190" height="112" rx="18" fill="url(#glass)" stroke="#5eead4" stroke-opacity="0.3" class="review-pulse" />
+        <text x="20" y="40" fill="#99f6e4" font-family="ui-monospace, monospace" font-size="16" font-weight="700">
+            HUMAN REVIEW
+        </text>
+        <text x="20" y="68" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14">
+            Checks behavior
+        </text>
+        <text x="20" y="90" fill="#64748b" font-family="ui-monospace, monospace" font-size="11">
+            screenshots and tests
+        </text>
+    </g>
 
-  <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
-      <path d="M0,0 L10,5 L0,10 Z" fill="#9CA3AF"/>
-    </marker>
-    <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
-      <path d="M0,0 L10,5 L0,10 Z" fill="#EF4444"/>
-    </marker>
-  </defs>
+    <path d="M501 150 H568" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arrow)" class="flow" />
+
+    <g transform="translate(576 94)">
+        <rect width="190" height="112" rx="18" fill="url(#glass)" stroke="#fbbf24" stroke-opacity="0.3" />
+        <text x="20" y="40" fill="#fcd34d" font-family="ui-monospace, monospace" font-size="20" font-weight="700">
+            SHIP
+        </text>
+        <text x="20" y="68" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14">
+            Verified work
+        </text>
+        <text x="20" y="90" fill="#64748b" font-family="ui-monospace, monospace" font-size="11">
+            human approved
+        </text>
+    </g>
+
+    <path d="M400 206 V244 H129 V212" fill="none" stroke="#fb7185" stroke-width="2" marker-end="url(#arrowRed)" class="flow-red" />
+    <text x="264" y="264" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1">
+        REJECT / REVISE
+    </text>
+
+    <text x="400" y="286" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="11">
+        The loop is the quality control.
+    </text>
 </svg>

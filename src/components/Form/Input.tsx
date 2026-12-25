@@ -1,14 +1,12 @@
-import type { FunctionalComponent } from "preact";
-
-import { useContext } from "preact/hooks";
+import type { FunctionalComponent, HTMLInputTypeAttribute, JSX } from "preact";
 
 import { classNames } from "@/utils/classNames";
 
-import { FormContext } from "./";
+import { FormField, useFormField } from "./Field";
 
 interface FormInputComponentProps {
   label: string;
-  type?: string;
+  type?: HTMLInputTypeAttribute;
   name: string;
   disabled?: boolean;
   id: string;
@@ -25,35 +23,30 @@ export const FormInput: FunctionalComponent<FormInputComponentProps> = ({
   autoComplete,
   class: classes = "",
 }) => {
-  const context = useContext(FormContext);
-  if (!context) {
+  const field = useFormField(name);
+  if (!field) {
     return null;
   }
 
-  const { formData, errors, errorMessages, handleFormChange, registerField } = context;
+  const { formData, errors, handleFormChange, registerField, error } = field;
 
   return (
-    <div class={classNames("mt-3", classes)}>
-      <label htmlFor={id}>{label}</label>
+    <FormField label={label} id={id} error={error} class={classes}>
       <input
-        ref={(element) => registerField(name, element)}
-        class={classNames("form-input", errors[name] && "error")}
-        id={id}
-        type={type}
-        name={name}
-        value={formData[name]}
-        onInput={handleFormChange}
-        disabled={disabled}
-        autoComplete={autoComplete}
-        aria-label={label}
-        aria-invalid={errors[name] ? "true" : undefined}
-        aria-describedby={errors[name] ? `${id}-error` : undefined}
+        {...({
+          ref: (element: HTMLInputElement | null) => registerField(name, element),
+          class: classNames("form-input", errors[name] && "error"),
+          id,
+          type,
+          name,
+          value: formData[name],
+          onInput: handleFormChange,
+          disabled,
+          autoComplete,
+          "aria-invalid": errors[name] ? "true" : undefined,
+          "aria-describedby": error ? `${id}-error` : undefined,
+        } as JSX.IntrinsicElements["input"])}
       />
-      {errors[name] && (
-        <p class="form-error-message" role="alert" id={`${id}-error`}>
-          {errorMessages[errors[name]] || errors[name]}
-        </p>
-      )}
-    </div>
+    </FormField>
   );
 };

@@ -10,9 +10,63 @@ html.js-error .opacity-60 {
   @apply opacity-100;
 }
 
-html.animations-off * {
+/* Drawer controls: labels drive the checkbox before hydration and without JS.
+   Once the app is ready, real buttons take over and the checkbox leaves the tab order. */
+.drawer-js-control {
+  display: none;
+}
+
+html.app-ready:not(.js-error) .drawer-js-control {
+  display: inline-flex;
+}
+
+html.app-ready:not(.js-error) .drawer-nojs-control,
+html.app-ready:not(.js-error) #sd-tog {
+  display: none;
+}
+
+/* The no-JS checkbox is the only keyboard handle for the drawer; show its focus
+   on the visible trigger instead of the clipped input. */
+body:has(#sd-tog:focus-visible) header .drawer-nojs-control {
+  @apply outline-2 outline-offset-2 outline-zinc-400;
+}
+
+/* CSS-only opening should lock the page like the JS overlay does. */
+body:has(#sd-tog:checked) {
+  @apply overflow-hidden;
+
+  [data-scroll-btn] {
+    @apply hidden;
+  }
+}
+
+/* Search and filters need the client, so do not show dead controls without JS. */
+html:not(.js) [data-js-enhancement],
+html.js-error [data-js-enhancement] {
+  display: none;
+}
+
+/* Disable motion when the user opted out, JS is unavailable, or hydration failed. */
+html.animations-off *,
+html:not(.js) *,
+html.js-error * {
   @apply animate-none;
   @apply transition-none;
+}
+
+/* The portrait highlight only makes sense while it is orbiting. */
+html.animations-off .portrait-shine,
+html:not(.js) .portrait-shine,
+html.js-error .portrait-shine {
+  @apply hidden;
+}
+
+/* Page height changes are measured in JS; pin the outgoing height only while
+   the transition runs, then release it so the layout follows its content. */
+main.is-resizing {
+  flex: none;
+  overflow: clip;
+  will-change: height;
 }
 
 /* When Overlay is shown, prevent body scroll and hide scroll-to-top button */
@@ -24,6 +78,65 @@ body.show-overlay {
   }
 }
 
+/* Hide the server-rendered consent bar when consent is already stored, or when
+   scripts cannot record it. The inline boot script adds `.cookie-consent-set`
+   before the first paint. */
+html.cookie-consent-set .cookie-consent-bar,
+html:not(.js) .cookie-consent-bar,
+html.js-error .cookie-consent-bar {
+  display: none;
+}
+
+/* Keep modal layers unobstructed; the consent bar returns when they close. */
+body.show-overlay .cookie-consent-bar {
+  display: none;
+}
+
+/* Initial SSR loader: visible only when hydration is slow */
+#initial-loader {
+  @apply pointer-events-none invisible opacity-0;
+  transition:
+    opacity 300ms ease-out,
+    visibility 0s linear 300ms;
+
+  svg {
+    animation-play-state: paused;
+  }
+}
+
+html.initial-loading #initial-loader {
+  @apply pointer-events-auto visible opacity-100;
+  transition: opacity 300ms ease-out;
+
+  svg {
+    animation-play-state: running;
+  }
+}
+
+html.initial-loading,
+html.initial-loading body {
+  @apply overflow-hidden;
+}
+
+html.initial-loading [data-scroll-btn] {
+  @apply hidden;
+}
+
+html.animations-off #initial-loader {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #initial-loader {
+    transition: none;
+  }
+}
+
+html:not(.js) #initial-loader,
+html.js-error #initial-loader {
+  display: none;
+}
+
 /* Large font size mode */
 html.font-large {
   @apply text-[115%];
@@ -31,4 +144,22 @@ html.font-large {
 
 html.animations-off .op-low {
   @apply opacity-100;
+}
+
+/* Prose blocks reveal individually; keep them visible when motion is off. */
+html:not(.js) .prose-reveal > *,
+html.js-error .prose-reveal > *,
+html.animations-off .prose-reveal > * {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prose-reveal > *,
+  .prose-reveal > .is-revealed {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
 }

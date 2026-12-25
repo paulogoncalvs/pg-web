@@ -10,13 +10,14 @@ import { Icon } from "@/components/Icon";
 import { Link } from "@/components/Link";
 import { PageHeading } from "@/components/PageHeading";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { SocialLinks } from "@/components/SocialLinks";
 import { Spinner } from "@/components/Spinner";
+import { contactEmail } from "@/config/global/constants";
 import { useTranslate } from "@/modules/i18n";
-import { trackEvent } from "@/modules/tracking/ga4";
+import { trackLinkClick } from "@/modules/tracking/ga4";
 
+import { ContactIllustration } from "./ContactIllustration";
 import { useContactForm } from "./useContactForm";
-
-const delayStep = 0.5;
 
 const ContactPage: FunctionalComponent = () => {
   const { t } = useTranslate();
@@ -33,138 +34,187 @@ const ContactPage: FunctionalComponent = () => {
     resetTrigger,
   } = useContactForm();
 
+  const formErrors = [
+    { id: "recaptcha", message: recaptchaError },
+    { id: "submit", message: submitError },
+  ].filter((error): error is { id: string; message: string } => Boolean(error.message));
+
+  const topicsItems = [
+    t("contact_page_topics_architecture"),
+    t("contact_page_topics_craft"),
+    t("contact_page_topics_ai"),
+  ];
+
+  const faqItems = [
+    { question: t("contact_page_faq_work_title"), answer: t("contact_page_faq_work_body") },
+    { question: t("contact_page_faq_after_title"), answer: t("contact_page_faq_after_body") },
+    { question: t("contact_page_faq_email_title"), answer: t("contact_page_faq_email_body") },
+    { question: t("contact_page_faq_location_title"), answer: t("contact_page_faq_location_body") },
+  ];
+
   useEffect(() => {
     document.body.classList.add("show-recaptcha");
     return () => document.body.classList.remove("show-recaptcha");
   }, []);
 
   return (
-    <>
-      <PageHeading
-        title={t("contact_page_title")}
-        subtitle={t("contact_page_subtitle")}
-        subtitleClass="font-medium"
-      />
-
-      <div class="flex flex-col items-center text-left">
-        <Form
-          class="w-full max-w-md space-y-4"
-          onSubmit={submit}
-          initialValues={initialValues}
-          validationRules={validationRules}
-          errorMessages={errorMessages}
-          resetTrigger={resetTrigger}
-        >
-          <ScrollReveal as="h2" class="mb-8 text-xl font-bold sm:text-2xl" direction="up">
-            {t("contact_page_contact_form_title")}
-          </ScrollReveal>
-
-          <ScrollReveal delay={Number(delayStep)}>
-            <FormInput
-              label={t("contact_page_contact_form_first_name_label")}
-              type="text"
-              name="firstName"
-              id="firstName"
-              autoComplete="given-name"
-            />
-          </ScrollReveal>
-
-          <ScrollReveal delay={delayStep * 2}>
-            <FormInput
-              label={t("contact_page_contact_form_last_name_label")}
-              type="text"
-              name="lastName"
-              id="lastName"
-              autoComplete="family-name"
-            />
-          </ScrollReveal>
-
-          <ScrollReveal delay={delayStep * 3}>
-            <FormInput
-              label={t("contact_page_contact_form_email_label")}
-              type="email"
-              name="email"
-              id="email"
-              autoComplete="email"
-            />
-          </ScrollReveal>
-
-          <ScrollReveal delay={delayStep * 4}>
-            <FormTextarea
-              label={t("contact_page_contact_form_message_label")}
-              name="message"
-              id="message"
-              autoComplete="off"
-            />
-          </ScrollReveal>
-
-          <FormInput
-            label={t("contact_page_contact_form_company_label")}
-            type="text"
-            name="company"
-            id="company"
-            autoComplete="off"
-            class="hidden"
+    <section class="page-shell">
+      <div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12">
+        <div class="min-w-0">
+          <PageHeading
+            class="max-w-2xl"
+            title={t("contact_page_title")}
+            subtitle={t("contact_page_subtitle")}
           />
-
-          {recaptchaError && (
-            <p class="form-error-message" role="alert">
-              {recaptchaError}
-            </p>
-          )}
-
-          {submitError && (
-            <p class="form-error-message" role="alert">
-              {submitError}
-            </p>
-          )}
-
-          <ScrollReveal delay={delayStep * 5}>
-            <Button
-              type="submit"
-              class="interactive interactive-icon interactive-md"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? <Spinner /> : <Icon src={mailIcon} ariaHidden />}
-
-              {isSubmitting
-                ? t("contact_page_contact_form_submitting")
-                : t("contact_page_contact_form_submit_CTA")}
-            </Button>
+          <ScrollReveal as="p" class="mt-6 max-w-xl body-copy">
+            {t("contact_page_intro")}
           </ScrollReveal>
-          {submittedName && (
-            <p class="pt-8" role="alert">
-              {t("contact_page_contact_form_success_msg", {
-                name: submittedName,
-              })}
-            </p>
-          )}
-        </Form>
+        </div>
+        <ScrollReveal direction="down" class="hidden md:block">
+          <ContactIllustration />
+        </ScrollReveal>
       </div>
-      <div class="flex flex-col items-center pb-16 text-left">
-        <div class="w-full max-w-md space-y-8">
-          <ScrollReveal as="h2" direction="up">
-            {t("contact_page_contact_email_title")}
-          </ScrollReveal>
 
-          <ScrollReveal delay={0.5}>
+      <div class="mt-10 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_28rem] lg:gap-16">
+        <ScrollReveal direction="up" class="min-w-0">
+          <aside class="surface-card p-6 sm:p-7">
+            <h2 class="eyebrow">{t("contact_page_contact_email_title")}</h2>
+            <p class="mt-3 text-lg strong-copy tracking-tight break-words">{contactEmail}</p>
+            <p class="mt-2 body-copy">{t("contact_page_email_description")}</p>
             <Link
-              href="mailto:contact@paulogoncalves.dev"
-              class="interactive interactive-icon interactive-md"
-              onClick={() =>
-                trackEvent("link_click", {
-                  link_location: "Contact",
-                  link_name: "E-mail Me",
-                })
-              }
+              href={`mailto:${contactEmail}`}
+              class="interactive interactive-icon mt-5 interactive-md"
+              onClick={() => trackLinkClick("Contact", "E-mail Me")}
             >
               <Icon src={mailIcon} ariaHidden />
               {t("contact_page_email_button_label")}
             </Link>
-          </ScrollReveal>
-        </div>
+
+            <div class="mt-7 border-t hairline pt-6">
+              <h2 class="eyebrow">{t("contact_page_social_title")}</h2>
+              <div class="mt-3 -ml-3 flex items-center gap-1">
+                <SocialLinks />
+              </div>
+              <p class="mt-4 meta-copy">{t("contact_page_location")}</p>
+            </div>
+
+            <div class="mt-7 border-t hairline pt-6">
+              <h2 class="eyebrow">{t("contact_page_topics_title")}</h2>
+              <ul class="mt-4 space-y-3">
+                {topicsItems.map((item) => (
+                  <li key={item} class="flex gap-2.5 body-copy">
+                    <span
+                      aria-hidden="true"
+                      class="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-stone-400 dark:bg-zinc-500"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        </ScrollReveal>
+
+        <ScrollReveal direction="up" class="min-w-0">
+          <div class="surface-panel p-6 sm:p-8">
+            <h2 class="text-xl font-bold sm:text-2xl">{t("contact_page_contact_form_title")}</h2>
+            <p class="mt-2 body-copy">{t("contact_page_form_description")}</p>
+
+            <Form
+              class="mt-6 space-y-4"
+              onSubmit={submit}
+              initialValues={initialValues}
+              validationRules={validationRules}
+              errorMessages={errorMessages}
+              resetTrigger={resetTrigger}
+            >
+              <FormInput
+                label={t("contact_page_contact_form_first_name_label")}
+                type="text"
+                name="firstName"
+                id="firstName"
+                autoComplete="given-name"
+              />
+
+              <FormInput
+                label={t("contact_page_contact_form_last_name_label")}
+                type="text"
+                name="lastName"
+                id="lastName"
+                autoComplete="family-name"
+              />
+
+              <FormInput
+                label={t("contact_page_contact_form_email_label")}
+                type="email"
+                name="email"
+                id="email"
+                autoComplete="email"
+              />
+
+              <FormTextarea
+                label={t("contact_page_contact_form_message_label")}
+                name="message"
+                id="message"
+                autoComplete="off"
+              />
+
+              <FormInput
+                label={t("contact_page_contact_form_company_label")}
+                type="text"
+                name="company"
+                id="company"
+                autoComplete="off"
+                class="hidden"
+              />
+
+              {formErrors.map((error) => (
+                <p key={error.id} class="form-error-message" role="alert">
+                  {error.message}
+                </p>
+              ))}
+
+              <Button
+                type="submit"
+                class="button-primary mt-2 w-full gap-2 disabled:pointer-events-none disabled:opacity-60"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? <Spinner /> : <Icon src={mailIcon} ariaHidden />}
+
+                {isSubmitting
+                  ? t("contact_page_contact_form_submitting")
+                  : t("contact_page_contact_form_submit_CTA")}
+              </Button>
+
+              {submittedName && (
+                <p class="surface-card p-4 body-copy-strong" role="alert">
+                  {t("contact_page_contact_form_success_msg", {
+                    name: submittedName,
+                  })}
+                </p>
+              )}
+            </Form>
+          </div>
+        </ScrollReveal>
       </div>
-    </>
+
+      <ScrollReveal class="mt-16 border-t hairline pt-10 lg:mt-20 lg:pt-12">
+        <div class="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
+          <div>
+            <h2 class="eyebrow">{t("contact_page_faq_title")}</h2>
+            <p class="mt-3 max-w-xs body-copy">{t("contact_page_faq_summary")}</p>
+          </div>
+          <dl class="divide-y divide-hairline">
+            {faqItems.map(({ question, answer }) => (
+              <div key={question} class="py-5 first:pt-0 last:pb-0">
+                <dt class="text-sm strong-copy">{question}</dt>
+                <dd class="mt-2 max-w-2xl body-copy">{answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </ScrollReveal>
+    </section>
   );
 };
 

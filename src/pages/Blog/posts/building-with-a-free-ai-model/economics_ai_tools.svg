@@ -1,40 +1,130 @@
-<svg width="800" height="400" viewBox="0 0 800 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="800" height="400" rx="10" fill="#1F2937"/>
-  <text x="400" y="50" text-anchor="middle" fill="#F9FAFB" font-family="Arial, sans-serif" font-size="32" font-weight="bold">AI Tooling Economics</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
+        </linearGradient>
+        <style>
+            @keyframes pulse {
+                0%,
+                100% {
+                    stroke-opacity: 0.26;
+                }
+                50% {
+                    stroke-opacity: 0.46;
+                }
+            }
+            @keyframes glow {
+                0%,
+                100% {
+                    opacity: 0.85;
+                }
+                50% {
+                    opacity: 1;
+                }
+            }
+            .pulse {
+                animation: pulse 3.8s ease-in-out infinite;
+            }
+            .glow {
+                animation: glow 3.8s ease-in-out infinite;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .pulse,
+                .glow {
+                    animation: none;
+                }
+            }
+        </style>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.1" />
+            <stop offset="55%" stop-color="#f43f5e" stop-opacity="0.075" />
+            <stop offset="100%" stop-color="#f43f5e" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#10b981" stop-opacity="0.1" />
+            <stop offset="55%" stop-color="#10b981" stop-opacity="0.075" />
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+        </radialGradient>
+    </defs>
 
-  <rect x="100" y="100" width="250" height="250" rx="8" fill="#111827" stroke="#EF4444" stroke-width="2"/>
-  <text x="225" y="135" text-anchor="middle" fill="#EF4444" font-family="Arial, sans-serif" font-size="20" font-weight="bold">The Subscription Stack</text>
-  
-  <g transform="translate(125, 160)">
-    <rect width="200" height="30" rx="4" fill="#374151"/>
-    <text x="10" y="20" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="14">GitHub Copilot</text>
-    <text x="190" y="20" text-anchor="end" fill="#EF4444" font-family="Arial, sans-serif" font-size="14">$</text>
-  </g>
-  <g transform="translate(125, 200)">
-    <rect width="200" height="30" rx="4" fill="#374151"/>
-    <text x="10" y="20" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="14">ChatGPT Plus</text>
-    <text x="190" y="20" text-anchor="end" fill="#EF4444" font-family="Arial, sans-serif" font-size="14">$</text>
-  </g>
-  <g transform="translate(125, 240)">
-    <rect width="200" height="30" rx="4" fill="#374151"/>
-    <text x="10" y="20" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="14">Claude Pro</text>
-    <text x="190" y="20" text-anchor="end" fill="#EF4444" font-family="Arial, sans-serif" font-size="14">$</text>
-  </g>
-    <g transform="translate(125, 280)">
-    <rect width="200" height="30" rx="4" fill="#374151"/>
-    <text x="10" y="20" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="14">Cursor Pro...</text>
-    <text x="190" y="20" text-anchor="end" fill="#EF4444" font-family="Arial, sans-serif" font-size="14">$</text>
-  </g>
-  
-  <text x="225" y="335" text-anchor="middle" fill="#EF4444" font-family="Arial, sans-serif" font-size="16" font-weight="bold">Growing Recurring Cost</text>
+    <rect width="800" height="400" rx="24" fill="url(#bg)" />
+    <circle cx="100" cy="50" r="188" fill="url(#glow1)" />
+    <circle cx="700" cy="360" r="213" fill="url(#glow2)" />
 
+    <g opacity="0.05">
+        <path d="M0 80H800 M0 160H800 M0 240H800 M0 320H800" stroke="white" />
+        <path d="M80 0V400 M160 0V400 M240 0V400 M320 0V400 M400 0V400 M480 0V400 M560 0V400 M640 0V400 M720 0V400" stroke="white" />
+    </g>
 
-  <rect x="450" y="100" width="250" height="250" rx="8" fill="#111827" stroke="#10B981" stroke-width="2"/>
-  <text x="575" y="135" text-anchor="middle" fill="#10B981" font-family="Arial, sans-serif" font-size="20" font-weight="bold">The Local Setup</text>
-  
-  <rect x="500" y="170" width="150" height="110" rx="8" fill="#374151" stroke="#10B981" stroke-width="2"/>
-  <text x="575" y="220" text-anchor="middle" fill="#10B981" font-family="Arial, sans-serif" font-size="36" font-weight="bold">FREE</text>
-  <text x="575" y="250" text-anchor="middle" fill="#E5E7EB" font-family="Arial, sans-serif" font-size="16">Local Model</text>
-  
-  <text x="575" y="335" text-anchor="middle" fill="#10B981" font-family="Arial, sans-serif" font-size="16" font-weight="bold">Zero Monthly Cost</text>
+    <text x="40" y="38" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" letter-spacing="3">
+        AI TOOLING ECONOMICS
+    </text>
+    <text x="40" y="76" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="700">
+        The subscription stack vs one free model.
+    </text>
+
+    <g transform="translate(40 104)">
+        <rect width="342" height="236" rx="20" fill="url(#glass)" stroke="#fb7185" class="pulse" stroke-opacity="0.26" />
+        <text x="24" y="36" fill="#fda4af" font-family="ui-monospace, monospace" font-size="13" letter-spacing="2">
+            THE SUBSCRIPTION STACK
+        </text>
+
+        <g transform="translate(24 58)">
+            <rect width="294" height="30" rx="9" fill="#080a0c" fill-opacity="0.34" stroke="#ffffff" stroke-opacity="0.06" />
+            <text x="12" y="20" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13">GitHub Copilot</text>
+            <text x="282" y="20" text-anchor="end" fill="#fda4af" font-family="ui-monospace, monospace" font-size="13">$</text>
+        </g>
+        <g transform="translate(24 96)">
+            <rect width="294" height="30" rx="9" fill="#080a0c" fill-opacity="0.34" stroke="#ffffff" stroke-opacity="0.06" />
+            <text x="12" y="20" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13">ChatGPT Plus</text>
+            <text x="282" y="20" text-anchor="end" fill="#fda4af" font-family="ui-monospace, monospace" font-size="13">$</text>
+        </g>
+        <g transform="translate(24 134)">
+            <rect width="294" height="30" rx="9" fill="#080a0c" fill-opacity="0.34" stroke="#ffffff" stroke-opacity="0.06" />
+            <text x="12" y="20" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13">Claude Pro</text>
+            <text x="282" y="20" text-anchor="end" fill="#fda4af" font-family="ui-monospace, monospace" font-size="13">$</text>
+        </g>
+        <g transform="translate(24 172)">
+            <rect width="294" height="30" rx="9" fill="#080a0c" fill-opacity="0.34" stroke="#ffffff" stroke-opacity="0.06" />
+            <text x="12" y="20" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13">Cursor Pro</text>
+            <text x="282" y="20" text-anchor="end" fill="#fda4af" font-family="ui-monospace, monospace" font-size="13">$</text>
+        </g>
+
+        <rect x="24" y="212" width="150" height="24" rx="12" fill="#fb7185" fill-opacity="0.12" stroke="#fb7185" stroke-opacity="0.3" />
+        <text x="99" y="228" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, monospace" font-size="10" font-weight="700">
+            RECURRING COST
+        </text>
+    </g>
+
+    <g transform="translate(418 104)">
+        <rect width="342" height="236" rx="20" fill="url(#glass)" stroke="#34d399" class="pulse" stroke-opacity="0.26" />
+        <text x="24" y="36" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="13" letter-spacing="2">
+            THE LOCAL SETUP
+        </text>
+
+        <text x="24" y="96" fill="#6ee7b7" font-family="system-ui, sans-serif" font-size="46" font-weight="700" letter-spacing="-1" class="glow">FREE</text>
+        <text x="24" y="126" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="15">
+            One free coding model
+        </text>
+        <text x="24" y="150" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="14">
+            No monthly subscription
+        </text>
+        <text x="24" y="174" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="14">
+            Same local workflow
+        </text>
+
+        <rect x="24" y="196" width="168" height="26" rx="13" fill="#f8fafc" />
+        <text x="108" y="213" text-anchor="middle" fill="#080a0c" font-family="ui-monospace, monospace" font-size="10" font-weight="700">
+            ZERO RECURRING COST
+        </text>
+    </g>
+
+    <text x="400" y="376" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="12">
+        Expensive tools are not the same thing as better judgment.
+    </text>
 </svg>

@@ -11,11 +11,12 @@ export interface Pwa {
 }
 
 export const pwa: Pwa = {
-  name: "Paulo Gonçalves - Front-End Engineer",
+  name: "Paulo Gonçalves - Principal AI Engineer",
   shortName: "PauloGoncalves",
-  description: "Personal Website",
+  description:
+    "The personal website of Paulo Gonçalves, a Principal AI Engineer building fast, accessible web products.",
   backgroundColor: "#ffffff",
-  themeColor: "#42b883",
+  themeColor: "#ffffff",
   lang: Language.en,
   icons: [
     { src: "/assets/manifest/pwa-192x192.png", sizes: "192x192", type: "image/png" },

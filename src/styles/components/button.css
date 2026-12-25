@@ -93,8 +93,43 @@
 }
 
 /* ==========================================================
+   PRIMARY ACTION BUTTON
+   ========================================================== */
+
+@utility button-primary {
+  @apply interactive-base;
+
+  @apply border border-zinc-900 bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white;
+  @apply shadow-sm shadow-zinc-900/10;
+
+  &:hover,
+  &:focus-visible {
+    @apply -translate-y-0.5 border-zinc-800 bg-zinc-800 text-white;
+  }
+
+  &:active {
+    @apply translate-y-0;
+  }
+
+  @variant dark {
+    @apply border-white bg-white text-zinc-900;
+
+    &:hover,
+    &:focus-visible {
+      @apply border-zinc-100 bg-zinc-100 text-zinc-900;
+    }
+  }
+}
+
+/* Secondary action that sits next to a primary button */
+@utility button-secondary {
+  @apply interactive;
+  @apply px-5 py-2.5 text-sm;
+}
+
+/* ==========================================================
    SIZES
-========================================================== */
+   ========================================================== */
 
 @utility interactive-xs {
   @apply px-2 py-1 text-xs;

@@ -1,6 +1,7 @@
 User-agent: *
-
 Disallow: /404/
 Disallow: /pt/404/
 Disallow: /offline/
 Disallow: /pt/offline/
+
+Sitemap: https://www.paulogoncalves.dev/sitemap.xml

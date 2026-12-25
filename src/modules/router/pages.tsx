@@ -2,22 +2,23 @@ import type { ComponentType, JSX } from "preact";
 
 import { useContext, useState, useEffect } from "preact/hooks";
 
-import { Spinner } from "@/components/Spinner";
-import routesConfig from "@/config/routes";
+import { LoadingContent } from "@/components/LoadingContent";
+import { getRouteView } from "@/config/routes";
 import { StoreContext } from "@/modules/store/context";
 
 const loaders: Record<string, () => Promise<{ default: ComponentType }>> = {
   Home: () => import("@/pages/Home"),
+  About: () => import("@/pages/About"),
   Blog: () => import("@/pages/Blog"),
   BlogPost: () => import("@/pages/Blog"),
   Contact: () => import("@/pages/Contact"),
+  Privacy: () => import("@/pages/Privacy"),
+  Accessibility: () => import("@/pages/Accessibility"),
   NotFound: () => import("@/pages/NotFound"),
   Offline: () => import("@/pages/Offline"),
 };
 
 export const pageCache: Record<string, ComponentType | undefined> = {};
-
-const MIN_LOADER_MS = 600;
 
 export const preloadPage = async (view: string): Promise<void> => {
   const loader = loaders[view];
@@ -34,7 +35,6 @@ function usePageComponent(view: string): ComponentType | null {
   useEffect(() => {
     let current = true;
     const loader = loaders[view] || loaders.NotFound;
-    const startTime = Date.now();
 
     if (pageCache[view]) {
       return;
@@ -48,18 +48,10 @@ function usePageComponent(view: string): ComponentType | null {
       pageCache[view] = mod.default;
       setTick((tick) => tick + 1);
 
-      const elapsed = Date.now() - startTime;
-      setTimeout(
-        () => {
-          if (current) {
-            dispatch({
-              type: "UPDATE",
-              payload: { isNavigating: false },
-            });
-          }
-        },
-        Math.max(0, MIN_LOADER_MS - elapsed),
-      );
+      dispatch({
+        type: "UPDATE",
+        payload: { isNavigating: false },
+      });
     });
 
     return () => {
@@ -71,17 +63,15 @@ function usePageComponent(view: string): ComponentType | null {
 }
 
 export const RouterPage = (url: string): JSX.Element => {
-  const route = routesConfig[url.replace("index.html", "")];
-  const view = route?.templateParameters?.View as string | undefined;
+  const path = url.replace("index.html", "");
+  const view = getRouteView(path);
   const Page = usePageComponent(view || "NotFound");
 
   if (!Page) {
-    return (
-      <div class="flex flex-1 items-center justify-center">
-        <Spinner />
-      </div>
-    );
+    return <LoadingContent class="flex-1 justify-center" />;
   }
 
-  return <Page />;
+  const PageWithPath = Page as ComponentType<{ path?: string }>;
+
+  return <PageWithPath path={path} />;
 };

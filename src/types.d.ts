@@ -33,9 +33,6 @@ declare interface NodeModule {
 
 declare let module: NodeModule;
 
-/// <reference types="gtag.js" />
-declare module "gtag.js";
-
 /** Maps authored classNames to their CSS Modules -suffixed generated classNames. */
 type Mapping = Record<string, string>;
 
@@ -133,6 +130,16 @@ declare module "*.mdx" {
 }
 declare module "*.mdx" {
   export const meta: { title: string; description: string; date: string };
+}
+
+declare module "subset-font" {
+  interface SubsetFontOptions {
+    targetFormat?: "sfnt" | "truetype" | "woff" | "woff2";
+  }
+
+  const subsetFont: (buffer: Buffer, text: string, options?: SubsetFontOptions) => Promise<Buffer>;
+
+  export default subsetFont;
 }
 
 interface Window {

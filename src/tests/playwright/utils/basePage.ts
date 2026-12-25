@@ -2,6 +2,12 @@ import { type Page, expect } from "@playwright/test";
 
 import { stripEmojis, stripHashes } from "./index";
 
+const SNAPSHOT_STYLES = `*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;scroll-behavior:auto!important;}.content-auto{content-visibility:visible!important;}`;
+
+/* Stagger delays depend on how IntersectionObserver batches entries, which is
+   timing-dependent; normalize them so HTML snapshots stay deterministic. */
+const REVEAL_DELAY = /--delay:\s*\d+ms/g;
+
 export class BasePage {
   private readonly page: Page;
   private readonly pageName: string;
@@ -24,22 +30,43 @@ export class BasePage {
     await this.page.waitForSelector("header", { timeout: 10_000 });
     await this.page.evaluate(() => document.fonts.ready);
     await this.page.emulateMedia({ reducedMotion: "reduce" });
-    await this.page.addStyleTag({
-      content: `*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;scroll-behavior:auto!important;}`,
-    });
+    await this.page.evaluate((css) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(css);
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    }, SNAPSHOT_STYLES);
 
     const viewport = this.page.viewportSize()!;
-    const height = await this.page.evaluate(() =>
-      Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
-    );
+    const measureHeight = () =>
+      this.page.evaluate(() =>
+        Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
+      );
+
+    const height = await measureHeight();
     await this.page.setViewportSize({ height, width: viewport.width });
+    await this.page.waitForTimeout(150);
+
+    const settledHeight = await measureHeight();
+    if (settledHeight !== height) {
+      await this.page.setViewportSize({ height: settledHeight, width: viewport.width });
+      await this.page.waitForTimeout(150);
+    }
+
+    await this.page.waitForFunction(
+      () =>
+        Array.from(document.images)
+          .filter((image) => image.getClientRects().length > 0)
+          .every((image) => image.complete && !image.currentSrc.startsWith("data:")),
+      undefined,
+      { timeout: 5_000 },
+    );
+
     await this.page.waitForTimeout(200);
   }
 
   public async takeSnapshot(): Promise<void> {
-    await expect(stripEmojis(stripHashes(await this.page.content()))).toMatchSnapshot(
-      `${this.pageName}.snap`,
-    );
+    const html = (await this.page.content()).replace(REVEAL_DELAY, "--delay: 0ms");
+    await expect(stripEmojis(stripHashes(html))).toMatchSnapshot(`${this.pageName}.snap`);
   }
 
   public async takeScreenshot(): Promise<void> {
@@ -50,18 +77,13 @@ export class BasePage {
   }
 
   public async openSideDrawer(): Promise<void> {
-    await this.page.locator('header label[for="sd-tog"]').click();
-
-    await this.page.evaluate(() => {
-      const input = document.getElementById("sd-tog") as HTMLInputElement | null;
-      if (input) {
-        input.checked = true;
-      }
-    });
+    await this.page.locator('header button[aria-controls="side-drawer-panel"]').click();
+    await this.page.mouse.move(0, 0);
+    await expect(this.page.locator("#side-drawer-panel")).toBeVisible();
     await this.page.waitForTimeout(200);
 
     await this.page.evaluate(() => {
-      const summary = document.querySelector("nav summary") as HTMLElement | null;
+      const summary = document.querySelector("#side-drawer-panel summary") as HTMLElement | null;
       if (summary) {
         summary.click();
       }

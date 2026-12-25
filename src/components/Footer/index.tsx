@@ -17,13 +17,18 @@ import typeScriptLogo from "@/assets/icons/logos/typescript.svg";
 import viteLogo from "@/assets/icons/logos/vite.svg";
 import vitestLogo from "@/assets/icons/logos/vitest.svg";
 import workboxLogo from "@/assets/icons/logos/workbox.svg";
+import mailIcon from "@/assets/icons/mail.svg";
 import { Icon } from "@/components/Icon";
 import { Link } from "@/components/Link";
 import { Popup } from "@/components/Popup";
+import { SocialLinks } from "@/components/SocialLinks";
 import { Tooltip } from "@/components/Tooltip";
 import { githubRepoUrl } from "@/config/global/socialLinks";
+import { getRouteView } from "@/config/routes";
 import { useTranslate } from "@/modules/i18n";
-import { trackEvent } from "@/modules/tracking/ga4";
+import { useRouter } from "@/modules/router";
+import { trackLinkClick } from "@/modules/tracking/ga4";
+import { classNames } from "@/utils/classNames";
 
 const initialYear = 2021;
 const currentYear = new Date().getFullYear();
@@ -49,36 +54,38 @@ const logos = [
 interface FooterLinkLabelProps {
   htmlFor: string;
   label: string;
-  class?: string;
 }
 
-const FooterLinkLabel: FunctionalComponent<FooterLinkLabelProps> = ({
-  htmlFor,
-  label,
-  class: classes = "",
-}) => (
-  <label htmlFor={htmlFor} class="cursor-pointer" aria-label={label}>
-    <span class={classes}>
-      {label}
-      <Icon src={arrowDiagonalIcon} width="12" height="12" ariaHidden class="shrink-0" />
-    </span>
-  </label>
-);
+const FooterLinkLabel: FunctionalComponent<FooterLinkLabelProps> = ({ htmlFor, label }) => {
+  const togglePopup = (event: Event): void => {
+    event.preventDefault();
+    document.getElementById(htmlFor)?.click();
+  };
+
+  return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events
+    <label htmlFor={htmlFor} class="cursor-pointer" onClick={togglePopup}>
+      <span class="inline-flex items-center gap-1 underline-offset-4 hover:underline">
+        {label}
+        <Icon src={arrowDiagonalIcon} width="12" height="12" ariaHidden class="shrink-0" />
+      </span>
+    </label>
+  );
+};
 
 export const Footer: FunctionalComponent = () => {
   const { t } = useTranslate();
+  const { url } = useRouter();
+  const view = getRouteView(url);
+  const isHome = view === "Home";
+  const isContact = view === "Contact";
 
   const sourceCodeLink = (
     <Link
       href={githubRepoUrl}
       class="interactive interactive-icon interactive-xs"
       newWindow
-      onClick={(): void =>
-        trackEvent("link_click", {
-          link_location: "Footer",
-          link_name: "GitHub",
-        })
-      }
+      onClick={(): void => trackLinkClick("Footer", "GitHub")}
     >
       <Icon src={githubLogo} width="16" height="16" ariaHidden />
       {t("footer_description_1_link_text")}
@@ -86,45 +93,93 @@ export const Footer: FunctionalComponent = () => {
   );
 
   return (
-    <footer>
-      <div class="@container border border-x-0 border-white/90 bg-white/20 px-6 py-16 text-center shadow-xs shadow-black/7 dark:border-white/15 dark:bg-zinc-900/35 dark:shadow-black/20">
-        <div class="flex flex-col items-center">
-          <p class="mb-6 text-xs font-bold tracking-widest uppercase">
-            {t("footer_technologies_title")}
-          </p>
-          <div class="flex flex-wrap justify-center gap-2 align-middle @md:gap-3">
-            {logos.map((logo) => (
-              <Tooltip key={logo.label} content={logo.label}>
-                <Link
-                  href={logo.href}
-                  class="icon-link translate-up"
-                  ariaLabel={logo.label}
-                  newWindow
-                >
-                  <Icon src={logo.src} width="32" height="32" ariaHidden />
-                </Link>
-              </Tooltip>
-            ))}
+    <footer class="border-t hairline">
+      {!isHome && (
+        <div class="footer-shell flex flex-col gap-8 py-14 sm:flex-row sm:items-start sm:justify-between">
+          <div class="max-w-sm">
+            <p class="text-lg font-bold tracking-tight">{t("home_page_hero_title")}</p>
+            <p class="mt-2 body-copy">{t("footer_tagline")}</p>
+          </div>
+          <div class="flex flex-col items-start gap-4 sm:items-end">
+            <div class="-ml-3 flex items-center gap-1 sm:-mr-3 sm:ml-0">
+              <SocialLinks />
+            </div>
+            {!isContact && (
+              <Link
+                useRouter
+                href="/contact/"
+                class="interactive gap-2 interactive-sm"
+                onClick={(): void => trackLinkClick("Footer", "Contact")}
+              >
+                <Icon src={mailIcon} width="16" height="16" ariaHidden />
+                {t("home_page_cta_contact")}
+              </Link>
+            )}
           </div>
         </div>
-        <FooterLinkLabel
-          class="interactive interactive-icon mt-8 interactive-sm"
-          htmlFor="popup-tog-source-code"
-          label={t("footer_source_code_label")}
-        />
+      )}
+
+      <div class={classNames("footer-shell", isHome ? "py-10" : "pb-14")}>
+        <div class={isHome ? "" : "border-t hairline pt-14"}>
+          <p class="eyebrow">{t("footer_technologies_title")}</p>
+          <ul class="mt-3 -ml-3 flex flex-wrap items-center gap-1">
+            {logos.map((logo) => (
+              <li key={logo.label}>
+                <Tooltip content={logo.label}>
+                  <Link
+                    href={logo.href}
+                    class="icon-link translate-up"
+                    ariaLabel={logo.label}
+                    newWindow
+                  >
+                    <Icon src={logo.src} width="28" height="28" ariaHidden />
+                  </Link>
+                </Tooltip>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <div class="flex flex-col items-center px-6 py-16 text-center text-xs">
-        <p class="flex flex-col items-center gap-2 sm:flex-row">
-          <FooterLinkLabel
-            htmlFor="popup-tog-recaptcha"
-            label={t("footer_recaptcha_notice")}
-            class="inline-flex items-center p-2 underline hover:no-underline"
-          />
-        </p>
-        <p class="pt-6 font-bold">
-          paulogoncalves.dev ©️ {initialYear} {currentYear > initialYear ? `- ${currentYear}` : ""}{" "}
-          — MIT
-        </p>
+
+      <div class="border-t hairline">
+        <div class="footer-shell flex flex-col gap-3 py-6 meta-copy">
+          <nav
+            aria-label={t("footer_site_links_label")}
+            class="flex flex-wrap items-center gap-x-5 gap-y-2"
+          >
+            <Link useRouter href="/about/" class="underline-offset-4 hover:underline">
+              {t("sidedrawer_menu_link_about")}
+            </Link>
+            <Link useRouter href="/privacy/" class="underline-offset-4 hover:underline">
+              {t("footer_privacy_link")}
+            </Link>
+            <Link useRouter href="/accessibility/" class="underline-offset-4 hover:underline">
+              {t("footer_accessibility_link")}
+            </Link>
+            <Link
+              href="/feed.xml"
+              class="underline-offset-4 hover:underline"
+              newWindow
+              ariaLabel={t("footer_rss_link")}
+            >
+              {t("footer_rss_link")}
+            </Link>
+          </nav>
+
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:pr-20 xl:pr-6">
+            <p class="font-medium">
+              paulogoncalves.dev ©️ {initialYear}{" "}
+              {currentYear > initialYear ? `- ${currentYear}` : ""} — MIT
+            </p>
+            <div class="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+              <FooterLinkLabel
+                htmlFor="popup-tog-source-code"
+                label={t("footer_source_code_label")}
+              />
+              <FooterLinkLabel htmlFor="popup-tog-recaptcha" label={t("footer_recaptcha_notice")} />
+            </div>
+          </div>
+        </div>
       </div>
 
       <Popup title={t("footer_source_code_label")} id="source-code">

@@ -2,12 +2,16 @@ import type { FunctionalComponent, JSX } from "preact";
 
 import { useContext, useEffect, useRef, useState } from "preact/hooks";
 
-import routesConfig from "@/config/routes";
+import { getRouteView } from "@/config/routes";
+import { useSmoothHeight } from "@/hooks/useSmoothHeight";
+import { stripLanguagePrefix } from "@/modules/language";
+import { PageRevealContext } from "@/modules/router/pageReveal";
 import { pageCache, preloadPage } from "@/modules/router/pages";
 import { StoreContext } from "@/modules/store";
+import { getBlogPostSlug } from "@/utils/blog";
 import { classNames } from "@/utils/classNames";
 
-const FADE_MS = 300;
+const FADE_MS = 200;
 
 /* Scroll only after the fade-out finished, when the new content is swapped in */
 const scrollToTop = (): void => {
@@ -15,30 +19,50 @@ const scrollToTop = (): void => {
 };
 
 interface PageTransitionProps {
+  mainRef: { current: HTMLElement | null };
   path: string;
   render: (path: string) => JSX.Element;
 }
 
 type TransitionPhase = "idle" | "exiting" | "loading" | "entering";
 
-const viewOf = (path: string): string | undefined =>
-  routesConfig[path.replace("index.html", "")]?.templateParameters?.View;
+const blogSlugOf = (path: string): string | undefined =>
+  getRouteView(path) === "BlogPost" ? getBlogPostSlug(path) : undefined;
 
-/* Strips the language prefix so `/pt/blog/x` and `/blog/x` compare equal */
-const stripLangPrefix = (path: string): string => path.replace(/^\/[a-zA-Z]{2}(?=\/|$)/, "");
+const preloadBlogPost = async (slug: string): Promise<void> => {
+  const { preloadBlogPost: preload } = await import("@/pages/Blog/posts");
+  await preload(slug);
+};
 
 const needsLoading = (path: string): boolean => {
-  const view = viewOf(path);
+  const view = getRouteView(path);
   return Boolean(view && !pageCache[view]);
 };
 
-export const PageTransition: FunctionalComponent<PageTransitionProps> = ({ path, render }) => {
+export const PageTransition: FunctionalComponent<PageTransitionProps> = ({
+  mainRef,
+  path,
+  render,
+}) => {
   const { animationsEnabled, dispatch } = useContext(StoreContext);
   const [displayPath, setDisplayPath] = useState(path);
   const [phase, setPhase] = useState<TransitionPhase>("idle");
+  const contentRef = useRef<HTMLDivElement>(null);
   const prevPath = useRef(path);
   const targetRef = useRef(path);
   const preloadRef = useRef<Promise<void> | null>(null);
+  const keepScrollRef = useRef(false);
+
+  useSmoothHeight(mainRef, contentRef, animationsEnabled !== false);
+
+  /* Jumping to the top only makes sense when the destination is a different
+     page. Same-view navigations (blog pagination) keep the scroll position and
+     let the page component scroll to its own content. */
+  const scrollTopUnlessKept = (): void => {
+    if (!keepScrollRef.current) {
+      scrollToTop();
+    }
+  };
 
   useEffect(() => {
     if (path === prevPath.current) {
@@ -47,21 +71,36 @@ export const PageTransition: FunctionalComponent<PageTransitionProps> = ({ path,
     /* Same page, only the language changed: swap instantly — the store already
        flipped all translated text, so fading out/in would replay the animation
        over identical content */
-    const isLocaleSwitch = stripLangPrefix(path) === stripLangPrefix(prevPath.current);
+    const isLocaleSwitch = stripLanguagePrefix(path) === stripLanguagePrefix(prevPath.current);
+    /* The blog list owns the scroll position for its filters and pagination,
+       and a locale switch keeps the reading position. Every other route change
+       starts at the top, including post → post links. */
+    keepScrollRef.current =
+      isLocaleSwitch ||
+      (getRouteView(path) === "Blog" && getRouteView(prevPath.current) === "Blog");
     prevPath.current = path;
 
     if (!animationsEnabled || isLocaleSwitch) {
       setDisplayPath(path);
       setPhase("idle");
-      scrollToTop();
+      scrollTopUnlessKept();
       dispatch({ type: "UPDATE", payload: { isNavigating: needsLoading(path) } });
       return;
     }
 
     targetRef.current = path;
-    const view = viewOf(path);
+    const view = getRouteView(path);
+    const slug = blogSlugOf(path);
+    const preloads: Promise<void>[] = [];
+
     if (view && !pageCache[view]) {
-      preloadRef.current = preloadPage(view);
+      preloads.push(preloadPage(view));
+    }
+    if (slug) {
+      preloads.push(preloadBlogPost(slug));
+    }
+    if (preloads.length > 0) {
+      preloadRef.current = Promise.all(preloads).then(() => undefined);
     }
     setPhase("exiting");
   }, [path, animationsEnabled, dispatch]);
@@ -72,11 +111,13 @@ export const PageTransition: FunctionalComponent<PageTransitionProps> = ({ path,
     }
 
     const timer = window.setTimeout(() => {
-      if (needsLoading(path)) {
+      /* Blog posts load their MDX separately from the page chunk, so wait for
+         it before swapping to avoid growing the page during the fade-in */
+      if (needsLoading(path) || blogSlugOf(path)) {
         dispatch({ type: "UPDATE", payload: { isNavigating: true } });
         setPhase("loading");
       } else {
-        scrollToTop();
+        scrollTopUnlessKept();
         dispatch({ type: "UPDATE", payload: { isNavigating: false } });
         setDisplayPath(path);
         setPhase("entering");
@@ -98,7 +139,7 @@ export const PageTransition: FunctionalComponent<PageTransitionProps> = ({ path,
       if (!current || targetRef.current !== target) {
         return;
       }
-      scrollToTop();
+      scrollTopUnlessKept();
       dispatch({ type: "UPDATE", payload: { isNavigating: false } });
       setDisplayPath(target);
       setPhase("entering");
@@ -121,13 +162,16 @@ export const PageTransition: FunctionalComponent<PageTransitionProps> = ({ path,
 
   return (
     <div
+      ref={contentRef}
       class={classNames(
-        "flex flex-1 flex-col space-y-16",
+        "flex flex-col",
         "transition-opacity duration-200 ease-out motion-reduce:transition-none",
-        phase === "idle" || phase === "entering" ? "opacity-100" : "opacity-0",
+        phase === "idle" || phase === "entering" ? "opacity-100" : "pointer-events-none opacity-0",
       )}
     >
-      {render(displayPath)}
+      <PageRevealContext.Provider value={phase === "idle"}>
+        {render(displayPath)}
+      </PageRevealContext.Provider>
     </div>
   );
 };

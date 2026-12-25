@@ -1,12 +1,16 @@
 import type { ComponentType, JSX } from "preact";
 
-import routesConfig from "@/config/routes";
+import { getRouteView } from "@/config/routes";
+import About from "@/pages/About";
+import Accessibility from "@/pages/Accessibility";
 import Blog from "@/pages/Blog";
 import BlogPost from "@/pages/Blog/BlogPost";
 import Contact from "@/pages/Contact";
 import Home from "@/pages/Home";
 import NotFound from "@/pages/NotFound";
 import Offline from "@/pages/Offline";
+import Privacy from "@/pages/Privacy";
+import { getBlogPostSlug } from "@/utils/blog";
 
 interface MDXModule {
   default: ComponentType;
@@ -22,29 +26,27 @@ for (const [path, mod] of Object.entries(mdxModules)) {
 }
 
 const pages = {
+  About,
+  Accessibility,
   Blog,
   BlogPost,
   Contact,
   Home,
   NotFound,
   Offline,
+  Privacy,
 } as const;
 
-const getSlug = (url: string): string => {
-  return url.replace(/^\/?(?:pt\/)?blog\//, "").replace(/\/?$/, "");
-};
-
 export const RouterPage = (url: string): JSX.Element => {
-  const route = routesConfig[url.replace("index.html", "")];
-  const view = route?.templateParameters?.View as keyof typeof pages | undefined;
+  const view = getRouteView(url) as keyof typeof pages | undefined;
 
   if (!view || !pages[view]) {
     return <NotFound />;
   }
 
   if (view === "BlogPost") {
-    const slug = getSlug(url);
-    const MDXComponent = mdxComponents[slug];
+    const slug = getBlogPostSlug(url);
+    const MDXComponent = slug ? mdxComponents[slug] : undefined;
     return <BlogPost MDXComponent={MDXComponent} />;
   }
 

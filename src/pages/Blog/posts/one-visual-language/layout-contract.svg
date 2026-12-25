@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
+        </linearGradient>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.14" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.105" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#5f6a8f" stop-opacity="0.12" />
+            <stop offset="55%" stop-color="#5f6a8f" stop-opacity="0.09" />
+            <stop offset="100%" stop-color="#5f6a8f" stop-opacity="0" />
+        </radialGradient>
+        <style>
+            @keyframes dotPulse {
+                0%,
+                100% {
+                    opacity: 1;
+                }
+                12% {
+                    opacity: 0.35;
+                }
+                24% {
+                    opacity: 1;
+                }
+            }
+            .dot {
+                animation: dotPulse 3.6s ease-in-out infinite;
+            }
+            .dot-2 {
+                animation-delay: 0.4s;
+            }
+            .dot-3 {
+                animation-delay: 0.8s;
+            }
+            .dot-4 {
+                animation-delay: 1.2s;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .dot {
+                    animation: none;
+                }
+            }
+        </style>
+    </defs>
+
+    <rect width="800" height="400" rx="24" fill="url(#bg)" />
+    <circle cx="100" cy="50" r="180" fill="url(#glow1)" />
+    <circle cx="710" cy="360" r="205" fill="url(#glow2)" />
+
+    <g opacity="0.05">
+        <path d="M0 80H800 M0 160H800 M0 240H800 M0 320H800" stroke="white" />
+        <path d="M80 0V400 M160 0V400 M240 0V400 M320 0V400 M400 0V400 M480 0V400 M560 0V400 M640 0V400 M720 0V400" stroke="white" />
+    </g>
+
+    <text x="32" y="38" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" letter-spacing="3">
+        THE LAYOUT CONTRACT
+    </text>
+    <text x="32" y="70" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="24" font-weight="700">
+        Same edges, same rhythm.
+    </text>
+
+    <g transform="translate(32 84)">
+        <rect width="468" height="280" rx="20" fill="url(#glass)" stroke="#38bdf8" stroke-opacity="0.26" />
+        <text x="24" y="30" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11" letter-spacing="2">
+            PAGES / SHARED EDGE
+        </text>
+
+        <path d="M52 52V250" stroke="#5eead4" stroke-opacity="0.3" />
+
+        <g transform="translate(0 48)">
+            <circle cx="52" cy="21" r="4" fill="#5eead4" class="dot" />
+            <rect x="66" y="0" width="378" height="42" rx="12" fill="#080a0c" fill-opacity="0.45" stroke="#ffffff" stroke-opacity="0.08" />
+            <text x="80" y="17" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+                HOME
+            </text>
+            <rect x="80" y="27" width="118" height="4" rx="2" fill="#f8fafc" fill-opacity="0.8" />
+            <rect x="210" y="27" width="124" height="4" rx="2" fill="#f8fafc" fill-opacity="0.22" />
+            <rect x="346" y="27" width="82" height="4" rx="2" fill="#f8fafc" fill-opacity="0.12" />
+        </g>
+
+        <g transform="translate(0 100)">
+            <circle cx="52" cy="21" r="4" fill="#38bdf8" class="dot dot-2" />
+            <rect x="66" y="0" width="378" height="42" rx="12" fill="#080a0c" fill-opacity="0.45" stroke="#ffffff" stroke-opacity="0.08" />
+            <text x="80" y="17" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+                CONTACT
+            </text>
+            <rect x="80" y="27" width="96" height="4" rx="2" fill="#f8fafc" fill-opacity="0.8" />
+            <rect x="188" y="27" width="142" height="4" rx="2" fill="#f8fafc" fill-opacity="0.22" />
+            <rect x="342" y="27" width="86" height="4" rx="2" fill="#f8fafc" fill-opacity="0.12" />
+        </g>
+
+        <g transform="translate(0 152)">
+            <circle cx="52" cy="21" r="4" fill="#a78bfa" class="dot dot-3" />
+            <rect x="66" y="0" width="378" height="42" rx="12" fill="#080a0c" fill-opacity="0.45" stroke="#ffffff" stroke-opacity="0.08" />
+            <text x="80" y="17" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+                BLOG
+            </text>
+            <rect x="80" y="27" width="132" height="4" rx="2" fill="#f8fafc" fill-opacity="0.8" />
+            <rect x="224" y="27" width="104" height="4" rx="2" fill="#f8fafc" fill-opacity="0.22" />
+            <rect x="340" y="27" width="88" height="4" rx="2" fill="#f8fafc" fill-opacity="0.12" />
+        </g>
+
+        <g transform="translate(0 204)">
+            <circle cx="52" cy="21" r="4" fill="#94a3b8" class="dot dot-4" />
+            <rect x="66" y="0" width="378" height="42" rx="12" fill="#080a0c" fill-opacity="0.45" stroke="#ffffff" stroke-opacity="0.08" />
+            <text x="80" y="17" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10" letter-spacing="2">
+                FOOTER
+            </text>
+            <rect x="80" y="27" width="72" height="4" rx="2" fill="#f8fafc" fill-opacity="0.8" />
+            <rect x="164" y="27" width="174" height="4" rx="2" fill="#f8fafc" fill-opacity="0.22" />
+            <rect x="350" y="27" width="78" height="4" rx="2" fill="#f8fafc" fill-opacity="0.12" />
+        </g>
+
+        <text x="24" y="264" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">
+            One container width, four page types.
+        </text>
+    </g>
+
+    <g transform="translate(516 84)">
+        <rect width="252" height="280" rx="20" fill="url(#glass)" stroke="#5eead4" stroke-opacity="0.26" />
+        <text x="24" y="30" fill="#99f6e4" font-family="ui-monospace, monospace" font-size="11" letter-spacing="2">
+            RULES
+        </text>
+
+        <text x="24" y="64" fill="#5eead4" font-family="ui-monospace, monospace" font-size="11" font-weight="700">01</text>
+        <text x="48" y="64" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="600">1024px container</text>
+        <text x="48" y="82" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">max-w-5xl on every page</text>
+
+        <path d="M24 98H228" stroke="#5eead4" stroke-opacity="0.14" />
+
+        <text x="24" y="122" fill="#5eead4" font-family="ui-monospace, monospace" font-size="11" font-weight="700">02</text>
+        <text x="48" y="122" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="600">Left-led headers</text>
+        <text x="48" y="140" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">one title position</text>
+
+        <path d="M24 156H228" stroke="#5eead4" stroke-opacity="0.14" />
+
+        <text x="24" y="180" fill="#5eead4" font-family="ui-monospace, monospace" font-size="11" font-weight="700">03</text>
+        <text x="48" y="180" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="600">One spacing scale</text>
+        <text x="48" y="198" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">12 / 20 / 40 / 80</text>
+
+        <path d="M24 214H228" stroke="#5eead4" stroke-opacity="0.14" />
+
+        <text x="24" y="238" fill="#5eead4" font-family="ui-monospace, monospace" font-size="11" font-weight="700">04</text>
+        <text x="48" y="238" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="600">One chip recipe</text>
+        <text x="48" y="256" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">competences and blog</text>
+    </g>
+
+    <text x="400" y="388" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="12">
+        The page changes; the alignment does not.
+    </text>
+</svg>

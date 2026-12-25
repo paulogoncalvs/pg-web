@@ -1,0 +1,334 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d1013" />
+            <stop offset="100%" stop-color="#080a0c" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.025" />
+        </linearGradient>
+        <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#a78bfa" />
+        </linearGradient>
+        <radialGradient id="glow1">
+            <stop offset="0%" stop-color="#537972" stop-opacity="0.18" />
+            <stop offset="55%" stop-color="#537972" stop-opacity="0.135" />
+            <stop offset="100%" stop-color="#537972" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow2">
+            <stop offset="0%" stop-color="#5f6a8f" stop-opacity="0.16" />
+            <stop offset="55%" stop-color="#5f6a8f" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#5f6a8f" stop-opacity="0" />
+        </radialGradient>
+        <style>
+            @keyframes checkPulse {
+                0%,
+                100% {
+                    stroke-opacity: 0.5;
+                }
+                50% {
+                    stroke-opacity: 0.95;
+                }
+            }
+            .check {
+                animation: checkPulse 3.6s ease-in-out infinite;
+            }
+            .check-2 {
+                animation-delay: 0.45s;
+            }
+            .check-3 {
+                animation-delay: 0.9s;
+            }
+            .check-4 {
+                animation-delay: 1.35s;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .check {
+                    animation: none;
+                }
+            }
+        </style>
+    </defs>
+
+    <rect width="1200" height="630" fill="url(#bg)" />
+
+    <circle cx="160" cy="110" r="290" fill="url(#glow1)" />
+    <circle cx="1050" cy="540" r="340" fill="url(#glow2)" />
+
+    <g opacity="0.055">
+        <path d="M0 105H1200 M0 210H1200 M0 315H1200 M0 420H1200 M0 525H1200" stroke="white" />
+        <path
+            d="M100 0V630 M200 0V630 M300 0V630 M400 0V630 M500 0V630 M600 0V630
+               M700 0V630 M800 0V630 M900 0V630 M1000 0V630 M1100 0V630"
+            stroke="white"
+        />
+    </g>
+
+    <g transform="translate(72 74)">
+        <text
+            x="0"
+            y="0"
+            fill="#7dd3fc"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="17"
+            letter-spacing="4"
+        >
+            THE AUDIT PASS
+        </text>
+
+        <text
+            x="0"
+            y="96"
+            fill="#f8fafc"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="56"
+            font-weight="700"
+            letter-spacing="-2.5"
+        >
+            Ship it.
+        </text>
+        <text
+            x="0"
+            y="152"
+            fill="#94a3b8"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="44"
+            font-weight="700"
+            letter-spacing="-2"
+        >
+            Then check everything.
+        </text>
+
+        <text
+            x="0"
+            y="212"
+            fill="#cbd5e1"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="21"
+        >
+            Headers, routing, SEO, images, PWA,
+        </text>
+        <text
+            x="0"
+            y="242"
+            fill="#cbd5e1"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="21"
+        >
+            and the checks that keep them honest.
+        </text>
+
+        <g transform="translate(0 282)">
+            <rect
+                width="132"
+                height="42"
+                rx="21"
+                fill="#ffffff"
+                fill-opacity="0.08"
+                stroke="#ffffff"
+                stroke-opacity="0.16"
+            />
+            <text
+                x="66"
+                y="27"
+                text-anchor="middle"
+                fill="#e2e8f0"
+                font-family="ui-monospace, monospace"
+                font-size="14"
+            >
+                pnpm check
+            </text>
+        </g>
+        <g transform="translate(144 282)">
+            <rect
+                width="128"
+                height="42"
+                rx="21"
+                fill="#ffffff"
+                fill-opacity="0.08"
+                stroke="#ffffff"
+                stroke-opacity="0.16"
+            />
+            <text
+                x="64"
+                y="27"
+                text-anchor="middle"
+                fill="#e2e8f0"
+                font-family="ui-monospace, monospace"
+                font-size="14"
+            >
+                pnpm build
+            </text>
+        </g>
+        <g transform="translate(284 282)">
+            <rect
+                width="120"
+                height="42"
+                rx="21"
+                fill="#ffffff"
+                fill-opacity="0.08"
+                stroke="#ffffff"
+                stroke-opacity="0.16"
+            />
+            <text
+                x="60"
+                y="27"
+                text-anchor="middle"
+                fill="#e2e8f0"
+                font-family="ui-monospace, monospace"
+                font-size="14"
+            >
+                check-dist
+            </text>
+        </g>
+
+        <text
+            x="0"
+            y="396"
+            fill="#64748b"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="14"
+        >
+            every route - every build - no surprises
+        </text>
+    </g>
+
+    <g transform="translate(700 82)">
+        <rect width="428" height="470" rx="28" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.18" />
+
+        <text
+            x="28"
+            y="42"
+            fill="#94a3b8"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="13"
+            letter-spacing="2"
+        >
+            DIST / AUDIT
+        </text>
+
+        <text
+            x="28"
+            y="126"
+            fill="#f8fafc"
+            font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+            font-size="64"
+            font-weight="700"
+            letter-spacing="-3"
+        >
+            0
+        </text>
+        <text
+            x="80"
+            y="106"
+            fill="#94a3b8"
+            font-family="ui-monospace, monospace"
+            font-size="17"
+        >
+            problems
+        </text>
+        <text
+            x="80"
+            y="128"
+            fill="#64748b"
+            font-family="ui-monospace, monospace"
+            font-size="12"
+        >
+            in the last build
+        </text>
+
+        <line x1="28" y1="156" x2="400" y2="156" stroke="#ffffff" stroke-opacity="0.1" />
+
+        <g transform="translate(24 176)">
+            <rect
+                width="380"
+                height="52"
+                rx="14"
+                fill="#080a0c"
+                fill-opacity="0.45"
+                stroke="#ffffff"
+                stroke-opacity="0.08"
+            />
+            <circle cx="30" cy="26" r="11" fill="none" stroke="#4ade80" stroke-opacity="0.5" class="check" />
+            <path d="M24.5 26L28.5 30L35.5 21.5" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="54" y="31" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="14">
+                one h1 per route
+            </text>
+        </g>
+
+        <g transform="translate(24 238)">
+            <rect
+                width="380"
+                height="52"
+                rx="14"
+                fill="#080a0c"
+                fill-opacity="0.45"
+                stroke="#ffffff"
+                stroke-opacity="0.08"
+            />
+            <circle cx="30" cy="26" r="11" fill="none" stroke="#4ade80" stroke-opacity="0.5" class="check check-2" />
+            <path d="M24.5 26L28.5 30L35.5 21.5" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="54" y="31" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="14">
+                descriptions 60-180
+            </text>
+        </g>
+
+        <g transform="translate(24 300)">
+            <rect
+                width="380"
+                height="52"
+                rx="14"
+                fill="#080a0c"
+                fill-opacity="0.45"
+                stroke="#ffffff"
+                stroke-opacity="0.08"
+            />
+            <circle cx="30" cy="26" r="11" fill="none" stroke="#4ade80" stroke-opacity="0.5" class="check check-3" />
+            <path d="M24.5 26L28.5 30L35.5 21.5" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="54" y="31" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="14">
+                images: src + alt + size
+            </text>
+        </g>
+
+        <g transform="translate(24 362)">
+            <rect
+                width="380"
+                height="52"
+                rx="14"
+                fill="#080a0c"
+                fill-opacity="0.45"
+                stroke="#ffffff"
+                stroke-opacity="0.08"
+            />
+            <circle cx="30" cy="26" r="11" fill="none" stroke="#4ade80" stroke-opacity="0.5" class="check check-4" />
+            <path d="M24.5 26L28.5 30L35.5 21.5" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="54" y="31" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="14">
+                404 + offline: noindex
+            </text>
+        </g>
+
+        <text
+            x="28"
+            y="446"
+            fill="#64748b"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            font-size="11"
+        >
+            html in - truth out
+        </text>
+    </g>
+
+    <text
+        x="72"
+        y="566"
+        fill="#64748b"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="15"
+    >
+        paulogoncalves.dev
+    </text>
+
+    <rect x="72" y="588" width="1056" height="1" fill="url(#accent)" opacity="0.35" />
+</svg>

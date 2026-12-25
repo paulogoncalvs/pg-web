@@ -1,0 +1,327 @@
+import { TLDR } from "@/components/TLDR";
+
+import headerImage from "./header.svg";
+import headerImageMobile from "./header-mobile.svg";
+import checksImage from "./checks.svg";
+import checksImageMobile from "./checks-mobile.svg";
+
+<TLDR>
+  A static site can pass a visual review and still ship a broken outline, a placeholder image, a
+  short description, or an indexable error page. This is the audit pass that turned those details
+  into build checks, plus the header, transition, image, and PWA fixes that came with it.
+</TLDR>
+
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={headerImageMobile} />
+  <img
+    src={headerImage}
+    width={1200}
+    height={630}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    class="h-auto w-full aspect-[600/860] sm:aspect-[1200/630]"
+    alt=""
+  />
+</picture>
+
+The site had been through a design pass, a performance pass, and a content pass. The homepage loaded
+quickly, the blog filtered by tag, and the contact form worked. By most definitions, it was
+finished.
+
+Then I looked at the document instead of the screenshot.
+
+Every blog post had two H1s. The first was the page title, rendered by the shell. The second was the
+same title, repeated by the MDX body. Images in the server HTML had no usable source until
+hydration. One meta description was 42 characters long. The 404 page invited search engines to index
+it. The manifest still carried Vue's green as its theme color.
+
+None of those would break a build. That was the problem.
+
+## Done is a feeling
+
+Done is the feeling produced by the last thing you looked at. An audit replaces the feeling with a
+list. The list is less pleasant and more useful.
+
+This pass had one rule: if a detail matters enough to fix, it should matter enough to check. Every
+fix ended up in one of three places: a component, a route definition, or `scripts/check-dist.ts`.
+That last one is the part that keeps the other two honest.
+
+The work fell into five buckets: the header and drawer, route transitions, document structure,
+images and metadata, and the build. The service worker sat between the last two.
+
+## The header is the first interaction
+
+The header had grown into a row of controls that all wanted attention. The logo was too large, the
+drawer competed with the page, and the open state depended on JavaScript more than it should.
+
+It is now a 40px logo, a menu button, and the theme control. The drawer is capped at
+`min(22rem, 88vw)` on small screens, grows to 26rem on large ones, and scrolls inside itself. The
+page behind it does not move.
+
+Focus handling is explicit. `useFocusTrap` keeps Tab inside the panel, Escape closes it, and the
+panel itself receives the initial focus. Without that last part, opening the menu would focus the
+language selector, which is not what the reader asked for.
+
+```tsx
+useFocusTrap(panelRef, Boolean(isSideDrawerOpen), { focusContainer: true });
+```
+
+The first Tab stop on any page is the skip link. The Playwright suite presses Tab, asserts that the
+link is focused, presses Enter, and asserts that `#main-content` received focus. It is a small test
+for a large promise.
+
+Without JavaScript the drawer still opens. The no-JS control is a checkbox label, the panel and
+overlay use `peer-checked`, and the reveal classes are forced visible by CSS. Motion is disabled
+when JavaScript is unavailable or hydration failed, so the fallback is not a degraded animation. It
+is the same content without the choreography.
+
+## Two hundred milliseconds
+
+Route changes used to feel like two unrelated events: the old page disappeared, then the new one
+appeared. The transition now fades the content out for 200ms, swaps it, and fades it back in. The
+height of `main` is animated separately, so a short page does not snap while the next one loads.
+
+```tsx
+const FADE_MS = 200;
+
+const contentClass = "transition-opacity duration-200 ease-out motion-reduce:transition-none";
+```
+
+Not every navigation gets the full sequence:
+
+- a language switch swaps instantly, because the text is already translated;
+- blog pagination keeps the scroll position;
+- a route whose chunk or MDX is not cached waits in the loading phase before swapping;
+- reduced motion, disabled animations, and no-JS skip the fade entirely.
+
+`main.is-resizing` pins the outgoing height only while the measurement runs. That detail matters. A
+permanently pinned height would fight the content as images load or a post expands. The class is
+removed as soon as the animation finishes.
+
+Two hundred milliseconds is short enough to read as a change of state and long enough to avoid a
+flash. It is also short enough that the transition never becomes the reason a navigation feels slow.
+
+## One page, one heading
+
+Every blog post page already rendered its title in `PageHeading`. Every MDX file also started with
+`# Title`. The page therefore had two H1s: one in the shell and one in the body.
+
+That is not a styling issue. It changes the document outline, the way a screen reader announces the
+page, and what a crawler sees as the main topic. The body H1s are gone. The post title comes from
+route metadata, and the article body starts at H2.
+
+The heading plugin adds IDs and permalinks to H2 and H3 headings, deduplicates repeated slugs, and
+runs in both the client bundle and SSG. The table of contents reads the same IDs after render, so it
+cannot drift from the article. The anchors are links, not decoration: they can be opened, copied,
+and focused.
+
+```html
+<h2 id="the-header-is-the-first-interaction">
+  The header is the first interaction
+  <a class="heading-anchor" href="#the-header-is-the-first-interaction">#</a>
+</h2>
+```
+
+That check is now part of the build. Every pre-rendered route must contain exactly one H1, and no
+route may repeat an `id`. A duplicate anchor is allowed to exist in Markdown; it is not allowed to
+reach the browser.
+
+## Images are content
+
+The image component used to render a placeholder until hydration. That kept the layout stable but
+made the image dependent on JavaScript. In the server HTML, the source was missing or replaced by a
+transparent pixel, so a reader without JavaScript got a page full of empty boxes.
+
+It now emits the real `src`, `srcSet`, and `sizes`. Native `loading="lazy"` does the deferral that
+browsers already know how to do. Width and height reserve the box before the file arrives. Hydration
+only adds the fade after the load event, and a cached image is detected with `complete` so it does
+not wait forever.
+
+```tsx
+<img
+  src={src}
+  srcSet={srcset}
+  sizes={sizes}
+  width={width}
+  height={height}
+  loading={lazy ? "lazy" : "eager"}
+  decoding="async"
+/>
+```
+
+The no-JS suite checks the experience section: every logo must have a non-empty source that is not a
+data URI. `check-dist` makes the rule global. Every `<img>` in every route needs `src`, `alt`,
+`width`, and `height`, and a `data:` placeholder fails the build.
+
+One trade-off: lazy loading is now native, so the browser decides when to fetch. That is the right
+default here. The old JavaScript observer added complexity and a failure mode without improving the
+result.
+
+## Metadata that survives a share
+
+Metadata is invisible until it is wrong. A page can look correct and still be shared without an
+image, indexed under the wrong canonical URL, or described by a sentence that stops mid-thought.
+
+Every route now carries a canonical URL, `hreflang` alternates, a description, and valid JSON-LD.
+Post images are generated at build time from the same route metadata. A small Vite plugin renders
+the title, date, and tags with Resvg into a 1200x630 PNG, using the same Poppins files as the site.
+Adding a post creates its English and Portuguese cards without a manual export.
+
+`check-dist` validates the result. The PNG must exist, start with a valid signature, and be
+referenced by the page's `og:image`. On client navigation, `HeadUpdater` keeps exactly one social
+image and swaps it with the route. A test opens a post, navigates home, and asserts that both the
+image and the structured data followed.
+
+Short descriptions were the most common content defect. The build now requires 60–180 characters,
+which forced the Home, Blog, Contact, 404, and Offline descriptions to say something specific.
+Titles lost their `[PT]` suffixes as well. The `hreflang` links and the language selector already
+identify the translation; the title should stay a title.
+
+Error routes are now excluded twice. The 404 and Offline pages carry `noindex, nofollow`, and the
+sitemap skips both. Paginated blog pages are skipped too, since the canonical list page is the one
+that should be indexed. That is a small correction with a long tail: an indexable error page is a
+search result nobody wants.
+
+The same-origin preconnect is gone. The browser has already connected to the origin serving the
+HTML, so the hint was pointing at a connection that already existed.
+
+## A build that checks its own output
+
+Source tests check intentions. The dist check checks the artifact.
+
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={checksImageMobile} />
+  <img
+    src={checksImage}
+    width={800}
+    height={430}
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full aspect-[600/760] sm:aspect-[800/430]"
+    alt="Diagram of the build-time guardrails: one H1 per route, no duplicate IDs, canonical and 60-180 character descriptions, valid JSON-LD, image sources with alt text and dimensions, and noindex on the 404 and offline pages."
+  />
+</picture>
+
+`scripts/check-dist.ts` reads every HTML file after SSG, not the source that produced it. That is
+the difference between checking what you meant and checking what shipped.
+
+```ts
+const h1Count = (html.match(/<h1\b/g) ?? []).length;
+if (h1Count !== 1) {
+  fail(`route ${route} has ${h1Count} h1 elements, expected 1`);
+}
+```
+
+The script verifies:
+
+- exactly one H1 and no duplicate IDs on every route;
+- a canonical URL that matches the route, a description of 60–180 characters, and valid JSON-LD;
+- image `src`, `alt`, `width`, and `height`, with no `data:` placeholders;
+- `noindex` on 404 and Offline, and their absence from the sitemap;
+- one feed item and one search record per post, with body text in the index;
+- a valid OG image and a matching `og:image` tag for every post;
+- every referenced asset exists;
+- raw and gzip budgets for the application JavaScript, with lazily loaded post bodies excluded.
+
+The budget is deliberately generous but not infinite: 420 kB raw and 160 kB gzip across the app
+chunks. A new dependency has to earn its bytes. The check expands with the route config, so adding a
+post adds two HTML routes, two OG images, a feed item, and a search record without adding a new
+assertion. The assertions describe the contract, not the inventory.
+
+## The cache is part of the interface
+
+A static site still has a client. The service worker can serve a stale tab for days if nothing tells
+the reader that a new version exists.
+
+The app now registers the service worker with `virtual:pwa-register` and dispatches an event when an
+update is waiting. A banner offers the reload; accepting it dispatches the apply event, and
+`updateSW(true)` activates the new worker. The reader decides when to refresh, and the page does not
+reload underneath a half-written message.
+
+The Offline route is in the precache list. The generated Workbox file is patched after the build to
+inject `/offline/` and replace the navigation fallback with a network-first handler. That patch is
+literal string manipulation, which is fragile by design: the build fails if the generated file stops
+matching, and the change is visible in the diff instead of hiding inside a plugin.
+
+The manifest theme color is now `#ffffff`, and the meta `theme-color` matches it. The previous value
+was a leftover green from a Vue template. A green browser chrome above a white page is a small bug
+with a long memory.
+
+## Search reads the body
+
+The search index used to contain titles, descriptions, and tags. It now includes the body text as
+well, capped at 12,000 characters per post. The ranking did not become a relevance model. It became
+a wider index with the same rules.
+
+Title matches still dominate, tag matches still beat descriptions, and a body match is the weakest
+token signal at +2. A body phrase is worth +6, below a title phrase at +20 and far below an exact
+title match at +80. Every token still has to match somewhere, so a query with two words cannot rank
+a post that only contains one of them.
+
+```ts
+if (inBody) {
+  score += 2;
+}
+
+if (title === phrase) {
+  score += 80;
+} else if (title.includes(phrase)) {
+  score += 20;
+} else if (body.includes(phrase)) {
+  score += 6;
+}
+```
+
+The point is not full-text search. It is that a phrase from the middle of a post can find the post.
+No search library, no index server, and no extra request until the reader focuses the field.
+
+## The proof is the suite
+
+The audit would be another opinion without tests. The suite now covers the parts that only exist in
+a browser:
+
+- every route in both languages, plus the open drawer, passes axe-core;
+- the skip link is the first tab stop and moves focus to `main`;
+- the no-JS page keeps its content, images, reveals, and drawer usable;
+- the PWA update prompt appears and applies the update;
+- the contact form submits through a mocked API and keeps the form on a server error;
+- client navigation keeps one social image and swaps the structured data;
+- markup and screenshots are snapshotted for desktop, large desktop, and mobile in both themes.
+
+The Playwright suite runs against the production build inside a Linux Docker image, in six projects:
+desktop, large desktop, and mobile, light and dark. Snapshots are updated only from that image,
+because a screenshot taken on Windows is not a screenshot taken on the deploy target.
+
+Snapshots are useful precisely because they are strict. A markup-only change should not move a
+screenshot, and a visible change should. When both move, the diff is telling you something. The
+duplicate H1 removal changed the markup of every post; the post screenshot should lose a heading,
+not gain a new layout.
+
+The unit suite covers the rest: the image attributes, the search scoring rules, the related-post
+order, and the render output of the pages. `pnpm check` runs typecheck, lint, and formatting before
+any of it. A check you do not run is a comment.
+
+## What the audit left alone
+
+The palette, typography, spacing, dark mode, and layout stayed the same in that pass. A later pass
+widened the layout on large monitors and added small infographics to the About page's focus cards,
+without changing the rules this audit established. No runtime dependency was added, no backend
+appeared, and analytics still waits for consent. Comments and a newsletter are still out, for the
+same reasons as before: they bring moderation, spam, privacy, and deliverability problems that a
+static site does not otherwise have.
+
+The changes were mostly subtractions. One H1 instead of two. One social image instead of duplicates.
+Native lazy loading instead of an observer. A 200ms transition instead of a sequence that could
+outstay the navigation. A build check instead of a note to remember.
+
+That is what a second pass is for. The first pass makes the site work. The second pass makes the
+working parts dependable.
+
+The visual language that made the first pass coherent is
+[One Visual Language for the Whole Site](../one-visual-language/). The trust and discovery work that
+made the content findable is
+[Trust and Discovery on a Static Blog](../static-blog-trust-and-discovery/). The mobile pass and
+title update that followed are in [The Mobile Pass and a New Title](../mobile-pass-and-new-title/).
+And the code-splitting boundary that keeps this article from loading until it is needed is in
+[Static-First Code Splitting](../code-splitting-journey/).

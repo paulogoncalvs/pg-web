@@ -6,7 +6,7 @@
   @apply relative flex flex-col justify-between;
   @apply rounded-2xl border p-5;
 
-  @apply text-zinc-900 dark:text-white;
+  @apply text-left text-zinc-900 dark:text-white;
 
   @apply transition-[transform,background-color,border-color,box-shadow];
   @apply duration-300;
@@ -14,18 +14,19 @@
 
   contain: paint;
 
-  @apply border-white/50;
-  @apply bg-white/35;
+  @apply border-stone-200/80;
+  @apply bg-white/60;
   @apply shadow-md;
+  @apply shadow-stone-900/5;
 
   &::before {
     content: "";
 
     @apply pointer-events-none absolute inset-0 rounded-2xl;
 
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.35), transparent 45%);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 45%);
 
-    @apply opacity-45;
+    @apply opacity-35;
 
     @apply transition-opacity duration-300;
   }
@@ -34,10 +35,11 @@
   &:focus-visible {
     transform: translate3d(0, -4px, 0);
 
-    @apply bg-white/55;
-    @apply border-white/70;
+    @apply bg-white/80;
+    @apply border-stone-300;
 
     @apply shadow-xl;
+    @apply shadow-stone-900/10;
 
     &::before {
       @apply opacity-75;
