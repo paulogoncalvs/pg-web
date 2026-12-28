@@ -23,7 +23,10 @@
     // --- Core correctness ---
     "no-unreachable": "error",
     "no-constant-condition": "warn",
-    "no-underscore-dangle": ["error", { "allow": ["__REDUX_DEVTOOLS_EXTENSION__"] }],
+    "no-underscore-dangle": [
+      "error",
+      { "allow": ["__REDUX_DEVTOOLS_EXTENSION__", "__WB_MANIFEST"] }
+    ],
 
     // --- Safer JS ---
     "eqeqeq": ["error", "always"],
@@ -83,7 +86,10 @@
           "^prose$",
           "^prose-reveal$",
           "^drawer-nojs-control$",
-          "^drawer-js-control$"
+          "^drawer-js-control$",
+          "^popup-nojs-control$",
+          "^popup-js-control$",
+          "^popup-toggle$"
         ],
         "detectComponentClasses": true
       }

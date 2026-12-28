@@ -1,19 +1,33 @@
 name: Deploy to SFTP
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - master
+  workflow_run:
+    workflows: ["CI"]
+    types:
+      - completed
 
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-sftp
+  cancel-in-progress: false
+
 jobs:
   deploy:
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'master' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: Production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Install pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
@@ -26,11 +40,14 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
       - name: Create .env.production file
+        env:
+          VITE_TRACK_GA_MEASUREMENT_ID: ${{ vars.VITE_TRACK_GA_MEASUREMENT_ID }}
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_RECAPTCHA_SITE_KEY: ${{ vars.VITE_RECAPTCHA_SITE_KEY }}
         run: |
-          echo "VITE_TRACK_GA_MEASUREMENT_ID='${{ vars.VITE_TRACK_GA_MEASUREMENT_ID }}'" >> .env.production
-          echo "VITE_API_URL='${{ vars.VITE_API_URL }}'" >> .env.production
-          echo "VITE_RECAPTCHA_SITE_KEY='${{ vars.VITE_RECAPTCHA_SITE_KEY }}'" >> .env.production
-          echo "VITE_RECAPTCHA_SECRET_KEY='${{ vars.VITE_RECAPTCHA_SECRET_KEY }}'" >> .env.production
+          printf "VITE_TRACK_GA_MEASUREMENT_ID='%s'\n" "$VITE_TRACK_GA_MEASUREMENT_ID" > .env.production
+          printf "VITE_API_URL='%s'\n" "$VITE_API_URL" >> .env.production
+          printf "VITE_RECAPTCHA_SITE_KEY='%s'\n" "$VITE_RECAPTCHA_SITE_KEY" >> .env.production
       - name: Build Project
         run: pnpm run build
       - name: Deploy to SFTP

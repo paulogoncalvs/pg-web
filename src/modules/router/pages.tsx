@@ -2,6 +2,7 @@ import type { ComponentType, JSX } from "preact";
 
 import { useContext, useState, useEffect } from "preact/hooks";
 
+import { ErrorContent } from "@/components/ErrorBoundary";
 import { LoadingContent } from "@/components/LoadingContent";
 import { getRouteView } from "@/config/routes";
 import { StoreContext } from "@/modules/store/context";
@@ -28,8 +29,14 @@ export const preloadPage = async (view: string): Promise<void> => {
   }
 };
 
-function usePageComponent(view: string): ComponentType | null {
+interface PageState {
+  view: string;
+  failed: boolean;
+}
+
+function usePageComponent(view: string): { Page: ComponentType | null; failed: boolean } {
   const [, setTick] = useState(0);
+  const [state, setState] = useState<PageState>(() => ({ view, failed: false }));
   const { dispatch } = useContext(StoreContext);
 
   useEffect(() => {
@@ -40,32 +47,53 @@ function usePageComponent(view: string): ComponentType | null {
       return;
     }
 
-    loader().then((mod) => {
-      if (!current) {
-        return;
-      }
+    setState((prev) => (prev.view === view && !prev.failed ? prev : { view, failed: false }));
 
-      pageCache[view] = mod.default;
-      setTick((tick) => tick + 1);
+    loader()
+      .then((mod) => {
+        if (!current) {
+          return;
+        }
 
-      dispatch({
-        type: "UPDATE",
-        payload: { isNavigating: false },
+        pageCache[view] = mod.default;
+        setState({ view, failed: false });
+        setTick((tick) => tick + 1);
+
+        dispatch({
+          type: "UPDATE",
+          payload: { isNavigating: false },
+        });
+      })
+      .catch(() => {
+        if (!current) {
+          return;
+        }
+
+        setState({ view, failed: true });
+        dispatch({
+          type: "UPDATE",
+          payload: { isNavigating: false },
+        });
       });
-    });
 
     return () => {
       current = false;
     };
   }, [view, dispatch]);
 
-  return pageCache[view] ?? null;
+  const Page = pageCache[view] ?? null;
+  const failed = !Page && state.view === view && state.failed;
+  return { Page, failed };
 }
 
 export const RouterPage = (url: string): JSX.Element => {
   const path = url.replace("index.html", "");
   const view = getRouteView(path);
-  const Page = usePageComponent(view || "NotFound");
+  const { Page, failed } = usePageComponent(view || "NotFound");
+
+  if (failed) {
+    return <ErrorContent />;
+  }
 
   if (!Page) {
     return <LoadingContent class="flex-1 justify-center" />;

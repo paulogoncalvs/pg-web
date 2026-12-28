@@ -9,17 +9,12 @@ export interface RouteConfig {
     View: string;
     head: {
       title: string;
-      translatedTitleKey?: string;
       links: { path: string; attributes: Record<string, string> }[];
       metas: { attributes: Record<string, string> }[];
-      translatedDescriptionKey?: string;
     };
     date?: string;
     readingTime?: number;
     tags?: string[];
-  };
-  menu?: {
-    labelKey: string;
   };
   tests?: {
     name: string;
@@ -51,14 +46,12 @@ const createRoute = (
     date?: string;
     readingTime?: number;
     tags?: string[];
-    menu?: { labelKey: string };
     tests?: { name: string };
     og?: boolean;
     noindex?: boolean;
   },
 ): RouteConfig => {
   const cfg = LANG_CFG[lang];
-  const prefix = cfg.prefix.replace(/^\//, "");
   const cleanPath = path.replace(/^\/|\/$/g, "");
   const slashPath = cleanPath ? `${cleanPath}/` : cleanPath;
   const url = `${cfg.prefix}${path}`;
@@ -224,7 +217,7 @@ const createRoute = (
   ];
 
   return {
-    filename: `${prefix}${prefix ? "/" : ""}${cleanPath}/index.html`,
+    filename: `${cfg.dir}${cleanPath ? `${cleanPath}/` : ""}index.html`,
     templateParameters: {
       lang,
       url,
@@ -238,18 +231,8 @@ const createRoute = (
       ...(params.readingTime && { readingTime: params.readingTime }),
       ...(params.tags && { tags: params.tags }),
     },
-    ...(params.menu && { menu: params.menu }),
     ...(params.tests && { tests: params.tests }),
   };
-};
-
-// ---- Menu ----
-
-const menuItems: Record<string, { labelKey: string }> = {
-  "/": { labelKey: "sidedrawer_menu_link_home" },
-  "/about/": { labelKey: "sidedrawer_menu_link_about" },
-  "/blog/": { labelKey: "sidedrawer_menu_link_blog" },
-  "/contact/": { labelKey: "sidedrawer_menu_link_contact" },
 };
 
 // ---- Static pages ----
@@ -397,7 +380,19 @@ const pages: Record<string, PageDef> = {
   },
 };
 
+// ---- Menu ----
+
+const menuItems: Record<string, { labelKey: string }> = {};
+for (const [path, def] of Object.entries(pages)) {
+  if (def.menuKey) {
+    menuItems[path] = { labelKey: def.menuKey };
+  }
+}
+
 // ---- Blog posts ----
+
+const comparePostsByDate = (a: { date: string }, b: { date: string }): number =>
+  b.date.localeCompare(a.date);
 
 interface BlogPostDef {
   slug: string;
@@ -407,7 +402,7 @@ interface BlogPostDef {
   content: PageContent;
 }
 
-const blogPosts: BlogPostDef[] = [
+const unsortedBlogPosts: BlogPostDef[] = [
   {
     slug: "mobile-pass-and-new-title",
     date: "2026-12-20",
@@ -590,6 +585,8 @@ const blogPosts: BlogPostDef[] = [
   },
 ];
 
+const blogPosts = unsortedBlogPosts.sort(comparePostsByDate);
+
 export interface BlogPostSummary {
   slug: string;
   title: string;
@@ -600,16 +597,14 @@ export interface BlogPostSummary {
 }
 
 export const getBlogPostSummaries = (lang: Language): BlogPostSummary[] =>
-  blogPosts
-    .map((post) => ({
-      slug: post.slug,
-      title: post.content[lang].title,
-      description: post.content[lang].description,
-      date: post.date,
-      readingTime: post.readingTime,
-      tags: post.tags,
-    }))
-    .sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
+  blogPosts.map((post) => ({
+    slug: post.slug,
+    title: post.content[lang].title,
+    description: post.content[lang].description,
+    date: post.date,
+    readingTime: post.readingTime,
+    tags: post.tags,
+  }));
 
 // ---- Build routes ----
 
@@ -617,13 +612,11 @@ const routes: Record<string, RouteConfig> = {};
 
 for (const [path, def] of Object.entries(pages)) {
   const tests = def.tests ? { name: def.tests } : undefined;
-  const menu = def.menuKey ? { labelKey: def.menuKey } : undefined;
 
   for (const lang of [Language.en] as const) {
     routes[`${LANG_CFG[lang].prefix}${path}`] = createRoute(path, lang, {
       View: def.View,
       content: def.content[Language.en],
-      menu,
       tests,
       noindex: def.noindex,
     });

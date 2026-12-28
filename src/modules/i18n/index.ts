@@ -1,6 +1,6 @@
 import type { VNode } from "preact";
 
-import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useContext, useEffect, useMemo, useState } from "preact/hooks";
 
 import { languageLoaders, type Translation } from "@/config/i18n";
 import { LANGUAGE_DEFAULT, type Language } from "@/modules/language";
@@ -17,16 +17,22 @@ export const setTranslations = (entries: Record<string, Translation>): void => {
   }
 };
 
-export const preloadTranslation = async (lang: Language): Promise<void> => {
+export const preloadTranslation = async (lang: Language): Promise<boolean> => {
   if (cache[lang]) {
-    return;
+    return true;
   }
   const loader = languageLoaders[lang];
   if (!loader) {
-    return;
+    return false;
   }
-  const mod = await loader();
-  cache[lang] = mod.default;
+
+  try {
+    const mod = await loader();
+    cache[lang] = mod.default;
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 export const getAvailableLanguages = (): Language[] => Object.keys(languageLoaders) as Language[];
@@ -53,30 +59,28 @@ const getTranslation = (
 
 export const useTranslate = () => {
   const { lang = LANGUAGE_DEFAULT } = useContext(StoreContext);
-  const [translation, setTranslation] = useState<Translation | undefined>(() => cache[lang]);
-  const prevLang = useRef(lang);
+  const [loaded, setLoaded] = useState<{ lang: Language; translation: Translation } | null>(null);
 
   useEffect(() => {
-    if (prevLang.current === lang) {
-      return;
-    }
-    prevLang.current = lang;
-
     if (cache[lang]) {
-      setTranslation(cache[lang]);
       return;
     }
 
     let current = true;
-    preloadTranslation(lang).then(() => {
-      if (current) {
-        setTranslation(cache[lang]);
+    void preloadTranslation(lang).then((success) => {
+      const translation = cache[lang];
+      if (current && success && translation) {
+        setLoaded({ lang, translation });
       }
     });
+
     return () => {
       current = false;
     };
   }, [lang]);
+
+  const translation =
+    cache[lang] ?? (loaded && loaded.lang === lang ? loaded.translation : undefined);
 
   return useMemo(
     () => ({

@@ -16,58 +16,86 @@ import { useTranslate } from "@/modules/i18n";
 import { Language, localizePath } from "@/modules/language";
 import { getBlogPostSlug, getRelatedPosts } from "@/utils/blog";
 
-import { BlogToc, type TocHeading } from "./BlogToc";
-import { blogPostLoaders, getCachedBlogPostComponent, getBlogPost, getBlogPosts } from "./posts";
+import { BlogToc, BlogTocMobile, type TocHeading } from "./BlogToc";
+import {
+  blogPostLoaders,
+  getCachedBlogPostComponent,
+  getBlogPost,
+  getBlogPosts,
+  loadBlogPost,
+} from "./posts";
 import { RelatedPosts } from "./RelatedPosts";
 import { useBlogNavigation } from "./useBlogNavigation";
 import { useProseReveal } from "./useProseReveal";
 
+interface MDXState {
+  slug: string | undefined;
+  Component: ComponentType | null;
+  loading: boolean;
+  failed: boolean;
+}
+
+function getInitialMDXState(slug: string | undefined): MDXState {
+  const cached = slug ? getCachedBlogPostComponent(slug) : undefined;
+  return { slug, Component: cached ?? null, loading: false, failed: false };
+}
+
 function useMDXComponent(slug: string | undefined): {
   Component: ComponentType | null;
   loading: boolean;
+  failed: boolean;
 } {
-  const [state, setState] = useState<{
-    Component: ComponentType | null;
-    loading: boolean;
-  }>(() => {
-    if (!slug) {
-      return { Component: null, loading: false };
-    }
-    const cached = getCachedBlogPostComponent(slug);
-    /* Not flagged as loading yet: the effect starts a 200ms grace timer, so a
-       chunk that resolves faster never flashes the skeleton */
-    return { Component: cached ?? null, loading: false };
-  });
+  const [state, setState] = useState<MDXState>(() => getInitialMDXState(slug));
 
   useEffect(() => {
     if (!slug) {
-      setState({ Component: null, loading: false });
+      setState({ slug, Component: null, loading: false, failed: false });
       return;
     }
 
     const cached = getCachedBlogPostComponent(slug);
     if (cached) {
-      setState({ Component: cached, loading: false });
+      setState({ slug, Component: cached, loading: false, failed: false });
       return;
     }
+
+    /* Reset a previous post or failure before this slug starts loading */
+    setState((prev) =>
+      prev.slug === slug && prev.Component === null && !prev.failed && !prev.loading
+        ? prev
+        : { slug, Component: null, loading: false, failed: false },
+    );
 
     const loader = blogPostLoaders[slug];
     if (!loader) {
-      setState({ Component: null, loading: false });
+      setState({ slug, Component: null, loading: false, failed: false });
       return;
     }
 
+    /* Not flagged as loading yet: the timer gives fast chunks a grace period,
+       so a chunk that resolves quickly never flashes the skeleton */
     const loadingTimer = setTimeout(() => {
-      setState({ Component: null, loading: true });
+      setState((prev) =>
+        prev.slug === slug && prev.Component === null && !prev.failed
+          ? { ...prev, loading: true }
+          : prev,
+      );
     }, 200);
 
     let current = true;
-    loader().then((mod) => {
-      if (current) {
-        clearTimeout(loadingTimer);
-        setState({ Component: mod.default, loading: false });
-      }
-    });
+    loadBlogPost(slug)
+      .then((Component) => {
+        if (current) {
+          clearTimeout(loadingTimer);
+          setState({ slug, Component, loading: false, failed: false });
+        }
+      })
+      .catch(() => {
+        if (current) {
+          clearTimeout(loadingTimer);
+          setState({ slug, Component: null, loading: false, failed: true });
+        }
+      });
 
     return () => {
       current = false;
@@ -75,7 +103,17 @@ function useMDXComponent(slug: string | undefined): {
     };
   }, [slug]);
 
-  return state;
+  const cached = slug ? getCachedBlogPostComponent(slug) : undefined;
+  if (cached) {
+    return { Component: cached, loading: false, failed: false };
+  }
+
+  if (state.slug !== slug) {
+    return { Component: null, loading: false, failed: false };
+  }
+
+  const { Component, loading, failed } = state;
+  return { Component, loading, failed };
 }
 
 const mdxComponents = {
@@ -132,12 +170,13 @@ const BlogPost: FunctionalComponent<BlogPostProps> = (props) => {
 
   const slug = getBlogPostSlug(props.path ?? location);
   const blogHref = localizePath("/blog/", lang);
-  const { Component: lazyComponent, loading } = useMDXComponent(slug);
+  const { Component: lazyComponent, loading, failed: loadFailed } = useMDXComponent(slug);
   const post = slug ? getBlogPost(slug, lang) : undefined;
   const relatedPosts = post ? getRelatedPosts(post, getBlogPosts(lang)) : [];
 
   const MDXComponent = props.MDXComponent ?? lazyComponent;
   const isLoading = loading && !props.MDXComponent;
+  const isLoadFailed = loadFailed && !props.MDXComponent;
   const contentRef = useRef<HTMLDivElement>(null);
   const [headings, setHeadings] = useState<TocHeading[]>([]);
 
@@ -215,6 +254,7 @@ const BlogPost: FunctionalComponent<BlogPostProps> = (props) => {
       <div class="mt-10 border-t hairline pt-10">
         <div class="lg:grid lg:grid-cols-[minmax(0,72ch)_12rem] lg:gap-12 min-[120rem]:grid-cols-[minmax(0,72ch)_16rem] min-[120rem]:gap-16 min-[160rem]:grid-cols-[minmax(0,80ch)_18rem] min-[160rem]:gap-20">
           <div class="max-w-[72ch] min-[2560px]:max-w-[80ch]">
+            <BlogTocMobile headings={headings} />
             {MDXComponent ? (
               <>
                 <div
@@ -230,6 +270,10 @@ const BlogPost: FunctionalComponent<BlogPostProps> = (props) => {
                   🏁 {t("blog_post_footer")}
                 </ScrollReveal>
               </>
+            ) : isLoadFailed ? (
+              <p role="alert" class="surface-panel p-6 muted-copy">
+                {t("blog_post_load_error")}
+              </p>
             ) : (
               isLoading && (
                 <div class="relative min-h-[60dvh]">

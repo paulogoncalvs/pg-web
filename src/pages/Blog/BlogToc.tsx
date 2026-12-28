@@ -1,7 +1,9 @@
 import type { FunctionalComponent } from "preact";
 
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 
+import chevronDownIcon from "@/assets/icons/chevron_down.svg";
+import { Icon } from "@/components/Icon";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { useTranslate } from "@/modules/i18n";
 import { classNames } from "@/utils/classNames";
@@ -97,5 +99,55 @@ export const BlogToc: FunctionalComponent<BlogTocProps> = ({ headings }) => {
         })}
       </ol>
     </nav>
+  );
+};
+
+interface BlogTocMobileProps {
+  headings: TocHeading[];
+}
+
+export const BlogTocMobile: FunctionalComponent<BlogTocMobileProps> = ({ headings }) => {
+  const { t } = useTranslate();
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  if (headings.length === 0) {
+    return null;
+  }
+
+  return (
+    <details ref={detailsRef} class="group mb-8 surface-card lg:hidden">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-sm font-semibold focus-ring [&::-webkit-details-marker]:hidden">
+        <span>{t("blog_toc_label")}</span>
+        <Icon
+          src={chevronDownIcon}
+          width="14"
+          height="14"
+          ariaHidden
+          class="shrink-0 transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none"
+        />
+      </summary>
+      <nav aria-label={t("blog_toc_label")} class="border-t hairline px-5 py-4">
+        <ol class="space-y-1">
+          {headings.map((heading) => (
+            <li key={heading.id}>
+              <a
+                href={`#${heading.id}`}
+                onClick={() => {
+                  if (detailsRef.current) {
+                    detailsRef.current.open = false;
+                  }
+                }}
+                class={classNames(
+                  "block py-1.5 text-sm leading-snug muted-copy transition-colors hover:text-zinc-900 motion-reduce:transition-none dark:hover:text-zinc-100",
+                  heading.level === 3 && "pl-4",
+                )}
+              >
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
   );
 };

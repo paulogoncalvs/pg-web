@@ -14,6 +14,12 @@ interface OverlayProps {
   class?: string;
 }
 
+let openOverlayCount = 0;
+
+const syncBodyOverlay = (): void => {
+  document.body.classList.toggle("show-overlay", openOverlayCount > 0);
+};
+
 export const Overlay: FunctionalComponent<OverlayProps> = ({
   isOpen,
   onClose,
@@ -21,7 +27,17 @@ export const Overlay: FunctionalComponent<OverlayProps> = ({
   class: classes = "",
 }) => {
   useEffect(() => {
-    document.body.classList.toggle("show-overlay", isOpen);
+    if (!isOpen) {
+      return;
+    }
+
+    openOverlayCount += 1;
+    syncBodyOverlay();
+
+    return () => {
+      openOverlayCount = Math.max(0, openOverlayCount - 1);
+      syncBodyOverlay();
+    };
   }, [isOpen]);
 
   return (

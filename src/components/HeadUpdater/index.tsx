@@ -1,14 +1,12 @@
 import type { FunctionalComponent } from "preact";
 
-import { useContext, useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef } from "preact/hooks";
 
 import { baseUrl } from "@/config/global/constants";
 import { getRouteStructuredData, structuredData } from "@/config/global/schema";
 import { configMetas } from "@/config/global/seo";
 import routesConfig from "@/config/routes";
-import { localizePath, stripLanguagePrefix } from "@/modules/language";
 import { useRouterLocation } from "@/modules/router";
-import { StoreContext } from "@/modules/store";
 
 const cleanBaseUrl = baseUrl.replace(/\/+$/, "");
 const IMAGE_META_KEYS = new Set(["og:image", "twitter:image"]);
@@ -27,7 +25,6 @@ const createMeta = (attributes: Record<string, string>, managedBy: string): HTML
 
 export const HeadUpdater: FunctionalComponent = (): null => {
   const [pathname] = useRouterLocation();
-  const { lang } = useContext(StoreContext);
   const previousRouteMetaKeys = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -35,12 +32,9 @@ export const HeadUpdater: FunctionalComponent = (): null => {
       return;
     }
 
-    const normalizedPath = (pathname ?? window.location.pathname).replace(/\/+$/, "/");
-
-    // Derive route key from current path and language:
-    // strip any existing language prefix, then re-prefix with active lang
-    const basePath = stripLanguagePrefix(normalizedPath);
-    const routeKey = localizePath(basePath, lang);
+    // Route keys are canonical and already include the locale prefix; deriving
+    // the key from the URL avoids a stale-language pass during locale switches.
+    const routeKey = (pathname ?? window.location.pathname).replace(/\/+$/, "/");
     const routeConfig = routesConfig[routeKey];
     const templateParameters = routeConfig?.templateParameters;
     const head = templateParameters?.head;
@@ -129,7 +123,7 @@ export const HeadUpdater: FunctionalComponent = (): null => {
       el.setAttribute("data-route-link", "true");
       document.head.appendChild(el);
     }
-  }, [pathname, lang]);
+  }, [pathname]);
 
   return null;
 };

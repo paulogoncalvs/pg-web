@@ -6,13 +6,14 @@ import path from "node:path";
 import subsetFont from "subset-font";
 
 import routesConfig from "../../config/routes/index.ts";
+import { resolveFromRoot } from "../utils/shared.ts";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
 const TITLE_MAX_CHARS = 30;
 const TITLE_MAX_LINES = 3;
-const FONT_DIR = path.resolve("src/assets/fonts/original");
-const FONT_CACHE_DIR = path.resolve("node_modules/.cache/pg-web-og");
+const FONT_DIR = resolveFromRoot("src/assets/fonts/original");
+const FONT_CACHE_DIR = resolveFromRoot("node_modules/.cache/pg-web-og");
 const FONT_TEXT =
   " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿŒœŠšŽž…–—‘’“”";
 

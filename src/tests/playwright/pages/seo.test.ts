@@ -51,5 +51,26 @@ test.describe("HEAD METADATA", () => {
     await expect(ogImage).toHaveAttribute("content", POST_IMAGE);
     const finalSchema = await page.locator('script[type="application/ld+json"]').textContent();
     expect(finalSchema).toContain("BlogPosting");
+
+    await openDrawer(page);
+    const panel = page.locator("#side-drawer-panel");
+    await panel.locator("label").first().click();
+    await panel.getByRole("option", { name: "Português" }).click();
+    await expect(page).toHaveURL("/pt/blog/one-visual-language/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "pt");
+
+    await expect(ogImage).toHaveCount(1);
+    await expect(ogImage).toHaveAttribute(
+      "content",
+      "https://www.paulogoncalves.dev/assets/img/og/pt/one-visual-language.png",
+    );
+    await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "pt_PT");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://www.paulogoncalves.dev/pt/blog/one-visual-language/",
+    );
+    const localizedSchema = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(localizedSchema).toContain('"@type":"BlogPosting"');
+    expect(localizedSchema).toContain('"inLanguage":"pt-PT"');
   });
 });

@@ -4,7 +4,7 @@ import { Component, type ErrorInfo } from "preact";
 
 import { useTranslate } from "@/modules/i18n";
 
-const ErrorContent: FunctionalComponent = () => {
+export const ErrorContent: FunctionalComponent = () => {
   const { t } = useTranslate();
   return (
     <div

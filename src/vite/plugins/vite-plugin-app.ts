@@ -9,6 +9,7 @@ import { configMetas, configLinks, type Meta, type Link } from "../../config/glo
 import routesConfig from "../../config/routes/index.ts";
 import { Language } from "../../modules/language/index.ts";
 import { strScript } from "../templates/html/scripts.ts";
+import { serializeJson } from "../utils/html.ts";
 import { resolveIconsDir, SPRITE_FILENAME } from "../utils/shared.ts";
 import { transformSvgToSymbol } from "../utils/svg.ts";
 import { generateSprite } from "./sprite.ts";
@@ -49,15 +50,20 @@ const linksToTags = (links: Link[]): HtmlTagDescriptor[] =>
 /* plugin                             */
 /* ---------------------------------- */
 export function appPlugin(mode: string): Plugin {
-  const prod = mode === "production" || mode === "tests";
+  const prod = mode === "production" || mode === "test";
 
   let spriteUrl = `/assets/img/${SPRITE_FILENAME}`;
   let devSpriteCache: string | null = null;
+  let isBuild = false;
 
   const ssrCache = new Map<string, string>();
 
   return {
     name: "vite-plugin-app",
+
+    configResolved(config) {
+      isBuild = config.command === "build";
+    },
 
     transform(code, id) {
       return id.endsWith(".svg") && id.includes("/assets/icons/")
@@ -66,7 +72,7 @@ export function appPlugin(mode: string): Plugin {
     },
 
     buildStart() {
-      if (!prod) {
+      if (!prod || !isBuild) {
         return;
       }
 
@@ -97,7 +103,7 @@ export function appPlugin(mode: string): Plugin {
         return;
       }
 
-      const exts = [".ts", ".tsx", ".css", ".svg"];
+      const exts = [".ts", ".tsx", ".css", ".svg", ".md", ".mdx"];
       if (!exts.some((ext) => file.endsWith(ext))) {
         return;
       }
@@ -190,7 +196,7 @@ export function appPlugin(mode: string): Plugin {
         {
           tag: "script",
           attrs: { type: "application/ld+json", "data-route-schema": "true" },
-          children: JSON.stringify(routeSchema).replace(/</g, "\\u003c"),
+          children: serializeJson(routeSchema),
           injectTo: "head",
         },
         { tag: "div", attrs: { id: "root" }, children: appHtml, injectTo: "body" },

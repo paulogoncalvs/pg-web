@@ -35,3 +35,26 @@ test("surfaces the PWA update prompt and applies the update on demand", async ({
   await page.getByRole("button", { name: "Later" }).click();
   await expect(banner).toBeHidden();
 });
+
+test("falls back to the offline page when navigation fails", async ({ context, page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload({ waitUntil: "networkidle" });
+
+  await expect
+    .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
+    .toBe(true);
+
+  await context.setOffline(true);
+  await page.goto("/about/", { waitUntil: "domcontentloaded" });
+
+  await expect(page).toHaveURL(/\/offline\/$/);
+  await expect(page.getByRole("heading", { name: /You are currently offline/ })).toBeVisible();
+
+  await page.goto("/pt/about/", { waitUntil: "domcontentloaded" });
+
+  await expect(page).toHaveURL(/\/pt\/offline\/$/);
+  await expect(page.getByRole("heading", { name: /Encontra-se offline/ })).toBeVisible();
+});

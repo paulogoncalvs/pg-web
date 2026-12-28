@@ -60,6 +60,7 @@ export interface StructuredDataInput {
 
 const breadcrumb = (lang: string, title: string, url: string): Record<string, unknown> => {
   const homeName = lang === Language.pt ? "Início" : "Home";
+  const homeUrl = lang === Language.pt ? `${cleanBaseUrl}/${Language.pt}/` : siteUrl;
   const blogUrl = `${cleanBaseUrl}${lang === Language.pt ? `/${Language.pt}` : ""}/blog/`;
 
   return {
@@ -70,7 +71,7 @@ const breadcrumb = (lang: string, title: string, url: string): Record<string, un
         "@type": "ListItem",
         position: 1,
         name: homeName,
-        item: siteUrl,
+        item: homeUrl,
       },
       {
         "@type": "ListItem",

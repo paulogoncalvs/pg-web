@@ -6,7 +6,7 @@ export const ICONS_DIR = "src/assets/icons";
 export const DIST_DIR = "dist";
 export const SPRITE_FILENAME = "sprite.svg";
 
-const resolveFromRoot = (relative: string): string =>
+export const resolveFromRoot = (relative: string): string =>
   path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../", relative);
 
 export const resolveIconsDir = (): string => resolveFromRoot(ICONS_DIR);

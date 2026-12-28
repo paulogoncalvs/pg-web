@@ -1,5 +1,9 @@
 /// <reference types="vite/client" />
 
+// Let the inline boot script know the entry module started; the window `load`
+// event can fire before the top-level awaits below finish.
+document.documentElement.classList.add("js-hydrating");
+
 // Must be the first import
 if (import.meta.env.DEV) {
   await import("preact/debug");
@@ -13,7 +17,6 @@ import { preloadTranslation } from "@/modules/i18n";
 import { LANGUAGE_DEFAULT } from "@/modules/language";
 import { PWA_APPLY_UPDATE_EVENT, PWA_NEED_REFRESH_EVENT } from "@/modules/pwa";
 import { preloadPage, RouterPage } from "@/modules/router/pages";
-import { reportWebVitalsToGA } from "@/modules/webVitals";
 import { getBlogPostSlug } from "@/utils/blog";
 import "@/styles/index.css";
 
@@ -21,20 +24,29 @@ import "@/styles/index.css";
 const url = STORE.url || "/";
 const view = getRouteView(url);
 
+// The service worker serves the offline page for any failed navigation. Align the
+// address bar before hydration so the router keeps rendering the offline view.
+if (view === "Offline" && window.location.pathname !== url) {
+  window.history.replaceState(window.history.state, "", url);
+}
+
+// Preload failures must not block hydration: the route and post views render their
+// own loading and error states if a lazy chunk cannot load.
+const preloads: Promise<unknown>[] = [];
 if (view === "BlogPost") {
   const slug = getBlogPostSlug(url);
   if (slug) {
-    const [{ preloadBlogPost }] = await Promise.all([
-      import("@/pages/Blog/posts"),
+    preloads.push(
+      import("@/pages/Blog/posts").then(({ preloadBlogPost }) => preloadBlogPost(slug)),
       preloadPage(view),
-    ]);
-    await preloadBlogPost(slug);
+    );
   } else {
-    await preloadPage(view || "NotFound");
+    preloads.push(preloadPage(view || "NotFound"));
   }
 } else {
-  await preloadPage(view || "NotFound");
+  preloads.push(preloadPage(view || "NotFound"));
 }
+await Promise.allSettled(preloads);
 
 const initialLang = STORE.lang || LANGUAGE_DEFAULT;
 await preloadTranslation(initialLang);
@@ -65,6 +77,3 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
     void updateSW(true);
   });
 }
-
-// Tracking
-reportWebVitalsToGA();

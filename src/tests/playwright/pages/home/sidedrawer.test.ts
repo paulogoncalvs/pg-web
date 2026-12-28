@@ -58,14 +58,17 @@ test.describe("HOMEPAGE WITH SIDEDRAWER OPEN", () => {
       const homePath = lang === Language.pt ? `/${Language.pt}/` : "/";
 
       await basePage.goto(homePath, colorScheme);
+      const historyLengthBeforeOpen = await page.evaluate(() => window.history.length);
       await basePage.openSideDrawer();
 
       const panel = page.locator("#side-drawer-panel");
+      expect(await page.evaluate(() => window.history.length)).toBe(historyLengthBeforeOpen + 1);
 
       await panel.getByRole("link", { name: "Blog", exact: true }).click();
 
       await expect(page).toHaveURL(/\/blog\/$/);
       await expect(panel).toBeHidden();
+      expect(await page.evaluate(() => window.history.length)).toBe(historyLengthBeforeOpen + 1);
 
       await page.goBack();
 

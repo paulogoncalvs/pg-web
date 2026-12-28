@@ -48,15 +48,16 @@ export const Image: FunctionalComponent<ImageProps> = ({
 
   /**
    * A cached image can finish loading before hydration attaches the load
-   * listener, so check the DOM node as well.
+   * listener, so check the DOM node as well. Reset the state when the source
+   * changes so the new image gets the same loading treatment.
    */
   useEffect(() => {
     const img = imgRef.current;
 
-    if (img?.complete && img.naturalWidth > 0) {
-      setIsLoaded(true);
+    if (img) {
+      setIsLoaded(img.complete && img.naturalWidth > 0);
     }
-  }, [src]);
+  }, [src, srcset, sizes]);
 
   return (
     <img

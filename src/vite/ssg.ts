@@ -38,21 +38,23 @@ const manifest: Record<string, ManifestEntry> = JSON.parse(
 );
 
 const srcToHashed: Record<string, string> = {};
-let css = "";
 let sprite = "";
 
 for (const entry of Object.values(manifest)) {
   if (entry.src) {
-    srcToHashed[`/${entry.src}`] = `/${entry.file}`;
-  }
-  if (entry.css?.[0]) {
-    css = `/${entry.css[0]}`;
+    const hashed = `/${entry.file}`;
+    srcToHashed[`/${entry.src}`] = hashed;
+    if (entry.src.startsWith("src/")) {
+      srcToHashed[`/${entry.src.replace(/^src\//, "")}`] = hashed;
+    }
   }
   if (entry.file.startsWith("assets/img/sprite") && entry.file.endsWith(".svg")) {
     sprite = `/${entry.file}`;
   }
 }
 
+const mainEntry = Object.values(manifest).find((entry) => entry.src === "index.html");
+const cssFiles = (mainEntry?.css ?? []).map((file) => `/${file}`);
 const srcEntries = Object.entries(srcToHashed);
 
 /* ---------------------------------- */
@@ -103,11 +105,10 @@ const routesConfig = (
 
 console.info("SSG routes:", Object.keys(routesConfig));
 
-const entry = srcToHashed["/index.html"] ?? "";
+const entry = mainEntry ? `/${mainEntry.file}` : "";
 
 /* ---- shared chunk preloads ---- */
-const mainEntryKey = Object.keys(manifest).find((key) => manifest[key].src === "index.html");
-const entryImports = mainEntryKey ? (manifest[mainEntryKey]?.imports ?? []) : [];
+const entryImports = mainEntry?.imports ?? [];
 const chunkPreloadLinks = entryImports
   .map((key) => {
     const chunk = manifest[key];
@@ -133,14 +134,7 @@ const resolvePath = (p?: string): string | undefined => {
     return p;
   }
 
-  const exact = srcEntries.find(([key]) => key === normalized);
-  if (exact) {
-    return exact[1];
-  }
-
-  const basename = normalized.split("/").pop()?.split(".")[0];
-
-  return srcEntries.find(([key]) => key.includes(basename ?? ""))?.[1] ?? p;
+  return srcToHashed[normalized] ?? p;
 };
 
 const resolveItem = (item: {
@@ -199,8 +193,8 @@ function renderPage(
   const links = renderLinks(allLinks.map(resolveItem));
 
   const jsScript = entry ? `<script type="module" src="${entry}"></script>` : "";
-  const cssLink = css ? `<link rel="stylesheet" href="${css}">` : "";
-  const cssPreloadLink = css ? `<link rel="preload" href="${css}" as="style">` : "";
+  const cssLinks = cssFiles.map((file) => `<link rel="stylesheet" href="${file}">`);
+  const cssPreloadLinks = cssFiles.map((file) => `<link rel="preload" href="${file}" as="style">`);
   const jsPreloadLink = entry ? `<link rel="modulepreload" href="${entry}">` : "";
   const manifestLink = `<link rel="manifest" href="/manifest.webmanifest">`;
 
@@ -212,7 +206,7 @@ function renderPage(
     canonicalUrl,
     store: { url: route, lang, filenames: { sprite } },
     metas,
-    links: [cssPreloadLink, jsPreloadLink, chunkPreloadLinks, cssLink, links, manifestLink]
+    links: [...cssPreloadLinks, jsPreloadLink, chunkPreloadLinks, ...cssLinks, links, manifestLink]
       .filter(Boolean)
       .join(""),
     structuredData: routeStructuredData,

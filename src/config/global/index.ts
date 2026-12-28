@@ -14,7 +14,6 @@ export interface GlobalConfig {
   links: Link[];
   routes: Routes;
   baseUrl: string;
-  scripts: unknown[];
   structuredData: StructuredData;
   pwa: Pwa;
 }
@@ -26,7 +25,6 @@ const config: GlobalConfig = {
   links: configLinks,
   routes,
   baseUrl,
-  scripts: [],
   structuredData,
   pwa,
 };

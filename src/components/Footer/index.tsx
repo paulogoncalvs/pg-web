@@ -18,6 +18,7 @@ import viteLogo from "@/assets/icons/logos/vite.svg";
 import vitestLogo from "@/assets/icons/logos/vitest.svg";
 import workboxLogo from "@/assets/icons/logos/workbox.svg";
 import mailIcon from "@/assets/icons/mail.svg";
+import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { Link } from "@/components/Link";
 import { Popup } from "@/components/Popup";
@@ -57,19 +58,38 @@ interface FooterLinkLabelProps {
 }
 
 const FooterLinkLabel: FunctionalComponent<FooterLinkLabelProps> = ({ htmlFor, label }) => {
-  const togglePopup = (event: Event): void => {
-    event.preventDefault();
+  const openPopup = (): void => {
     document.getElementById(htmlFor)?.click();
   };
 
+  const togglePopup = (event: Event): void => {
+    event.preventDefault();
+    openPopup();
+  };
+
   return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events
-    <label htmlFor={htmlFor} class="cursor-pointer" onClick={togglePopup}>
-      <span class="inline-flex items-center gap-1 underline-offset-4 hover:underline">
-        {label}
-        <Icon src={arrowDiagonalIcon} width="12" height="12" ariaHidden class="shrink-0" />
-      </span>
-    </label>
+    <>
+      {/* CSS-only fallback for no-JS; the button takes over after hydration. */}
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */}
+      <label htmlFor={htmlFor} class="popup-nojs-control cursor-pointer" onClick={togglePopup}>
+        <span class="inline-flex items-center gap-1 underline-offset-4 hover:underline">
+          {label}
+          <Icon src={arrowDiagonalIcon} width="12" height="12" ariaHidden class="shrink-0" />
+        </span>
+      </label>
+      <Button
+        type="button"
+        class="popup-js-control cursor-pointer rounded-sm text-sm font-medium text-zinc-700 underline-offset-4 focus-ring dark:text-zinc-200"
+        aria-haspopup="dialog"
+        aria-controls={htmlFor.replace("popup-tog-", "dialog-")}
+        onClick={openPopup}
+      >
+        <span class="inline-flex items-center gap-1 underline-offset-4 hover:underline">
+          {label}
+          <Icon src={arrowDiagonalIcon} width="12" height="12" ariaHidden class="shrink-0" />
+        </span>
+      </Button>
+    </>
   );
 };
 

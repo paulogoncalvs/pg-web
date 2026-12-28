@@ -20,7 +20,7 @@
   },
   "type": "module",
   "scripts": {
-    "build": "pnpm fonts:subset && vite build && pnpm ssg && pnpm sw-precache && pnpm check:dist",
+    "build": "pnpm fonts:subset && vite build && pnpm ssg && pnpm sw:manifest && pnpm check:dist",
     "check": "pnpm typecheck && pnpm lint && pnpm format",
     "check:dist": "tsx scripts/check-dist.ts",
     "dev": "vite --port 4005 --host",
@@ -33,7 +33,7 @@
     "prod": "pnpm check && pnpm build && pnpm preview",
     "release": "pnpm check && tsx scripts/release.ts",
     "ssg": "cross-env NODE_ENV=production tsx src/vite/ssg.ts",
-    "sw-precache": "tsx scripts/update-sw-precache.ts",
+    "sw:manifest": "tsx scripts/inject-sw-manifest.ts",
     "test": "cross-env NODE_ENV=production vitest run",
     "test:all": "pnpm test && pnpm test:e2e",
     "test:all:update": "pnpm test:update && pnpm test:e2e:update",
@@ -74,6 +74,11 @@
     "vite": "^8.4.5",
     "vite-plugin-pwa": "2.0.0",
     "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-expiration": "^7.4.1",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1",
+    "workbox-strategies": "^7.4.1",
     "workbox-window": "^7.4.1"
   },
   "engines": {

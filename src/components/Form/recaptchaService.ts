@@ -31,12 +31,22 @@ export const getRecaptchaToken = async (siteKey: string, action = "submit"): Pro
 
   return new Promise((resolve, reject) => {
     if (!window.grecaptcha) {
-      reject("reCAPTCHA not available");
+      reject(new Error("reCAPTCHA not available"));
       return;
     }
 
     window.grecaptcha.ready(() => {
-      window.grecaptcha?.execute(siteKey, { action }).then(resolve).catch(reject);
+      try {
+        const grecaptcha = window.grecaptcha;
+        if (!grecaptcha) {
+          reject(new Error("reCAPTCHA not available"));
+          return;
+        }
+
+        Promise.resolve(grecaptcha.execute(siteKey, { action })).then(resolve, reject);
+      } catch (error) {
+        reject(error);
+      }
     });
   });
 };

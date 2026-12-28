@@ -3,6 +3,7 @@ import type { FunctionalComponent, JSX } from "preact";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
 import closeIcon from "@/assets/icons/close.svg";
+import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { Overlay } from "@/components/Overlay";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
@@ -55,7 +56,7 @@ export const Popup: FunctionalComponent<PopupProps> = ({
         ref={inputRef}
         id={`popup-tog-${id}`}
         type="checkbox"
-        class="peer sr-only"
+        class="popup-toggle peer sr-only"
         onChange={(e) => setIsOpen(e.currentTarget.checked)}
         aria-label={t("popup_toggle")}
         aria-controls={`dialog-${id}`}
@@ -81,10 +82,11 @@ export const Popup: FunctionalComponent<PopupProps> = ({
           ) : (
             <div />
           )}
+          {/* CSS-only fallback for no-JS; the button takes over after hydration. */}
           {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */}
           <label
             htmlFor={`popup-tog-${id}`}
-            class="icon-link -mt-2 -mr-2 p-2 focus-ring"
+            class="popup-nojs-control icon-link -mt-2 -mr-2 p-2 focus-ring"
             onClick={(event) => {
               event.preventDefault();
               close();
@@ -95,6 +97,16 @@ export const Popup: FunctionalComponent<PopupProps> = ({
               <Icon src={closeIcon} ariaHidden />
             </span>
           </label>
+          <Button
+            type="button"
+            ariaLabel={t("popup_close")}
+            class="popup-js-control icon-link -mt-2 -mr-2 p-2 focus-ring"
+            onClick={close}
+          >
+            <span class="pointer-events-none flex">
+              <Icon src={closeIcon} ariaHidden />
+            </span>
+          </Button>
         </div>
         <div class="mt-4">{children}</div>
       </div>

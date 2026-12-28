@@ -1,10 +1,9 @@
+import { readStorage, writeStorage } from "@/utils/storage";
+
 const ANIMATIONS_KEY = "animations";
 
 export const getSavedAnimations = (): boolean | null => {
-  if (typeof window === "undefined") {
-    return null;
-  }
-  const val = localStorage.getItem(ANIMATIONS_KEY);
+  const val = readStorage(ANIMATIONS_KEY);
   if (val === "true") {
     return true;
   }
@@ -15,10 +14,7 @@ export const getSavedAnimations = (): boolean | null => {
 };
 
 export const saveAnimations = (enabled: boolean): void => {
-  if (typeof window === "undefined") {
-    return;
-  }
-  localStorage.setItem(ANIMATIONS_KEY, String(enabled));
+  writeStorage(ANIMATIONS_KEY, String(enabled));
 };
 
 export const getInitialAnimations = (): boolean => {
@@ -35,10 +31,9 @@ export const getInitialAnimations = (): boolean => {
   return true;
 };
 
-export const rawSetAnimations = (enabled: boolean): void => {
+export const applyAnimations = (enabled: boolean): void => {
   if (typeof window === "undefined") {
     return;
   }
   document.documentElement.classList.toggle("animations-off", !enabled);
-  saveAnimations(enabled);
 };

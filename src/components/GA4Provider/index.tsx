@@ -4,6 +4,7 @@ import { useEffect, useState } from "preact/hooks";
 
 import { getCookieConsent } from "@/modules/cookieConsent";
 import { updateConsent } from "@/modules/tracking/ga4";
+import { reportWebVitalsToGA } from "@/modules/webVitals";
 
 const GA_MEASUREMENT_ID = import.meta.env.VITE_TRACK_GA_MEASUREMENT_ID;
 
@@ -32,6 +33,8 @@ export const GA4Provider: FunctionalComponent = () => {
       cleanup();
       if (getCookieConsent() === "granted") {
         setShouldLoad(true);
+      } else {
+        armed = false;
       }
     };
 
@@ -72,6 +75,7 @@ export const GA4Provider: FunctionalComponent = () => {
     document.body.appendChild(script1);
 
     updateConsent(getCookieConsent() ?? "denied");
+    reportWebVitalsToGA();
 
     return () => {
       script1.remove();

@@ -238,7 +238,7 @@ const BlogList: FunctionalComponent<BlogListProps> = ({ path }) => {
         ...post,
         title: translation?.title ?? post.title,
         description: translation?.description ?? post.description,
-        body: translation?.body ?? "",
+        body: record?.body ?? "",
         tags: [...new Set([...post.tags, ...post.tags.map((tag) => t(`tag_${tag}`))])],
       };
     });

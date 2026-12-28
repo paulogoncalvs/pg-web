@@ -23,16 +23,26 @@ export const sendToGoogleAnalytics = ({
     // Debug_info: '...',
   });
 
+let webVitalsStarted = false;
+
 export const reportWebVitals = (onPerfEntry?: (metric: MetricType) => void): void => {
-  if (typeof onPerfEntry === "function") {
-    import("web-vitals").then(({ onCLS, onINP, onFCP, onLCP, onTTFB }) => {
+  if (typeof onPerfEntry !== "function" || webVitalsStarted) {
+    return;
+  }
+
+  webVitalsStarted = true;
+
+  void import("web-vitals")
+    .then(({ onCLS, onINP, onFCP, onLCP, onTTFB }) => {
       onCLS(onPerfEntry);
       onINP(onPerfEntry);
       onFCP(onPerfEntry);
       onLCP(onPerfEntry);
       onTTFB(onPerfEntry);
+    })
+    .catch(() => {
+      webVitalsStarted = false;
     });
-  }
 };
 
 export const reportWebVitalsToGA = (): void => {

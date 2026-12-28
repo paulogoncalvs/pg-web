@@ -1,3 +1,5 @@
+import { serializeJson } from "../../utils/html.ts";
+
 const iifeScript = (): void => {
   if (typeof window !== "undefined") {
     const root = window.document.documentElement;
@@ -24,42 +26,59 @@ const iifeScript = (): void => {
       }
     }, 300);
 
-    // Fallback if the entry module fails to load: keep the prerendered page usable.
+    // If the entry module never started, switch to the error/no-JS fallback
+    // instead of enabling controls that never hydrated.
     window.addEventListener("load", (): void => {
-      root.classList.add("app-ready");
+      if (
+        !root.classList.contains("js-hydrating") &&
+        !root.classList.contains("app-ready") &&
+        !root.classList.contains("js-error")
+      ) {
+        root.classList.add("js-error");
+      }
       root.classList.remove("initial-loading");
     });
 
-    if (window.localStorage) {
-      if (window.localStorage.getItem("cookie-consent")) {
-        root.classList.add("cookie-consent-set");
-      }
+    let storedTheme: string | null = null;
+    let storedConsent: string | null = null;
+    let storedFontSize: string | null = null;
+    let storedAnimations: string | null = null;
 
-      const ct = window.localStorage.getItem("color-theme");
-      if (ct) {
-        root.classList.add(ct);
-      } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        // Mirror getInitialTheme() so the first paint and boot loader match.
-        root.classList.add("dark");
-      }
+    try {
+      const storage = window.localStorage;
+      storedTheme = storage.getItem("color-theme");
+      storedConsent = storage.getItem("cookie-consent");
+      storedFontSize = storage.getItem("font-size");
+      storedAnimations = storage.getItem("animations");
+    } catch {
+      // Storage can throw in private mode or sandboxed frames; use system prefs.
+    }
 
-      const fs = window.localStorage.getItem("font-size");
-      if (fs === "large") {
-        root.classList.add("font-large");
-      }
+    if (storedConsent === "granted" || storedConsent === "denied") {
+      root.classList.add("cookie-consent-set");
+    }
 
-      // Mirror getInitialAnimations() so content revealed by scroll animations
-      // is visible from the first paint instead of waiting for hydration.
-      const an = window.localStorage.getItem("animations");
-      if (
-        an === "false" ||
-        (an !== "true" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      ) {
-        root.classList.add("animations-off");
-      }
+    // Mirror getSavedTheme()/getInitialTheme() so the first paint matches.
+    if (storedTheme === "dark" || storedTheme === "light") {
+      root.classList.add(storedTheme);
+    } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      root.classList.add("dark");
+    }
+
+    if (storedFontSize === "large") {
+      root.classList.add("font-large");
+    }
+
+    // Mirror getInitialAnimations() so content revealed by scroll animations
+    // is visible from the first paint instead of waiting for hydration.
+    if (
+      storedAnimations === "false" ||
+      (storedAnimations !== "true" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    ) {
+      root.classList.add("animations-off");
     }
   }
 };
 
 export const strScript = (store: PageStore = {}): string =>
-  `window.STORE=${JSON.stringify(store)};(${iifeScript})()`;
+  `window.STORE=${serializeJson(store)};(${iifeScript})()`;

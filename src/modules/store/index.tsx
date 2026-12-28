@@ -2,9 +2,9 @@ import { type FunctionalComponent } from "preact";
 import { useEffect, useMemo, useReducer, useRef } from "preact/hooks";
 
 import { useIsFirstRender } from "@/hooks/useIsFirstRender";
-import { getInitialAnimations, rawSetAnimations } from "@/modules/animations";
+import { getInitialAnimations, getSavedAnimations, applyAnimations } from "@/modules/animations";
 import { getCookieConsent, setCookieConsent } from "@/modules/cookieConsent";
-import { FontSize, getSavedFontSize, rawSetFontSize } from "@/modules/fontSize";
+import { FontSize, applyFontSize, getSavedFontSize } from "@/modules/fontSize";
 import { LANGUAGE_DEFAULT } from "@/modules/language";
 import { THEME_DEFAULT, getInitialTheme } from "@/modules/theme";
 import { updateConsent } from "@/modules/tracking/ga4";
@@ -109,6 +109,9 @@ export const StoreContextProvider: FunctionalComponent<{ store: PageStore }> = (
   useEffect(() => {
     const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
     const handler = (e: MediaQueryListEvent): void => {
+      if (getSavedAnimations() !== null) {
+        return;
+      }
       dispatch({ type: "SET_ANIMATIONS", payload: { animationsEnabled: !e.matches } });
     };
     mql.addEventListener("change", handler);
@@ -116,11 +119,11 @@ export const StoreContextProvider: FunctionalComponent<{ store: PageStore }> = (
   }, [dispatch]);
 
   useEffect(() => {
-    rawSetAnimations(state.animationsEnabled ?? true);
+    applyAnimations(state.animationsEnabled ?? true);
   }, [state.animationsEnabled]);
 
   useEffect(() => {
-    rawSetFontSize(state.fontSize || FontSize.Normal);
+    applyFontSize(state.fontSize || FontSize.Normal);
   }, [state.fontSize]);
 
   const isFirstCookiesRender = useRef(true);

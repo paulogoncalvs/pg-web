@@ -128,21 +128,25 @@ const ContactPage: FunctionalComponent = () => {
               errorMessages={errorMessages}
               resetTrigger={resetTrigger}
             >
-              <FormInput
-                label={t("contact_page_contact_form_first_name_label")}
-                type="text"
-                name="firstName"
-                id="firstName"
-                autoComplete="given-name"
-              />
+              <div class="grid gap-4 sm:grid-cols-2">
+                <FormInput
+                  label={t("contact_page_contact_form_first_name_label")}
+                  type="text"
+                  name="firstName"
+                  id="firstName"
+                  autoComplete="given-name"
+                  class="mt-0"
+                />
 
-              <FormInput
-                label={t("contact_page_contact_form_last_name_label")}
-                type="text"
-                name="lastName"
-                id="lastName"
-                autoComplete="family-name"
-              />
+                <FormInput
+                  label={t("contact_page_contact_form_last_name_label")}
+                  type="text"
+                  name="lastName"
+                  id="lastName"
+                  autoComplete="family-name"
+                  class="mt-0"
+                />
+              </div>
 
               <FormInput
                 label={t("contact_page_contact_form_email_label")}
