@@ -38,7 +38,7 @@ export const FormField: FunctionalComponent<FormFieldProps> = ({
   class: classes,
   children,
 }) => (
-  <div class={classNames("mt-3", classes)}>
+  <div class={classNames(classes || "mt-3")}>
     <label htmlFor={id}>{label}</label>
     {children}
     {error && (

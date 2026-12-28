@@ -1,4 +1,6 @@
+import { render as renderClient } from "preact";
 import { render } from "preact-render-to-string";
+import { act } from "preact/test-utils";
 
 import { Image } from "@/components/Image";
 
@@ -37,5 +39,34 @@ describe("[COMPONENT] Image", () => {
       'srcset="/assets/img/portrait-240.jpeg 1x, /assets/img/portrait-400.jpeg 2x"',
     );
     expect(html).toContain('sizes="240px"');
+  });
+
+  it("resets the loaded state when the source changes", async () => {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+
+    try {
+      await act(() => {
+        renderClient(<Image src="/assets/img/first.png" alt="First" />, container);
+      });
+
+      const image = container.querySelector("img");
+      expect(image?.className).not.toContain("opacity-100");
+
+      await act(() => {
+        image?.dispatchEvent(new Event("load"));
+      });
+      expect(image?.className).toContain("opacity-100");
+
+      await act(() => {
+        renderClient(<Image src="/assets/img/second.png" alt="Second" />, container);
+      });
+      expect(image?.className).not.toContain("opacity-100");
+    } finally {
+      await act(() => {
+        renderClient(null, container);
+      });
+      container.remove();
+    }
   });
 });

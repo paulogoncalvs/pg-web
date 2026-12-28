@@ -1,3 +1,5 @@
+import { escapeHtml } from "./html";
+
 interface MetaConfig {
   attributes?: Record<string, string>;
   property?: string;
@@ -31,7 +33,7 @@ export function renderMetas(metas: MetaConfig[] | undefined): string {
       }
 
       return `<meta ${Object.entries(attrs)
-        .map(([k, v]) => `${k}="${v}"`)
+        .map(([k, v]) => `${k}="${escapeHtml(v)}"`)
         .join(" ")}>`;
     })
     .filter(Boolean)
@@ -58,7 +60,7 @@ export function renderLinks(links: LinkConfig[] | undefined): string {
         const attrs = { ...l.attributes, href: resolvedHref };
 
         return `<link ${Object.entries(attrs)
-          .map(([k, v]) => `${k}="${v}"`)
+          .map(([k, v]) => `${k}="${escapeHtml(v)}"`)
           .join(" ")}>`;
       })
       .filter(Boolean);

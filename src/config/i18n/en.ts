@@ -238,6 +238,7 @@ const en = {
   blog_page_subtitle: "Guides and insights",
   blog_back_link: "Back to Blog",
   blog_post_not_found: "Post not found",
+  blog_post_load_error: "This post could not be loaded. Try refreshing the page.",
   blog_posts_english_only: "All posts are written in English only.",
   blog_post_footer:
     "Thanks for reading! If you have questions or feedback, feel free to reach out.",

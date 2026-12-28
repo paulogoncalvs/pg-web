@@ -172,15 +172,18 @@ test.describe("BLOG DISCOVERY", () => {
 
     await expect(search).toHaveValue("performance");
 
+    const historyLengthBeforeOpen = await page.evaluate(() => window.history.length);
     await page.locator('header button[aria-controls="side-drawer-panel"]').click();
 
     const panel = page.locator("#side-drawer-panel");
 
     await expect(panel).toBeVisible();
+    expect(await page.evaluate(() => window.history.length)).toBe(historyLengthBeforeOpen + 1);
     await panel.locator("label").first().click();
     await panel.getByRole("option", { name: "Português" }).click();
 
     await expect(page).toHaveURL(/\/pt\/blog\/\?q=performance/);
+    expect(await page.evaluate(() => window.history.length)).toBe(historyLengthBeforeOpen + 1);
     await expect(search).toHaveValue("performance");
     await expect(status).toHaveText("9 artigos encontrados");
   });

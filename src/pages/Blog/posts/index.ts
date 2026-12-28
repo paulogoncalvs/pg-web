@@ -28,17 +28,28 @@ for (const [path, loader] of Object.entries(blogPostModules)) {
 
 const mdxComponentCache = new Map<string, ComponentType>();
 
-export async function preloadBlogPost(slug: string): Promise<void> {
-  if (mdxComponentCache.has(slug)) {
-    return;
+export async function loadBlogPost(slug: string): Promise<ComponentType> {
+  const cached = mdxComponentCache.get(slug);
+  if (cached) {
+    return cached;
   }
 
   const loader = blogPostLoaders[slug];
   if (!loader) {
-    return;
+    throw new Error(`Unknown blog post: ${slug}`);
   }
+
   const mod = await loader();
   mdxComponentCache.set(slug, mod.default);
+  return mod.default;
+}
+
+export async function preloadBlogPost(slug: string): Promise<void> {
+  if (mdxComponentCache.has(slug) || !blogPostLoaders[slug]) {
+    return;
+  }
+
+  await loadBlogPost(slug);
 }
 
 export function getCachedBlogPostComponent(slug: string): ComponentType | undefined {

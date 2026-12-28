@@ -17,9 +17,9 @@ export default defineConfig({
   use: baseUse,
 
   webServer: {
-    command: "pnpm vite preview --port 4040 --no-open",
+    command: "pnpm vite preview --port 4040 --strictPort --no-open",
     port: 4040,
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.CI,
     timeout: 20_000,
   },
 
@@ -27,11 +27,11 @@ export default defineConfig({
   testDir: "./src/tests/playwright/",
   timeout: 20_000,
   fullyParallel: true,
-  forbidOnly: Boolean(true),
-  retries: 2,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 2 : 0,
   workers: 4,
 
-  reporter: [["html", { open: "never", outputFolder: "./src/tests/playwright/report" }]],
+  reporter: [["line"], ["html", { open: "never", outputFolder: "./src/tests/playwright/report" }]],
 
   projects: [
     {

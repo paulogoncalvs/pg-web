@@ -13,6 +13,13 @@ const mockRecaptcha = async (page: Page): Promise<void> => {
   });
 };
 
+const fillForm = async (page: Page): Promise<void> => {
+  await page.getByLabel("First name").fill("Ada");
+  await page.getByLabel("Last name").fill("Lovelace");
+  await page.getByLabel("E-mail").fill("ada@example.com");
+  await page.getByLabel("Message").fill("A message long enough to pass validation.");
+};
+
 test.describe("CONTACT FORM", () => {
   test("submits a valid message through the mocked API", async ({ page }) => {
     await mockRecaptcha(page);
@@ -29,10 +36,7 @@ test.describe("CONTACT FORM", () => {
 
     await page.goto("/contact/", { waitUntil: "networkidle" });
 
-    await page.getByLabel("First name").fill("Ada");
-    await page.getByLabel("Last name").fill("Lovelace");
-    await page.getByLabel("E-mail").fill("ada@example.com");
-    await page.getByLabel("Message").fill("A message long enough to pass validation.");
+    await fillForm(page);
     await page.getByRole("button", { name: "Send message" }).click();
 
     await expect(
@@ -55,15 +59,62 @@ test.describe("CONTACT FORM", () => {
 
     await page.goto("/contact/", { waitUntil: "networkidle" });
 
-    await page.getByLabel("First name").fill("Ada");
-    await page.getByLabel("Last name").fill("Lovelace");
-    await page.getByLabel("E-mail").fill("ada@example.com");
-    await page.getByLabel("Message").fill("A message long enough to pass validation.");
+    await fillForm(page);
     await page.getByRole("button", { name: "Send message" }).click();
 
     await expect(page.getByRole("alert").filter({ hasText: "Server unavailable" })).toBeVisible();
     await expect(page.getByLabel("Message")).toHaveValue(
       "A message long enough to pass validation.",
     );
+  });
+
+  test("clears a previous success and handles a non-object error body on retry", async ({
+    page,
+  }) => {
+    await mockRecaptcha(page);
+
+    let attempt = 0;
+    await page.route("**/api/send/", async (route) => {
+      attempt += 1;
+      await route.fulfill({
+        status: attempt === 1 ? 200 : 500,
+        contentType: "application/json",
+        body: attempt === 1 ? JSON.stringify({ ok: true }) : "null",
+      });
+    });
+
+    await page.goto("/contact/", { waitUntil: "networkidle" });
+
+    await fillForm(page);
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Hi Ada Lovelace! Your message has been sent" }),
+    ).toBeVisible();
+
+    await fillForm(page);
+    await page.getByRole("button", { name: "Send message" }).click();
+
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Failed to send message" }),
+    ).toBeVisible();
+    await expect(page.getByText("Hi Ada Lovelace!")).toHaveCount(0);
+    await expect(page.getByText(/Cannot read properties/)).toHaveCount(0);
+  });
+
+  test("shows the localized error when the request fails", async ({ page }) => {
+    await mockRecaptcha(page);
+    await page.route("**/api/send/", async (route) => {
+      await route.abort();
+    });
+
+    await page.goto("/contact/", { waitUntil: "networkidle" });
+
+    await fillForm(page);
+    await page.getByRole("button", { name: "Send message" }).click();
+
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Failed to send message" }),
+    ).toBeVisible();
+    await expect(page.getByText("Failed to fetch")).toHaveCount(0);
   });
 });

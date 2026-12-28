@@ -35,6 +35,21 @@ test("renders static, fully visible content without JavaScript", async ({ page }
   expect(state.allExperienceImagesHaveRealSources).toBe(true);
 });
 
+test("opens and closes a footer popup without JavaScript", async ({ page }) => {
+  await page.goto("/", { waitUntil: "load" });
+
+  const dialog = page.locator("#dialog-source-code");
+  const controller = page
+    .locator('footer label[for="popup-tog-source-code"]')
+    .filter({ hasText: "Source Code" });
+
+  await expect(dialog).toBeHidden();
+  await controller.click();
+  await expect(dialog).toBeVisible();
+  await page.locator('#dialog-source-code label[for="popup-tog-source-code"]').click();
+  await expect(dialog).toBeHidden();
+});
+
 test("opens and closes the side drawer without JavaScript", async ({ page }) => {
   await page.goto("/", { waitUntil: "load" });
 

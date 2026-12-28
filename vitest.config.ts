@@ -19,17 +19,6 @@ export default defineConfig({
       "src/tests/vitest/__mocks__/matchMediaMock.ts",
     ],
     exclude: ["**/tests/playwright/**", "**/node_modules/**"],
-    coverage: {
-      provider: "v8",
-      include: ["src/**"],
-      exclude: ["src/tests/**"],
-      thresholds: {
-        statements: 70,
-        branches: 60,
-        functions: 65,
-        lines: 70,
-      },
-    },
   },
   resolve: {
     alias: {

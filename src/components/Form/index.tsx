@@ -4,7 +4,15 @@ import {
   type TargetedEvent,
   createContext,
 } from "preact";
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "preact/hooks";
 
 import { StoreContext } from "@/modules/store";
 
@@ -75,7 +83,7 @@ export const Form: FunctionalComponent<FormComponentProps> = ({
     initialRef.current = initialValues;
   }, [initialValues]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (resetTrigger !== undefined && resetTrigger > 0) {
       setFormData(initialRef.current);
       setErrors({});

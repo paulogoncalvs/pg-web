@@ -61,7 +61,7 @@ for (const [route, config] of routeEntries) {
     fail(`route ${route} canonical is ${canonicalHref}, expected ${expectedUrl}`);
   }
 
-  if (!html.includes('<main id="main-content"')) {
+  if (!/<main\b[^>]*\bid="main-content"/.test(html)) {
     fail(`route ${route} is missing the main-content landmark`);
   }
 
@@ -70,9 +70,12 @@ for (const [route, config] of routeEntries) {
     fail(`route ${route} has ${h1Count} h1 elements, expected 1`);
   }
 
-  const descriptionTag = [...html.matchAll(/<meta\b[^>]*>/g)]
-    .map((match) => match[0])
-    .find((tag) => /\bname="description"/.test(tag));
+  if (/(?:src|href)="\/src\//.test(html)) {
+    fail(`route ${route} has an unresolved /src/ asset reference`);
+  }
+
+  const metaTags = [...html.matchAll(/<meta\b[^>]*>/g)].map((match) => match[0]);
+  const descriptionTag = metaTags.find((tag) => /\bname="description"/.test(tag));
   const description = descriptionTag?.match(/\bcontent="([^"]*)"/)?.[1] ?? "";
 
   if (!description) {
@@ -103,9 +106,10 @@ for (const [route, config] of routeEntries) {
     }
   }
 
+  const robotsTag = metaTags.find((tag) => /\bname="robots"/.test(tag));
   if (
     (route.endsWith("/404/") || route.endsWith("/offline/")) &&
-    !/<meta\b[^>]*name="robots"[^>]*content="noindex/.test(html)
+    !(robotsTag && /\bcontent="[^"]*noindex/.test(robotsTag))
   ) {
     fail(`route ${route} should be noindex`);
   }
@@ -127,6 +131,14 @@ for (const [route, config] of routeEntries) {
   const assetRefs = [...html.matchAll(/(?:src|href)="(\/assets\/[^"?#]+)"/g)].map(
     (match) => match[1],
   );
+  for (const match of html.matchAll(/\bsrcset="([^"]+)"/g)) {
+    for (const candidate of match[1].split(",")) {
+      const src = candidate.trim().split(/\s+/)[0]?.split(/[?#]/)[0];
+      if (src?.startsWith("/assets/")) {
+        assetRefs.push(src);
+      }
+    }
+  }
 
   for (const asset of new Set(assetRefs)) {
     if (!exists(asset.slice(1))) {
@@ -162,14 +174,14 @@ if (exists("feed.xml")) {
 if (exists("blog-search.json")) {
   const index = JSON.parse(read("blog-search.json")) as {
     version?: number;
-    posts?: Array<{ translations?: { en?: { body?: string } } }>;
+    posts?: Array<{ body?: string }>;
   };
 
   if (index.version !== 1 || !Array.isArray(index.posts)) {
     fail("blog-search.json has an unexpected shape");
   } else if (index.posts.length !== blogSlugs.size) {
     fail(`blog-search.json has ${index.posts.length} posts, expected ${blogSlugs.size}`);
-  } else if (index.posts.some((post) => !post.translations?.en?.body)) {
+  } else if (index.posts.some((post) => !post.body)) {
     fail("blog-search.json is missing body text");
   }
 }
@@ -191,7 +203,10 @@ for (const [, config] of blogPostEntries) {
 
   if (exists(config.filename)) {
     const html = read(config.filename);
-    const ogImage = html.match(/<meta[^>]*property="og:image"[^>]*content="([^"]+)"/)?.[1];
+    const ogImageTag = [...html.matchAll(/<meta\b[^>]*>/g)]
+      .map((match) => match[0])
+      .find((tag) => /\bproperty="og:image"/.test(tag));
+    const ogImage = ogImageTag?.match(/\bcontent="([^"]+)"/)?.[1];
     const expectedImage = `${baseUrl.replace(/\/+$/, "")}/assets/img/og/${params.lang}/${slug}.png`;
 
     if (ogImage !== expectedImage) {

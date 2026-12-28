@@ -57,8 +57,7 @@ Notes:
 - `pnpm check` is what CI enforces before building. Run it before handing work off.
 - Unit tests run with `NODE_ENV=production`; snapshots are committed.
 - Playwright runs against `vite preview` on port 4040 inside Docker (`Dockerfile.tests` /
-  `docker-compose.yml`). The README mentions `pnpm test:e2e:update:local`, but that script does not
-  exist.
+  `docker-compose.yml`).
 - `.env.production` is not created automatically by `pnpm build`. CI copies `.env.test` to
   `.env.production` (or writes real values for deploys); locally create it yourself if you need real
   GA/reCAPTCHA values.
@@ -75,7 +74,8 @@ pnpm build
   -> pnpm fonts:subset
   -> vite build
   -> pnpm ssg
-  -> pnpm sw-precache
+  -> pnpm sw:manifest
+  -> pnpm check:dist
 ```
 
 - `vite build` produces `dist/`, including `.vite/manifest.json`, hashed assets, the SVG sprite, and
@@ -85,10 +85,14 @@ pnpm build
 - `src/vite/ssg.ts` renders every route from `src/config/routes/index.ts` with
   `preact-render-to-string` into `dist/<route>/index.html`. It reads `dist/.vite/manifest.json`, so
   `vite build` must run first.
-- `scripts/update-sw-precache.ts` patches the generated `dist/sw.js` using literal Workbox string
-  replacements: it injects `/offline/` into the precache list and replaces the offline handler with
-  a network-first fallback. This is fragile by design; re-check it after changes to
-  `vite-plugin-pwa` or Workbox.
+- `src/sw.ts` is the custom Workbox service worker (precache, network-first navigation with
+  locale-aware `/offline/` and `/pt/offline/` fallbacks, runtime image and font caches, update
+  message handler). `VitePWA` uses the `injectManifest` strategy with `injectionPoint: ""` so
+  `vite build` compiles it without injecting the precache manifest.
+- `scripts/inject-sw-manifest.ts` runs `workbox-build`'s `injectManifest` after SSG to populate
+  `self.__WB_MANIFEST` with hashed assets, PWA icons, `manifest.webmanifest`, and the offline routes
+  (mapped from `offline/index.html` and `pt/offline/index.html`). Do not go back to patching the
+  generated `dist/sw.js` with literal string replacements.
 - `scripts/subset-fonts.mjs` rewrites `src/assets/fonts/*.woff2` from `original/`. Builds can
   therefore show modified binary font files. Do not hand-edit the generated subsets; replace files
   in `original/` and rebuild.
@@ -277,7 +281,6 @@ t("contact_page_contact_form_success_msg", { name: submittedName });
   `2026-01-01T00:00:00Z`.
 - Components are rendered with `preact-render-to-string`; accessibility checks use `axe-core`.
 - Snapshots are committed under `__snapshots__/`.
-- Coverage thresholds (when coverage is enabled): 70% statements/lines, 60% branches, 65% functions.
 - Excludes `src/tests/playwright/**`.
 
 ### Playwright
@@ -295,7 +298,7 @@ t("contact_page_contact_form_success_msg", { name: submittedName });
 
   ```bash
   docker compose run --rm --remove-orphans -v "<repo>/dist:/app/dist" pg-tests-runner \
-    pnpm exec playwright test --reporter=line
+    pnpm exec playwright test
   ```
 
 - Update snapshots with `pnpm test:e2e:update` (image build) or by adding `--update-snapshots` to
@@ -369,7 +372,6 @@ Variables used:
 - `VITE_API_URL`
 - `VITE_TRACK_GA_MEASUREMENT_ID`
 - `VITE_RECAPTCHA_SITE_KEY`
-- `VITE_RECAPTCHA_SECRET_KEY`
 
 Rules:
 
@@ -382,13 +384,17 @@ Rules:
 
 ## CI/CD and release
 
-- `.github/workflows/ci.yml` runs on every push: install, typecheck, lint, format check, build,
-  upload `dist`, unit tests; then E2E in a Node container using the built artifact.
-- `.github/workflows/deploy.yml` runs on pushes to `master` or manually: writes `.env.production`
-  from GitHub variables, builds, and deploys `dist/*` over SFTP.
+- `.github/workflows/ci.yml` runs on pushes to `development` and `master` and on pull requests
+  targeting those branches: install, typecheck, lint, format check, build, upload `dist`, unit
+  tests; then E2E in a Node container using the built artifact. Playwright results and reports
+  upload on failure.
+- `.github/workflows/deploy.yml` runs after a successful `CI` workflow run on `master` or manually:
+  checks out the tested commit, writes `.env.production` from GitHub variables, builds, and deploys
+  `dist/*` over SFTP.
 - Branch flow: develop on `development`; releases merge into `master`.
 - `pnpm release <patch|minor|major|version>` requires a clean tree, bumps `package.json`, commits,
-  merges `development` into `master`, tags, pushes, and creates a GitHub release.
+  merges `development` into `master`, tags, pushes all refs atomically, and creates a GitHub
+  release.
 - Commit messages follow Conventional Commits, for example `feat:`, `fix:`, `chore(deps):`,
   `refactor:`, `test:`.
 - Do not commit unless the user explicitly asks.

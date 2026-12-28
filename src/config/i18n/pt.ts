@@ -245,6 +245,7 @@ const pt: Record<TranslationKey, string> = {
   blog_page_subtitle: "Guias e perspetivas",
   blog_back_link: "Voltar ao Blog",
   blog_post_not_found: "Post não encontrado",
+  blog_post_load_error: "Não foi possível carregar este artigo. Tente atualizar a página.",
   blog_posts_english_only: "Todos os posts estão escritos apenas em inglês.",
   blog_post_footer:
     "Obrigado por ler! Se tiver alguma questão ou feedback, não hesite em contactar.",

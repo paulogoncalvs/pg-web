@@ -26,13 +26,13 @@ export const getBlogPageFromPath = (path: string): number | undefined => {
 export interface BlogSearchTranslation {
   title: string;
   description: string;
-  body?: string;
 }
 
 export interface BlogSearchRecord {
   slug: string;
   date: string;
   tags: string[];
+  body: string;
   translations: {
     en: BlogSearchTranslation;
     pt: BlogSearchTranslation;

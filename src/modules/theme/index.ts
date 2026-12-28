@@ -1,6 +1,7 @@
 import { useContext } from "preact/hooks";
 
 import { StoreContext } from "@/modules/store/context";
+import { readStorage, writeStorage } from "@/utils/storage";
 
 export enum Theme {
   Dark = "dark",
@@ -8,6 +9,8 @@ export enum Theme {
 }
 
 export const THEME_DEFAULT = Theme.Dark;
+
+const THEME_KEY = "color-theme";
 
 export const COLOR_SCHEME_QUERY = `(prefers-color-scheme: ${THEME_DEFAULT})`;
 
@@ -19,30 +22,26 @@ export const getPrefersScheme = (defaultTheme: Theme = THEME_DEFAULT): Theme => 
   return defaultTheme;
 };
 
-export const getInitialTheme = (defaultTheme: Theme = THEME_DEFAULT): Theme => {
-  if (typeof window !== "undefined" && window.localStorage) {
-    const storedPrefs = window.localStorage.getItem("color-theme") as Theme;
-    if (typeof storedPrefs === "string") {
-      return storedPrefs;
-    }
-
-    return getPrefersScheme(defaultTheme);
-  }
-
-  return defaultTheme;
+export const getSavedTheme = (): Theme | null => {
+  const saved = readStorage(THEME_KEY);
+  return saved === Theme.Dark || saved === Theme.Light ? saved : null;
 };
 
-export const rawSetTheme = (theme: Theme): void => {
+export const getInitialTheme = (defaultTheme: Theme = THEME_DEFAULT): Theme =>
+  getSavedTheme() ?? getPrefersScheme(defaultTheme);
+
+export const applyTheme = (theme: Theme): void => {
   if (typeof window === "undefined") {
     return;
   }
 
   const root = window.document.documentElement;
-
   root.classList.remove(theme === Theme.Dark ? Theme.Light : Theme.Dark);
   root.classList.add(theme);
+};
 
-  localStorage.setItem("color-theme", theme);
+export const saveTheme = (theme: Theme): void => {
+  writeStorage(THEME_KEY, theme);
 };
 
 export const useTheme = (): {
@@ -53,6 +52,7 @@ export const useTheme = (): {
 
   return {
     setTheme: (newTheme): void => {
+      saveTheme(newTheme);
       dispatch({
         payload: { theme: newTheme },
         type: "SET_THEME",

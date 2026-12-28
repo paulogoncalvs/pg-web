@@ -31,6 +31,20 @@ body:has(#sd-tog:focus-visible) header .drawer-nojs-control {
   @apply outline-2 outline-offset-2 outline-zinc-400;
 }
 
+/* Footer popup controls follow the same no-JS label -> hydrated button swap. */
+.popup-js-control {
+  display: none;
+}
+
+html.app-ready:not(.js-error) .popup-js-control {
+  display: inline-flex;
+}
+
+html.app-ready:not(.js-error) .popup-nojs-control,
+html.app-ready:not(.js-error) .popup-toggle {
+  display: none;
+}
+
 /* CSS-only opening should lock the page like the JS overlay does. */
 body:has(#sd-tog:checked) {
   @apply overflow-hidden;

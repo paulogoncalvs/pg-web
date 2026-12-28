@@ -7,24 +7,33 @@ const getKey = (): string => `${KEY_PREFIX}${++counter}`;
 
 export const useCloseOnBack = (isOpen: boolean, onClose: () => void): void => {
   const keyRef = useRef(getKey());
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!isOpen) {
-      if (window.history.state?.[keyRef.current]) {
-        window.history.back();
-      }
       return;
     }
 
-    window.history.pushState({ [keyRef.current]: true }, "");
+    const key = keyRef.current;
+    window.history.pushState({ [key]: true }, "");
 
+    let closedByPopstate = false;
     const onPopState = () => {
-      onClose();
+      closedByPopstate = true;
+      onCloseRef.current();
     };
 
     window.addEventListener("popstate", onPopState);
     return () => {
       window.removeEventListener("popstate", onPopState);
+
+      if (!closedByPopstate && window.history.state?.[key]) {
+        window.history.back();
+      }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 };

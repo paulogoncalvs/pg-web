@@ -2,20 +2,30 @@ import { useEffect } from "preact/hooks";
 
 import type { StoreContextAction } from "@/modules/store/context";
 
-import { COLOR_SCHEME_QUERY, type Theme, getPrefersScheme, rawSetTheme } from "@/modules/theme";
+import {
+  COLOR_SCHEME_QUERY,
+  type Theme,
+  applyTheme,
+  getPrefersScheme,
+  getSavedTheme,
+} from "@/modules/theme";
 
 export const useStoreTheme = (
   theme: Theme,
   dispatch: (action: StoreContextAction) => void,
 ): void => {
   useEffect(() => {
+    const matchMedia = window.matchMedia(COLOR_SCHEME_QUERY);
     const handler = (): void => {
+      if (getSavedTheme() !== null) {
+        return;
+      }
+
       dispatch({
         payload: { theme: getPrefersScheme() },
         type: "SET_THEME",
       });
     };
-    const matchMedia = window.matchMedia(COLOR_SCHEME_QUERY);
 
     matchMedia.addEventListener("change", handler);
 
@@ -25,6 +35,6 @@ export const useStoreTheme = (
   }, [dispatch]);
 
   useEffect(() => {
-    rawSetTheme(theme);
+    applyTheme(theme);
   }, [theme]);
 };

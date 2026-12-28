@@ -239,10 +239,12 @@ update is waiting. A banner offers the reload; accepting it dispatches the apply
 `updateSW(true)` activates the new worker. The reader decides when to refresh, and the page does not
 reload underneath a half-written message.
 
-The Offline route is in the precache list. The generated Workbox file is patched after the build to
-inject `/offline/` and replace the navigation fallback with a network-first handler. That patch is
-literal string manipulation, which is fragile by design: the build fails if the generated file stops
-matching, and the change is visible in the diff instead of hiding inside a plugin.
+The Offline route is in the precache list. The service worker is authored in `src/sw.ts` and
+compiled with Workbox's `injectManifest` strategy, so the network-first navigation fallback and its
+locale-aware `matchPrecache()` fallback are real code instead of text patched into the generated
+bundle. Because SSG writes the `offline/index.html` pages after `vite build`, the manifest is
+injected by `scripts/inject-sw-manifest.ts` once every route exists; the build fails if the service
+worker or an offline page is missing.
 
 The manifest theme color is now `#ffffff`, and the meta `theme-color` matches it. The previous value
 was a leftover green from a Vue template. A green browser chrome above a white page is a small bug

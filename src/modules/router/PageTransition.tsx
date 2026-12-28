@@ -101,6 +101,8 @@ export const PageTransition: FunctionalComponent<PageTransitionProps> = ({
     }
     if (preloads.length > 0) {
       preloadRef.current = Promise.all(preloads).then(() => undefined);
+    } else {
+      preloadRef.current = null;
     }
     setPhase("exiting");
   }, [path, animationsEnabled, dispatch]);

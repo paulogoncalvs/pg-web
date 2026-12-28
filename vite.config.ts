@@ -50,47 +50,16 @@ export default defineConfig(({ mode }) => {
         registerType: "prompt",
         injectRegister: null,
         manifestFilename: "manifest.webmanifest",
+        strategies: "injectManifest",
+        srcDir: "src",
+        filename: "sw.ts",
         devOptions: {
           enabled: false,
         },
-        workbox: {
-          globDirectory: "dist/",
-          globPatterns: ["**/*.{js,css,svg,webp,woff2}"],
-          swDest: "dist/sw.js",
-          navigateFallback: "/offline/",
-          navigateFallbackDenylist: [/^\/api\//, /^\/server\//],
-          ignoreURLParametersMatching: [/^utm_/, /^fbclid$/],
-          runtimeCaching: [
-            // API / server calls → network only
-            {
-              urlPattern: /^https:\/\/.*\.(server|api)\/.*/i,
-              handler: "NetworkOnly",
-            },
-            // Cache images at runtime
-            {
-              urlPattern: /\.(?:png|jpg|jpeg|svg|webp|gif)$/i,
-              handler: "StaleWhileRevalidate",
-              options: {
-                cacheName: "images",
-                expiration: {
-                  maxEntries: 100,
-                  maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
-                },
-              },
-            },
-            // Cache fonts
-            {
-              urlPattern: /\.(?:woff|woff2|ttf|otf)$/i,
-              handler: "CacheFirst",
-              options: {
-                cacheName: "fonts",
-                expiration: {
-                  maxEntries: 30,
-                  maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
-                },
-              },
-            },
-          ],
+        injectManifest: {
+          rollupFormat: "iife",
+          // The precache manifest is injected after SSG so it can include /offline/.
+          injectionPoint: "",
         },
         manifest: {
           name: pwa.name,
@@ -142,6 +111,7 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 4005,
       host: true,
+      strictPort: true,
     },
   };
 });

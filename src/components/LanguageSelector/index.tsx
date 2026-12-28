@@ -14,6 +14,7 @@ import { isModifiedClick } from "@/utils/isModifiedClick";
 
 interface LanguageSelectorProps {
   class?: string;
+  replaceNavigation?: boolean;
 }
 
 const langIcons: Record<string, IconSrc> = {
@@ -23,6 +24,7 @@ const langIcons: Record<string, IconSrc> = {
 
 export const LanguageSelector: FunctionalComponent<LanguageSelectorProps> = ({
   class: classes,
+  replaceNavigation = false,
 }) => {
   const [location, setLocation] = useRouterLocation();
   const { t, l } = useTranslate();
@@ -78,7 +80,7 @@ export const LanguageSelector: FunctionalComponent<LanguageSelectorProps> = ({
     }
 
     event.preventDefault();
-    setLocation(getLanguageHref(code));
+    setLocation(getLanguageHref(code), replaceNavigation ? { replace: true } : undefined);
     setOpen(false);
   };
 

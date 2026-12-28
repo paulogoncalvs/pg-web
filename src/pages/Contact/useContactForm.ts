@@ -8,6 +8,20 @@ import { useTranslate } from "@/modules/i18n";
 const apiUrl = import.meta.env.VITE_API_URL || "/api/";
 const recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "";
 
+const readServerError = async (response: Response): Promise<string> => {
+  try {
+    const data: unknown = await response.json();
+    if (data && typeof data === "object" && "error" in data) {
+      const { error } = data as { error?: unknown };
+      return typeof error === "string" ? error.trim() : "";
+    }
+  } catch {
+    // Response body is not valid JSON (e.g. server error page, empty body)
+  }
+
+  return "";
+};
+
 export const useContactForm = () => {
   const { t } = useTranslate();
 
@@ -51,6 +65,7 @@ export const useContactForm = () => {
 
   const submit = async (formData: FormComponentData): Promise<void> => {
     setIsSubmitting(true);
+    setSubmittedName(null);
     setSubmitError("");
     setRecaptchaError("");
 
@@ -77,24 +92,16 @@ export const useContactForm = () => {
         method: "POST",
       });
 
-      let data: Record<string, string> = {};
-
-      try {
-        data = await response.json();
-      } catch {
-        // Response body is not valid JSON (e.g. server error page, empty body)
-      }
-
       if (!response.ok) {
-        throw new Error(data.error || t("contact_page_contact_form_error"));
+        const serverError = await readServerError(response);
+        setSubmitError(serverError || t("contact_page_contact_form_error"));
+        return;
       }
 
       setSubmittedName(`${formData.firstName} ${formData.lastName}`);
       setResetTrigger((prev) => prev + 1);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : t("contact_page_contact_form_error");
-
-      setSubmitError(message);
+    } catch {
+      setSubmitError(t("contact_page_contact_form_error"));
     } finally {
       setIsSubmitting(false);
     }

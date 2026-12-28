@@ -15,7 +15,7 @@ type VersionBump = "patch" | "minor" | "major";
 if (!arg) {
   console.error(`
 Usage:
-  pnpm tsx scripts/release.ts <version|patch|minor|major>
+  pnpm release <version|patch|minor|major>
 
 Options:
   --dry-run   Print commands without executing
@@ -200,9 +200,7 @@ function abortMergeIfNeeded() {
 }
 
 function pushAll(version: string) {
-  run("git", ["push", "origin", "development"]);
-  run("git", ["push", "origin", "master"]);
-  run("git", ["push", "origin", `v${version}`]);
+  run("git", ["push", "--atomic", "origin", "development", "master", `v${version}`]);
 }
 
 function createGithubRelease(version: string) {

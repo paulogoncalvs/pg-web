@@ -18,8 +18,9 @@ import { menuItems } from "@/config/routes";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useLinkNavigation } from "@/hooks/useLinkNavigation";
+import { saveAnimations } from "@/modules/animations";
 import { setCookieConsent } from "@/modules/cookieConsent";
-import { FontSize } from "@/modules/fontSize";
+import { FontSize, saveFontSize } from "@/modules/fontSize";
 import { useTranslate } from "@/modules/i18n";
 import { localizePath, stripLanguagePrefix, useLanguage } from "@/modules/language";
 import { StoreContext } from "@/modules/store";
@@ -81,7 +82,16 @@ export const SideDrawer: FunctionalComponent = (): JSX.Element => {
 
   const setFontSize = useCallback(
     (value: FontSize) => {
+      saveFontSize(value);
       dispatch({ type: "SET_FONT_SIZE", payload: { fontSize: value } });
+    },
+    [dispatch],
+  );
+
+  const setAnimations = useCallback(
+    (value: boolean) => {
+      saveAnimations(value);
+      dispatch({ type: "SET_ANIMATIONS", payload: { animationsEnabled: value } });
     },
     [dispatch],
   );
@@ -103,7 +113,7 @@ export const SideDrawer: FunctionalComponent = (): JSX.Element => {
 
       trackLinkClick("SideDrawer Menu Link", labelKey);
       closeDrawer();
-      navigateTo(e, localizePath(href, lang));
+      navigateTo(e, localizePath(href, lang), { replace: true });
     },
     [closeDrawer, navigateTo, lang],
   );
@@ -160,7 +170,7 @@ export const SideDrawer: FunctionalComponent = (): JSX.Element => {
       >
         <div class="flex items-center justify-between pt-[calc(1rem+env(safe-area-inset-top))] pr-4 pb-4 pl-6">
           <div class="flex items-center gap-4">
-            <LanguageSelector />
+            <LanguageSelector replaceNavigation />
             <ToggleTheme class="p-2" />
           </div>
           <Tooltip content={t("sidedrawer_close")} delay={500}>
@@ -241,9 +251,7 @@ export const SideDrawer: FunctionalComponent = (): JSX.Element => {
                   <span>{t("sidedrawer_animations")}</span>
                   <Switch
                     checked={animationsEnabled}
-                    onChange={(v) =>
-                      dispatch({ type: "SET_ANIMATIONS", payload: { animationsEnabled: v } })
-                    }
+                    onChange={setAnimations}
                     label={t("sidedrawer_animations")}
                   />
                 </div>

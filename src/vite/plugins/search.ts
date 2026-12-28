@@ -7,9 +7,10 @@ import type { BlogSearchRecord } from "../../utils/blog.ts";
 
 import { getBlogPostSummaries } from "../../config/routes/index.ts";
 import { Language } from "../../modules/language/index.ts";
+import { resolveFromRoot } from "../utils/shared.ts";
 
 const SEARCH_INDEX_FILENAME = "blog-search.json";
-const POSTS_DIR = path.resolve("src/pages/Blog/posts");
+const POSTS_DIR = resolveFromRoot("src/pages/Blog/posts");
 const BODY_MAX_CHARS = 12_000;
 
 const htmlEntities: Record<string, string> = {
@@ -57,12 +58,12 @@ export const createBlogSearchIndex = (): string => {
       slug: post.slug,
       date: post.date,
       tags: post.tags,
+      body,
       translations: {
-        en: { title: post.title, description: post.description, body },
+        en: { title: post.title, description: post.description },
         pt: {
           title: portuguese?.title ?? post.title,
           description: portuguese?.description ?? post.description,
-          body,
         },
       },
     };

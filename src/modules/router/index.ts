@@ -58,7 +58,12 @@ export const RouterOnChange: FunctionalComponent = (): JSX.Element | null => {
 
 type RouteParams<T extends string = string> = Partial<Record<T, string>>;
 
-export const useRouterLocation = (): [string, (to: string) => void] => {
+export type NavigateOptions = {
+  replace?: boolean;
+  state?: unknown;
+};
+
+export const useRouterLocation = (): [string, (to: string, options?: NavigateOptions) => void] => {
   return useLocation();
 };
 
