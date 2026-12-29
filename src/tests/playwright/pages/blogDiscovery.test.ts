@@ -40,7 +40,7 @@ test.describe("BLOG DISCOVERY", () => {
 
     await search.fill("performance");
 
-    await expect(page.getByRole("status")).toHaveText("9 posts found");
+    await expect(page.getByRole("status")).toHaveText("10 posts found");
     await expect(sortGroup.getByRole("link", { name: "Relevance" })).toHaveAttribute(
       "aria-current",
       "true",
@@ -72,7 +72,7 @@ test.describe("BLOG DISCOVERY", () => {
     await expect(page).toHaveURL(/tag=frontend/);
     await expect(page).toHaveURL(/sort=oldest/);
     await expect(page).toHaveURL(/q=performance/);
-    await expect(page.getByRole("status")).toHaveText("7 posts found");
+    await expect(page.getByRole("status")).toHaveText("8 posts found");
     await expect(results).toHaveText([
       "Building My Blog with Preact and MDX",
       "My Website Tech Stack",
@@ -93,7 +93,7 @@ test.describe("BLOG DISCOVERY", () => {
       "Trust and Discovery on a Static Blog",
       "Static-First Code Splitting",
       "My Website Tech Stack",
-      "The Mobile Pass and a New Title",
+      "The Hardening Pass: Runtime and the Last Row",
     ]);
   });
 
@@ -108,7 +108,7 @@ test.describe("BLOG DISCOVERY", () => {
     await pagination.getByRole("link", { name: "Page 2" }).click();
 
     await expect(page).toHaveURL(/\/blog\/page\/2\/\?q=performance/);
-    await expect(results).toHaveCount(3);
+    await expect(results).toHaveCount(4);
 
     await pagination.getByRole("link", { name: "Previous" }).click();
 
@@ -135,9 +135,9 @@ test.describe("BLOG DISCOVERY", () => {
 
     await expect(related).toBeVisible();
     await expect(related.getByRole("link")).toHaveCount(3);
+    await expect(related).toContainText("The Hardening Pass: Runtime and the Last Row");
     await expect(related).toContainText("The Mobile Pass and a New Title");
     await expect(related).toContainText("The Audit Pass a Static Site Needs");
-    await expect(related).toContainText("Trust and Discovery on a Static Blog");
   });
 
   test("clears the query when the blog list is opened again", async ({ page }) => {
@@ -148,7 +148,7 @@ test.describe("BLOG DISCOVERY", () => {
     const results = page.locator("#blog-results article");
 
     await expect(search).toHaveValue("performance");
-    await expect(status).toHaveText("9 posts found");
+    await expect(status).toHaveText("10 posts found");
     await expect(results).toHaveCount(6);
 
     await page.locator('header button[aria-controls="side-drawer-panel"]').click();
@@ -185,7 +185,7 @@ test.describe("BLOG DISCOVERY", () => {
     await expect(page).toHaveURL(/\/pt\/blog\/\?q=performance/);
     expect(await page.evaluate(() => window.history.length)).toBe(historyLengthBeforeOpen + 1);
     await expect(search).toHaveValue("performance");
-    await expect(status).toHaveText("9 artigos encontrados");
+    await expect(status).toHaveText("10 artigos encontrados");
   });
 
   test.describe("without JavaScript", () => {

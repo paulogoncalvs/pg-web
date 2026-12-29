@@ -404,6 +404,24 @@ interface BlogPostDef {
 
 const unsortedBlogPosts: BlogPostDef[] = [
   {
+    slug: "hardening-pass-runtime-and-last-row",
+    date: "2026-12-29",
+    readingTime: 10,
+    tags: ["frontend", "architecture", "performance"],
+    content: {
+      [Language.en]: {
+        title: "The Hardening Pass: Runtime and the Last Row",
+        description:
+          "How a hardening pass gated analytics behind consent, hardened storage, chunks, and the service worker, and gave Contact and the footer room to breathe",
+      },
+      [Language.pt]: {
+        title: "A passagem de robustez: runtime e a última linha",
+        description:
+          "Como uma passagem de robustez condicionou os analytics ao consentimento, protegeu armazenamento, chunks e service worker, e deu espaço ao contacto e ao footer",
+      },
+    },
+  },
+  {
     slug: "mobile-pass-and-new-title",
     date: "2026-12-20",
     readingTime: 10,
