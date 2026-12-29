@@ -45,6 +45,8 @@ const ContactPage: FunctionalComponent = () => {
     t("contact_page_topics_ai"),
   ];
 
+  const [emailUser, emailDomain] = contactEmail.split("@");
+
   const faqItems = [
     { question: t("contact_page_faq_work_title"), answer: t("contact_page_faq_work_body") },
     { question: t("contact_page_faq_after_title"), answer: t("contact_page_faq_after_body") },
@@ -59,7 +61,7 @@ const ContactPage: FunctionalComponent = () => {
 
   return (
     <section class="page-shell">
-      <div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12">
+      <div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-10 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-12">
         <div class="min-w-0">
           <PageHeading
             class="max-w-2xl"
@@ -75,46 +77,8 @@ const ContactPage: FunctionalComponent = () => {
         </ScrollReveal>
       </div>
 
-      <div class="mt-10 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_28rem] lg:gap-16">
-        <ScrollReveal direction="up" class="min-w-0">
-          <aside class="surface-card p-6 sm:p-7">
-            <h2 class="eyebrow">{t("contact_page_contact_email_title")}</h2>
-            <p class="mt-3 text-lg strong-copy tracking-tight break-words">{contactEmail}</p>
-            <p class="mt-2 body-copy">{t("contact_page_email_description")}</p>
-            <Link
-              href={`mailto:${contactEmail}`}
-              class="interactive interactive-icon mt-5 interactive-md"
-              onClick={() => trackLinkClick("Contact", "E-mail Me")}
-            >
-              <Icon src={mailIcon} ariaHidden />
-              {t("contact_page_email_button_label")}
-            </Link>
-
-            <div class="mt-7 border-t hairline pt-6">
-              <h2 class="eyebrow">{t("contact_page_social_title")}</h2>
-              <div class="mt-3 -ml-3 flex items-center gap-1">
-                <SocialLinks />
-              </div>
-              <p class="mt-4 meta-copy">{t("contact_page_location")}</p>
-            </div>
-
-            <div class="mt-7 border-t hairline pt-6">
-              <h2 class="eyebrow">{t("contact_page_topics_title")}</h2>
-              <ul class="mt-4 space-y-3">
-                {topicsItems.map((item) => (
-                  <li key={item} class="flex gap-2.5 body-copy">
-                    <span
-                      aria-hidden="true"
-                      class="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-stone-400 dark:bg-zinc-500"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </aside>
-        </ScrollReveal>
-
+      <div class="mt-10 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-12">
+        {/* Keep the form first on mobile and in reading/tab order; the info card is secondary. */}
         <ScrollReveal direction="up" class="min-w-0">
           <div class="surface-panel p-6 sm:p-8">
             <h2 class="text-xl font-bold sm:text-2xl">{t("contact_page_contact_form_title")}</h2>
@@ -199,6 +163,54 @@ const ContactPage: FunctionalComponent = () => {
               )}
             </Form>
           </div>
+        </ScrollReveal>
+
+        <ScrollReveal direction="up" class="min-w-0">
+          <aside class="surface-card p-6 sm:p-7">
+            <h2 class="eyebrow">{t("contact_page_contact_email_title")}</h2>
+            <p class="mt-3 text-lg strong-copy tracking-tight break-words">
+              {emailDomain ? (
+                <>
+                  {emailUser}@<wbr />
+                  {emailDomain}
+                </>
+              ) : (
+                contactEmail
+              )}
+            </p>
+            <p class="mt-2 body-copy">{t("contact_page_email_description")}</p>
+            <Link
+              href={`mailto:${contactEmail}`}
+              class="interactive interactive-icon mt-5 interactive-md"
+              onClick={() => trackLinkClick("Contact", "E-mail Me")}
+            >
+              <Icon src={mailIcon} ariaHidden />
+              {t("contact_page_email_button_label")}
+            </Link>
+
+            <div class="mt-7 border-t hairline pt-6">
+              <h2 class="eyebrow">{t("contact_page_social_title")}</h2>
+              <div class="mt-3 -ml-3 flex items-center gap-1">
+                <SocialLinks />
+              </div>
+              <p class="mt-4 meta-copy">{t("contact_page_location")}</p>
+            </div>
+
+            <div class="mt-7 border-t hairline pt-6">
+              <h2 class="eyebrow">{t("contact_page_topics_title")}</h2>
+              <ul class="mt-4 space-y-3">
+                {topicsItems.map((item) => (
+                  <li key={item} class="flex gap-2.5 body-copy">
+                    <span
+                      aria-hidden="true"
+                      class="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-stone-400 dark:bg-zinc-500"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
         </ScrollReveal>
       </div>
 

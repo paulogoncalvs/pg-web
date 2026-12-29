@@ -21,6 +21,34 @@ const fillForm = async (page: Page): Promise<void> => {
 };
 
 test.describe("CONTACT FORM", () => {
+  test("leads with the form and gives it the wider column on desktop", async ({ page }) => {
+    await page.goto("/contact/", { waitUntil: "networkidle" });
+
+    const layout = await page.evaluate(() => {
+      const form = document.querySelector(".surface-panel")?.getBoundingClientRect();
+      const details = document.querySelector("aside.surface-card")?.getBoundingClientRect();
+
+      if (!form || !details) {
+        return null;
+      }
+
+      return {
+        sideBySide: Math.abs(form.top - details.top) < 1,
+        stacked: form.bottom <= details.top + 1,
+        formFirst: form.top <= details.top,
+        formWider: form.width > details.width,
+      };
+    });
+
+    expect(layout).not.toBeNull();
+    expect(layout?.formFirst).toBe(true);
+    if (layout?.sideBySide) {
+      expect(layout.formWider).toBe(true);
+    } else {
+      expect(layout?.stacked).toBe(true);
+    }
+  });
+
   test("submits a valid message through the mocked API", async ({ page }) => {
     await mockRecaptcha(page);
 

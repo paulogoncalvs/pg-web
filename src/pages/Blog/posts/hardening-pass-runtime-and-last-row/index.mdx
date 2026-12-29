@@ -1,0 +1,331 @@
+import { TLDR } from "@/components/TLDR";
+
+import headerImage from "./header.svg";
+import headerImageMobile from "./header-mobile.svg";
+import guardrailsImage from "./guardrails.svg";
+import guardrailsImageMobile from "./guardrails-mobile.svg";
+import lastScreenImage from "./last-screen.svg";
+import lastScreenImageMobile from "./last-screen-mobile.svg";
+
+<TLDR>
+  The audit pass checked what the build shipped, and the mobile pass made it fit a phone. This pass
+  handles the paths that only run when something goes wrong: consent that has not been granted,
+  storage that throws, chunks that fail to load, a service worker that needed a real code path, and
+  a fixed banner covering the last row of the footer. It ends with the Contact form first on mobile
+  and a wider primary column on desktop.
+</TLDR>
+
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={headerImageMobile} />
+  <img
+    src={headerImage}
+    width={1200}
+    height={630}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    class="h-auto w-full aspect-[600/860] sm:aspect-[1200/630]"
+    alt=""
+  />
+</picture>
+
+The audit pass gave the build a way to reject its own output. The mobile pass made the layout fit a
+320px screen. Both looked at the site on a good day.
+
+A static site still has a runtime. Scripts load, preferences are stored, chunks fail, forms submit,
+overlays stack, and a fixed banner sits over the bottom of the viewport. Those paths are easy to
+skip because they only appear when something goes wrong. They are also the paths where a small
+mistake looks like a broken site.
+
+The changes landed in two pull requests: #422 covered the runtime, build, and accessibility work,
+and #423 finished the Contact layout and the footer clearance. Neither added a feature. One made
+failures explicit, the other fixed two screens that still felt wrong.
+
+## Analytics after yes
+
+Web vitals used to start from the entry module, before the app knew whether the visitor had allowed
+analytics. `reportWebVitalsToGA()` was the last line of `src/index.tsx`, and its dynamic import of
+`web-vitals` ran even when GA4 was never allowed to load.
+
+The call now lives inside `GA4Provider`, after the gtag script exists. The helper refuses a second
+registration, and resets its flag if the chunk import fails:
+
+```ts
+let webVitalsStarted = false;
+
+export const reportWebVitals = (onPerfEntry?: (metric: MetricType) => void): void => {
+  if (typeof onPerfEntry !== "function" || webVitalsStarted) {
+    return;
+  }
+
+  webVitalsStarted = true;
+
+  void import("web-vitals")
+    .then(({ onCLS, onINP, onFCP, onLCP, onTTFB }) => {
+      onCLS(onPerfEntry);
+      onINP(onPerfEntry);
+      onFCP(onPerfEntry);
+      onLCP(onPerfEntry);
+      onTTFB(onPerfEntry);
+    })
+    .catch(() => {
+      webVitalsStarted = false;
+    });
+};
+```
+
+The delayed-load flag also had a leak. If consent was toggled off while a delayed load was waiting,
+the old code left `armed` set to true, so granting again would never re-arm it. A denied check now
+resets the flag. A test covers both paths: no script and no metric listener until `cookie-consent`
+is granted, then a single load.
+
+## Storage can throw
+
+`localStorage` is not always there. Private mode, a sandboxed frame, or a full quota can make even a
+read throw, and a thrown exception in the inline boot script stops every preference after it.
+
+Preferences now go through two small helpers in `src/utils/storage.ts`:
+
+```ts
+export const readStorage = (key: string): string | null => {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+```
+
+The callers also stop trusting the stored string. Theme accepts only `dark` or `light`, font size
+only `large` (anything else is normal), consent only `granted` or `denied`, and animations only
+`true` or `false`. Saving moved into the setters, so applying a class no longer writes a default
+back into storage. That matters for a visitor who follows the system colour scheme: `matchMedia`
+changes are ignored once an explicit preference exists, instead of overwriting it on the next theme
+change.
+
+The inline boot script mirrors those rules before hydration and wraps its reads in a `try`. If
+storage throws, the page still opens with the system preference, and the first paint matches what
+the hydrated store will decide a moment later.
+
+## When a chunk fails
+
+The entry module used to await its preloads directly. A rejected page chunk or MDX import could
+reject the module before `hydrate()` ran, leaving the prerendered controls looking active with no
+handlers behind them.
+
+Preloads are now collected and settled together:
+
+```ts
+const preloads: Promise<unknown>[] = [];
+// page chunk and blog post loader are pushed here
+
+await Promise.allSettled(preloads);
+```
+
+`RouterPage` catches a failed page loader and renders the error boundary content. `BlogPost` tracks
+a `failed` state and shows the localized load error instead of an endless skeleton. The translation
+loader returns `false` instead of throwing, and `useTranslate` reads the cache for the current
+language so a language switch can never leave the previous dictionary on screen.
+
+The boot script closes the last gap. `src/index.tsx` adds `js-hydrating` as its first statement. On
+the window `load` event, the inline script checks whether that class or `app-ready` is present. If
+neither is, the module never started, so the page receives `js-error`. The stylesheet then shows the
+server-rendered no-JS controls and hides the hydrated ones. A new Playwright test aborts the main
+bundle and checks that the footer popup label and drawer label remain visible while the JavaScript
+buttons stay hidden.
+
+The same honesty applies to images: `Image` now resets its loaded state when `src`, `srcset`, or
+`sizes` changes, so a new image gets the fade treatment instead of inheriting the previous one.
+
+## The service worker is code now
+
+The old flow generated a Workbox file and then patched it after the build.
+`scripts/update-sw-precache.ts` looked for a literal closing bracket in the precache array, injected
+`/offline/` by string replacement, and swapped `createHandlerBoundToURL("/offline/")` for a fetch
+handler. It worked until Workbox changed the shape of its output.
+
+The worker now lives in `src/sw.ts`. Vite PWA uses `injectManifest`, with an empty injection point
+so the build can compile it before the routes exist. After SSG writes `offline/index.html` and
+`pt/offline/index.html`, `scripts/inject-sw-manifest.ts` runs `injectManifest()` with
+`workbox-build`. A manifest transform maps the two files to `/offline/` and `/pt/offline/` and fails
+the build if either is missing.
+
+The worker itself is readable:
+
+```ts
+registerRoute(
+  new NavigationRoute(
+    async ({ request }) => {
+      try {
+        return await fetch(request);
+      } catch {
+        const { pathname } = new URL(request.url);
+        const offlineUrl = pathname.startsWith("/pt/") ? "/pt/offline/" : "/offline/";
+        const offlinePage = (await matchPrecache(offlineUrl)) ?? (await matchPrecache("/offline/"));
+        return offlinePage ?? Response.error();
+      }
+    },
+    {
+      denylist: [/^\/api\//, /^\/server\//],
+    },
+  ),
+);
+```
+
+Navigation stays network-first and falls back to the page in the visitor's language. Images use
+`StaleWhileRevalidate` with a 100-entry, 30-day cache; fonts use `CacheFirst` with 30 entries and a
+year; API calls stay `NetworkOnly`. `cleanupOutdatedCaches()` removes stale precaches. When the
+worker serves the offline page for a failed navigation, the entry module aligns the address bar with
+`/offline/` before hydration so the router keeps showing the offline view.
+
+`check-dist` grew to cover the new output: unresolved `/src/` asset references, `srcset` candidates,
+the new search-index shape, and meta/OG tags parsed on tag boundaries instead of by brittle string
+order. The PWA update prompt is unchanged, but the worker below it is no longer a post-build patch.
+
+## Build output is data too
+
+The templates already escaped some values and serialized others. Now there is one helper for each.
+`escapeHtml` is applied to the title, `<html lang>`, and every meta and link attribute.
+`serializeJson` escapes `<`, line separator, and paragraph separator before JSON goes into
+`window.STORE` or the route's JSON-LD script. The search index no longer stores the same body twice,
+once under each translation: one `body` field per record feeds both languages, and `BlogList` reads
+it from there.
+
+The SSG script also stopped guessing. Asset resolution used to fall back to a filename prefix match
+when an exact key was missing; it now uses the exact manifest mapping and emits every stylesheet
+entry from the main bundle. The `HeadUpdater` resolves the active route from the URL instead of
+re-deriving it from store language, which removes a stale metadata pass during a language switch.
+The Portuguese breadcrumb's home item points at `/pt/`, not the English root.
+
+A couple of interaction bugs belonged in the same commit:
+
+- `Overlay` keeps a module-level open count, so closing one layer cannot re-enable body scroll while
+  another is still open.
+- `useCloseOnBack` adds a history sentinel only while open, ignores the popstate it caused itself,
+  and calls `history.back()` only when the UI closed the overlay. The back button no longer walks
+  two steps.
+- Drawer navigation and the drawer's language switch use `replace`, so changing the language does
+  not leave the sentinel behind in the history stack.
+- The contact form clears a previous success message before a retry, validates non-object or empty
+  error responses, and always falls back to the localized error instead of showing a raw browser
+  message.
+
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={guardrailsImageMobile} />
+  <img
+    src={guardrailsImage}
+    width={800}
+    height={430}
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full aspect-[600/760] sm:aspect-[800/430]"
+    alt="Four runtime guardrails: analytics waits for consent and reports web vitals once, storage reads are wrapped and validated, failed chunks fall back to error and no-JS states, and the service worker is authored in src/sw.ts with the precache manifest injected after SSG."
+  />
+</picture>
+
+## The form comes first
+
+The Contact page had a reading-order problem. The info card came first in the markup, so on a phone
+the form sat below the email, social links, and topics. On desktop the form was the narrower column
+beside a 28rem aside that was mostly whitespace.
+
+The form now comes first in the DOM and in tab order, and stays first when the grid stacks. Both the
+heading grid and the form grid use the same `minmax(0,1fr) 23rem` track at `lg`, with `gap-12`. At
+1280px that gives the form 608px and the aside 368px; the primary action is the widest thing on the
+page and the columns line up with the illustration above them.
+
+Two smaller fixes belong with the grid. First and last name sit side by side from `sm` up, and form
+controls use `text-base sm:text-sm` so mobile Safari does not zoom when an input receives focus. The
+email wraps after the `@` with a `<wbr>` and the aside gained enough width for it to stay on one
+line on desktop.
+
+A Playwright test checks the contract directly: the form is first, wider when side by side, and
+above the info card when stacked. The check does not depend on a viewport project, so a future
+breakpoint change has to keep the order.
+
+## A table of contents that folds
+
+On desktop a post keeps its table of contents in the right column. On a phone that column disappears
+below `lg`, which left long posts with no outline. `BlogTocMobile` adds a native `<details>` block
+above the article, visible only below `lg`. Its summary is the label and a chevron that rotates when
+open; choosing a heading closes it. There is no state, no focus trap, and no JavaScript requirement:
+the browser handles the disclosure.
+
+## The last row
+
+The fixed banner stack at the bottom of the viewport holds the cookie consent bar, the offline
+warning, and the PWA update prompt. At the bottom of a page, it sat on top of the final footer row.
+The `Protected by reCAPTCHA` trigger was visible in the middle of the page and covered exactly where
+a reader would scroll to reach it.
+
+`BannerStack` already measured itself with a `ResizeObserver` and published `--banner-stack-height`.
+The shell now reserves that value as bottom padding:
+
+```css
+#root > .min-h-screen {
+  padding-bottom: var(--banner-stack-height, 0px);
+}
+```
+
+The padding belongs on the shell, not on `body`. The shell is a `min-h-screen` flex column: putting
+the pad on the body made the full-page test viewport grow by the banner height twice when measuring,
+while putting it inside the shell keeps the page height exactly one banner taller. The banner stack
+is 59px on desktop and 83px on mobile; the footer's last row now clears it by 24px at max scroll. A
+regression test scrolls the Contact page to the bottom and compares the reCAPTCHA trigger bottom
+with the consent bar top.
+
+The footer popups also gained a real trigger after hydration. Before, the footer text was a
+`<label>` pointing at a hidden checkbox, which worked without JavaScript but was an odd control for
+keyboard and screen readers in the hydrated app. Now a `Button` with `aria-haspopup="dialog"` and
+`aria-controls` opens the popup once the app is ready, while the label remains as the no-JS
+fallback. One CSS rule hides whichever control does not belong to the current mode. Keyboard, no-JS,
+and boot-failure tests cover the swap.
+
+<picture class="block">
+  <source media="(max-width: 640px)" srcSet={lastScreenImageMobile} />
+  <img
+    src={lastScreenImage}
+    width={800}
+    height={430}
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full aspect-[600/760] sm:aspect-[800/430]"
+    alt="The last screen: the app shell reserves bottom padding equal to the fixed cookie banner height so the footer row clears it, and the contact grid puts the form first in reading order and gives it the wider column beside the 23rem aside."
+  />
+</picture>
+
+## The proof
+
+The unit suite grew around the failure paths: safe storage and preference validation, consent-gated
+analytics and single-flight web vitals, the close-on-back sentinel, overlay counting, the boot HTML
+escaping, the schema breadcrumb, translation loading, and the blog post load error. The browser
+suite gained a boot fallback test that blocks the main module, a footer keyboard test, a no-JS
+footer popup test, the footer clearance check, offline navigation in both languages, and contact
+layout and retry cases.
+
+The snapshot story is visible in the numbers. Every page except Contact grew by exactly the banner
+height, 59px on desktop and 83px on mobile, because the footer was already in the document and only
+needed room above the fixed bar. Contact changed height by more because its form and info card
+swapped order and the primary column widened. The Contact HTML snapshot includes the `<wbr>` in the
+email. All snapshots were regenerated in the Linux Docker image, and the full suite passes across
+the six projects: 408 Playwright tests, 77 Vitest tests across 19 files, and a build with 40
+pre-rendered routes and 112 precache entries.
+
+This post is itself part of the count now. It ships with the same route metadata, English and
+Portuguese descriptions, generated OG cards, feed item, search record, accessibility checks, and JS
+budget as the rest.
+
+## What did not change
+
+The palette, typography, surfaces, static-first architecture, and content model stayed put. No
+backend appeared, no runtime dependency was added, and analytics still waits for consent. The
+hardening pass was mostly about making the existing contract explicit in code and in tests.
+
+The audit pass that created the build checks is
+[The Audit Pass a Static Site Needs](../audit-pass-static-site/). The mobile pass and title update
+are [The Mobile Pass and a New Title](../mobile-pass-and-new-title/). The layout rules behind these
+pages are [One Visual Language for the Whole Site](../one-visual-language/).
