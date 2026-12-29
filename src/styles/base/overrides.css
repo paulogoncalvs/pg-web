@@ -92,6 +92,13 @@ body.show-overlay {
   }
 }
 
+/* Keep the end of the page reachable above the fixed banner stack. Padding lives
+   inside the min-h-screen shell so it is part of the shell's min-height instead of
+   stacking below it when the viewport matches the content height. */
+#root > .min-h-screen {
+  padding-bottom: var(--banner-stack-height, 0px);
+}
+
 /* Hide the server-rendered consent bar when consent is already stored, or when
    scripts cannot record it. The inline boot script adds `.cookie-consent-set`
    before the first paint. */
